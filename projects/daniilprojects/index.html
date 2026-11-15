@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DaniilProjects</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;cursor:none;}
+html{scroll-behavior:smooth;}
+body{background:#050505;color:white;overflow-x:hidden;}
+
+/* STARS (continuous, slow, across full scroll) */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:2;}
+.star{position:absolute;width:2px;height:2px;background:#fff;opacity:.9;filter:drop-shadow(0 0 6px rgba(255,255,255,.8));animation:fall linear infinite;}
+@keyframes fall{0%{transform:translateY(-20vh);}100%{transform:translateY(120vh);} }
+
+/* CUSTOM CURSOR (instant follow) */
+.cursor-circle{position:fixed;width:22px;height:22px;border:2px solid #00f0ff;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:999;will-change:transform;box-shadow:0 0 12px rgba(0,240,255,.5);} 
+.modal-open .cursor-circle{display:none;} /* hide when modal open */
+
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 20px;background:radial-gradient(circle,#0a0a1a,#000);position:relative;z-index:1;text-align:center;}
+h1{font-size:64px;display:flex;align-items:center;justify-content:center;}
+#title{background:linear-gradient(90deg,#8a2be2,#00f0ff);-webkit-background-clip:text;color:transparent;text-shadow:0 0 25px rgba(0,240,255,0.6), 0 0 60px rgba(138,43,226,0.35);} 
+.cursor{margin-left:5px;animation:blink 1s infinite;}@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.hero p{margin-top:20px;opacity:.75;max-width:700px;line-height:1.6;}
+
+/* BLOCK */
+.block{padding:100px 20px;max-width:1100px;margin:0 auto;position:relative;z-index:1;text-align:center;}
+.block h2{margin-bottom:20px;font-size:28px;}
+.block p{opacity:.7;line-height:1.7;margin-bottom:10px;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:25px;margin-top:40px;}
+.card{background:rgba(255,255,255,0.05);padding:18px 20px;border-radius:18px;transition:.35s cubic-bezier(.2,.8,.2,1);border:1px solid transparent;will-change:transform, box-shadow;backdrop-filter: blur(6px);min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;} 
+.card:hover{transform:translateY(-10px) scale(1.06) rotateX(4deg);border:1px solid #00f0ff;background:rgba(0,240,255,0.1);box-shadow:0 20px 60px rgba(0,240,255,.2);} 
+
+/* FAQ */
+.faq-item{margin-bottom:25px;text-align:left;position:relative;}
+
+.faq-question{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:14px 16px;
+ border-radius:12px;
+ background:rgba(255,255,255,0.04);
+ border:1px solid transparent;
+ transition:.25s ease, transform .25s ease;
+}
+
+.faq-question:hover{
+ transform:scale(1.03);
+ border-color:#00f0ff;
+ background:rgba(0,240,255,0.08);
+ box-shadow:0 10px 30px rgba(0,240,255,.15);
+}
+
+.arrow{transition:.3s;}
+.faq-item.active .arrow{transform:rotate(90deg);} 
+
+/* APPLE-STYLE ACCORDION */
+.faq-answer{
+ height:0;
+ overflow:hidden;
+ opacity:0;
+ transform:translateY(5px);
+ transition:height .35s cubic-bezier(.25,.8,.25,1), opacity .25s ease, transform .25s ease;
+ padding:0 16px;
+}
+
+.faq-item.active .faq-answer{
+ opacity:.95;
+ transform:translateY(0);
+ padding:10px 16px 14px;
+}
+
+.faq-item.active .faq-answer{
+ max-height:200px;
+ opacity:.95;
+ transform:translateY(0);
+ padding:10px 16px 14px;
+} 
+
+/* MODAL (taller, elements higher, real cursor inside) */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;z-index:10000;} 
+.modal.show{display:flex;} 
+.modal *{cursor:auto !important;} 
+.modal-content{background:linear-gradient(145deg,#0f0f1a,#111);padding:60px 40px 40px;border-radius:26px;max-width:700px;min-height:420px;display:flex;flex-direction:column;gap:16px;position:relative;animation:fade .28s ease;box-shadow:0 20px 80px rgba(0,0,0,.6),0 0 40px rgba(0,240,255,.15);border:1px solid rgba(0,240,255,.15);} 
+.modal-content h2{margin-top:10px;font-size:30px;} 
+.modal-content p{opacity:.9;line-height:1.7;margin-top:6px;} 
+.modal-content a{margin-top:auto;padding:14px;border-radius:12px;background:#00f0ff22;color:#00f0ff;text-decoration:none;text-align:center;font-weight:600;} 
+.modal-content a:hover{background:#00f0ff;color:#000;} 
+.close{position:absolute;top:14px;right:18px;font-size:28px;cursor:pointer;} 
+@keyframes fade{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);} }
+
+/* Animations */
+@keyframes fadeUp{0%{opacity:0;transform:translateY(40px);}100%{opacity:1;transform:translateY(0);} }
+.reveal{opacity:0;transform:translateY(40px);} .reveal.visible{animation:fadeUp .8s ease forwards;}
+
+footer{padding:60px;text-align:center;opacity:.4;}
+
+/* FEEDBACK BOX */
+.feedback{padding:40px 30px;text-align:center;border:1px solid rgba(0,240,255,0.4);border-radius:20px;background:rgba(0,240,255,0.05);box-shadow:0 0 30px rgba(0,240,255,0.15);transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;}
+.feedback:hover{transform:scale(1.04);border-color:#00f0ff;box-shadow:0 0 45px rgba(0,240,255,0.35);}
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="cursor-circle" id="cursor"></div>
+
+<!-- HERO -->
+<section class="hero">
+<h1><span id="title"></span><span class="cursor">|</span></h1>
+<p>DaniilProjects — студия по созданию цифровых проектов.</p>
+</section>
+
+<!-- PROJECTS -->
+<section class="block reveal">
+<h2>Все проекты</h2>
+<div class="grid">
+<div class="card">Meditation With Dreams</div>
+<div class="card">ProCalculator</div>
+<div class="card">FinanceTracker</div>
+<div class="card">Generator NePassword</div>
+<div class="card">PersonalDiary</div>
+<div class="card">Break</div>
+<div class="card">CryptoTracker</div>
+<div class="card">Currency Tracker</div>
+<div class="card">TextMaster</div>
+
+<div class="card">ClickTest</div>
+<div class="card">Compound Interest</div>
+<div class="card">DayCount</div>
+<div class="card">Palette</div>
+<div class="card">NickForge</div>
+<div class="card">TimeClock</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section class="block reveal">
+<h2>FAQ</h2>
+<div class="faq-item" onclick="toggleFaq(this)">
+<div class="faq-question"><span class="arrow">▶</span>Что такое DaniilProjects?</div>
+<div class="faq-answer">Экосистема сервисов и экспериментов.</div>
+</div>
+<div class="faq-item" onclick="toggleFaq(this)">
+<div class="faq-question"><span class="arrow">▶</span>Все сервисы бесплатные?</div>
+<div class="faq-answer">Да, все сервисы полностью бесплатны.</div>
+</div>
+<div class="faq-item" onclick="toggleFaq(this)">
+<div class="faq-question"><span class="arrow">▶</span>Можно предложить идею?</div>
+<div class="faq-answer">Да — main@daniil-projects.ru</div>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section class="block reveal">
+<h2>Обо мне</h2>
+<p><strong>Привет! Я Даниил</strong> — создаю бесплатные веб-сервисы.</p>
+<div style="margin-top:15px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+<span class="card" style="padding:10px 16px;">Все сервисы бесплатны</span>
+<span class="card" style="padding:10px 16px;">Никакой рекламы</span>
+<span class="card" style="padding:10px 16px;">Постоянные обновления</span>
+<span class="card" style="padding:10px 16px;">Открытый подход</span>
+</div>
+</section>
+
+<!-- CHANNELS -->
+<section class="block reveal">
+<h2>Мои каналы</h2>
+<p style="margin-bottom:15px;opacity:.6;">Telegram и YouTube не ведутся из-за блокировок в РФ, VC — по личным причинам. Основной канал — Boosty.</p>
+<div style="display:flex;flex-wrap:wrap;gap:15px;justify-content:center;">
+<a href="https://t.me/daniilprojects" target="_blank" class="card" style="text-decoration:none;color:white;">Telegram</a>
+<a href="https://boosty.to/daniilprojects" target="_blank" class="card" style="text-decoration:none;color:white;">Boosty</a>
+<a href="https://www.youtube.com/@daniilprojects" target="_blank" class="card" style="text-decoration:none;color:white;">YouTube</a>
+<a href="https://vc.ru/id5764453" target="_blank" class="card" style="text-decoration:none;color:white;">VC</a>
+</div>
+</section>
+
+<!-- FEEDBACK (moved to bottom) -->
+<section class="block reveal">
+<div class="feedback">
+<h3>Ваше мнение важно</h3>
+<p style="white-space:nowrap;">Я строю этот проект для людей, поэтому ценю каждое письмо. Пишите: main@daniil-projects.ru</p>
+</div>
+</section>
+
+<footer>DaniilProjects</footer>
+
+<script>
+/* STARS: endless falling like continuous space */
+const starsContainer=document.getElementById('stars');
+let starCount = 120;
+
+function createStar(yStart){
+ const star=document.createElement('div');
+ star.className='star';
+ star.style.left=Math.random()*100+'%';
+ star.style.top=yStart+'px';
+ star.style.animationDuration=(Math.random()*40+50)+'s';
+ star.style.opacity=Math.random()*0.8+0.2;
+ starsContainer.appendChild(star);
+
+ star.addEventListener('animationend',()=>{
+   star.remove();
+   createStar(-20); // spawn new above screen → continuous flow
+ });
+}
+
+for(let i=0;i<starCount;i++){
+ createStar(Math.random()*window.innerHeight);
+}
+
+/* CURSOR (no lag) */
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{
+ cursor.style.transform=`translate(${e.clientX}px, ${e.clientY}px)`;
+});
+
+// cursor scale on hover for interactive elements
+const hoverTargetsSelector = 'a, button, .card, .faq-item, .faq-question, .feedback';
+function addHoverScale(){
+ document.querySelectorAll(hoverTargetsSelector).forEach(el=>{
+   el.addEventListener('mouseenter',()=>{
+     cursor.style.transform += ' scale(1.6)';
+   });
+   el.addEventListener('mouseleave',()=>{
+     cursor.style.transform = cursor.style.transform.replace(/ scale\([^)]*\)/,'');
+   });
+ });
+}
+addHoverScale();
+
+/* TYPE */
+const text="DaniilProjectss";let i=0,deleting=false;
+function type(){
+ const el=document.getElementById('title');
+ if(!deleting){el.innerText=text.substring(0,i++);
+  if(i===text.length){deleting=true;setTimeout(type,3000);return;}}
+ else{el.innerText=text.substring(0,i--); if(i===0)deleting=false;}
+ setTimeout(type,deleting?30:60);
+}
+setTimeout(type,200);
+
+/* FAQ */
+function toggleFaq(el){
+ const all=document.querySelectorAll('.faq-item');
+ all.forEach(item=>{
+   const ans=item.querySelector('.faq-answer');
+   if(item!==el){
+     item.classList.remove('active');
+     ans.style.height='0px';
+   }
+ });
+
+ const answer=el.querySelector('.faq-answer');
+ if(el.classList.contains('active')){
+   answer.style.height='0px';
+   el.classList.remove('active');
+ }else{
+   el.classList.add('active');
+   answer.style.height=answer.scrollHeight+'px';
+ }
+}
+
+/* MODAL */
+const modal=document.createElement('div');
+modal.className='modal';
+modal.innerHTML=`<div class="modal-content"><span class="close">×</span><h2 id="mTitle"></h2><p id="mDesc"></p><a id="mLink" target="_blank">Перейти →</a></div>`;
+document.body.appendChild(modal);
+
+const projects=[
+{title:"Meditation With Dreams",desc:"Платформа для медитации, сна и расслабления.",link:"https://daniilprojects.ru/meditationwithdreams"},
+{title:"ProCalculator",desc:"Профессиональные калькуляторы и инструменты.",link:"https://daniilprojects.ru/procalculator"},
+{title:"FinanceTracker",desc:"Контроль финансов и аналитика расходов.",link:"https://daniilprojects.ru/financetraker"},
+{title:"Generator NePassword",desc:"Создание надёжных и безопасных паролей.",link:"https://daniilprojects.ru/generatornepassword"},
+{title:"PersonalDiary",desc:"Личный дневник для записей и мыслей.",link:"https://daniilprojects.ru/personaldiary"},
+{title:"Break",desc:"Идеи для отдыха и восстановления энергии.",link:"https://daniilprojects.ru/break"},
+{title:"CryptoTracker",desc:"Отслеживание криптовалют и портфеля.",link:"https://daniilprojects.ru/cryptotraker"},
+{title:"Currency Tracker",desc:"Конвертер и отслеживание валют.",link:"https://daniilprojects.ru/currencytraker"},
+{title:"TextMaster",desc:"Инструменты для работы с текстом.",link:"https://daniilprojects.ru/textmaster"},
+
+{title:"ClickTest",desc:"Тест скорости кликов и реакции.",link:"https://daniilprojects.ru/clicktest"},
+{title:"Compound Interest",desc:"Калькулятор сложных процентов.",link:"https://daniilprojects.ru/compoundinterest"},
+{title:"DayCount",desc:"Подсчёт дней между датами.",link:"https://daniilprojects.ru/daycount"},
+{title:"Palette",desc:"Генератор цветовых палитр.",link:"https://daniilprojects.ru/palette"},
+{title:"NickForge",desc:"Генератор никнеймов.",link:"https://daniilprojects.ru/nickforge"},
+{title:"TimeClock",desc:"Таймер и отслеживание времени.",link:"https://daniilprojects.ru/timeclock"}
+];
+
+const cards=document.querySelectorAll('.grid .card');
+cards.forEach((card,i)=>{
+ card.addEventListener('click',()=>{
+  const p=projects[i];
+  document.getElementById('mTitle').innerText=p.title;
+  document.getElementById('mDesc').innerText=p.desc;
+  document.getElementById('mLink').href=p.link;
+  document.body.classList.add('modal-open');
+  modal.classList.add('show');
+ });
+});
+
+modal.addEventListener('click',e=>{
+ if(e.target===modal||e.target.classList.contains('close')){
+  modal.classList.remove('show');
+  document.body.classList.remove('modal-open');
+ }
+});
+
+/* SCROLL REVEAL */
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:0.2});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=107222327', 'ym');
+
+    ym(107222327, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/107222327" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+
+
+</body>
+</html>

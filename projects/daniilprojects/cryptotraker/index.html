@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoTraker</title>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@4.5.0/400.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@4.5.0/500.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@4.5.0/600.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@4.5.0/700.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0a0b0f;
+            --bg-secondary: #12141c;
+            --bg-card: #181a24;
+            --bg-hover: #1e2130;
+            --border: #252838;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0b4;
+            --text-muted: #636a82;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --green: #22c55e;
+            --green-bg: rgba(34, 197, 94, 0.1);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: rgba(10, 11, 15, 0.85);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e8eaed, #9aa0b4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 42px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-box input::placeholder { color: var(--text-muted); }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .live-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .market-overview {
+            display: flex;
+            gap: 12px;
+            padding: 20px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .market-overview::-webkit-scrollbar { display: none; }
+
+        .overview-card {
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            min-width: 180px;
+            transition: all 0.2s;
+        }
+
+        .overview-card:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+        }
+
+        .overview-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .refresh-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .refresh-btn.loading .refresh-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 12px 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        thead th:hover { color: var(--text-primary); }
+        thead th.sorted { color: var(--accent); }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--bg-hover); }
+
+        tbody td {
+            padding: 14px 20px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .coin-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .coin-rank {
+            color: var(--text-muted);
+            font-size: 12px;
+            min-width: 20px;
+        }
+
+        .coin-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+        }
+
+        .coin-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coin-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .coin-symbol {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .price-cell {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .change-positive {
+            color: var(--green);
+            background: var(--green-bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .change-negative {
+            color: var(--red);
+            background: var(--red-bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .mcap-cell, .vol-cell {
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sparkline-cell { width: 120px; }
+        .sparkline-canvas { width: 120px; height: 40px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-coin {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .modal-coin img { width: 44px; height: 44px; border-radius: 50%; }
+
+        .modal-coin-name { font-size: 20px; font-weight: 700; }
+        .modal-coin-symbol { font-size: 14px; color: var(--text-muted); text-transform: uppercase; }
+
+        .modal-close {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+        .modal-price-section { padding: 24px; }
+        .modal-current-price { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+        .modal-price-change { font-size: 16px; font-weight: 500; }
+
+        .modal-chart-section { padding: 0 24px 24px; }
+
+        .chart-timeframes {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            width: fit-content;
+        }
+
+        .timeframe-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .timeframe-btn.active { background: var(--accent); color: white; }
+        .timeframe-btn:hover:not(.active) { color: var(--text-primary); }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-top: 1px solid var(--border);
+        }
+
+        .stat-item { background: var(--bg-card); padding: 16px 24px; }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+        .stat-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+        .loading-skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-hover) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-row td { padding: 14px 20px; }
+        .skeleton-circle { width: 32px; height: 32px; border-radius: 50%; }
+        .skeleton-text { height: 14px; width: 100px; margin-bottom: 4px; }
+        .skeleton-text-sm { height: 12px; width: 60px; }
+
+        .error-banner {
+            background: var(--red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--red);
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-banner.visible { display: block; }
+
+        .footer {
+            padding: 24px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer a { color: var(--accent); text-decoration: none; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+
+        .update-timer { font-size: 11px; color: var(--text-muted); margin-left: 8px; }
+
+        @media (max-width: 768px) {
+            .search-box { width: 100%; order: 3; }
+            .header-stats { display: none; }
+            .hide-mobile { display: none !important; }
+            .modal-stats { grid-template-columns: repeat(2, 1fr); }
+            .modal-current-price { font-size: 26px; }
+            .chart-container { height: 200px; }
+        }
+
+        @media (max-width: 480px) {
+            .modal-stats { grid-template-columns: 1fr; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="header-inner">
+            <a class="logo" href="#">
+                <div class="logo-icon">₿</div>
+                <span class="logo-text">CryptoTraker</span>
+            </a>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Поиск криптовалюты..." autocomplete="off">
+            </div>
+            <div class="header-stats">
+                <div class="live-dot"></div>
+                <span class="live-text">Live · <span id="lastUpdate">—</span></span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div id="errorBanner" class="error-banner"></div>
+
+    <div class="market-overview" id="marketOverview">
+        <div class="overview-card">
+            <div class="overview-label">Капитализация рынка</div>
+            <div class="overview-value" id="totalMarketCap">—</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Объём 24ч</div>
+            <div class="overview-value" id="totalVolume">—</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Доминирование BTC</div>
+            <div class="overview-value" id="btcDominance">—</div>
+        </div>
+        <div class="overview-card">
+            <div class="overview-label">Активных монет</div>
+            <div class="overview-value" id="activeCoins">—</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header-bar">
+            <span class="table-title">Цены криптовалют <span class="update-timer" id="updateTimer"></span></span>
+            <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">
+                <span class="refresh-icon">↻</span>
+                Обновить
+            </button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:50px">#</th>
+                        <th>Монета</th>
+                        <th onclick="sortTable('current_price')" id="sort-price">Цена</th>
+                        <th onclick="sortTable('price_change_percentage_24h')" id="sort-24h" class="hide-mobile">24ч</th>
+                        <th onclick="sortTable('market_cap')" id="sort-mcap" class="hide-mobile">Капитализация</th>
+                        <th onclick="sortTable('total_volume')" id="sort-vol" class="hide-mobile">Объём 24ч</th>
+                        <th class="hide-mobile">7 дней</th>
+                    </tr>
+                </thead>
+                <tbody id="cryptoTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <div class="modal-coin">
+                <img id="modalImg" src="" alt="">
+                <div>
+                    <div class="modal-coin-name" id="modalName">—</div>
+                    <div class="modal-coin-symbol" id="modalSymbol">—</div>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-price-section">
+            <div class="modal-current-price" id="modalPrice">—</div>
+            <div class="modal-price-change" id="modalChange">—</div>
+        </div>
+        <div class="modal-chart-section">
+            <div class="chart-timeframes">
+                <button class="timeframe-btn active" onclick="changeTimeframe(this, 1)">24ч</button>
+                <button class="timeframe-btn" onclick="changeTimeframe(this, 7)">7д</button>
+                <button class="timeframe-btn" onclick="changeTimeframe(this, 30)">30д</button>
+                <button class="timeframe-btn" onclick="changeTimeframe(this, 90)">90д</button>
+                <button class="timeframe-btn" onclick="changeTimeframe(this, 365)">1г</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+        </div>
+        <div class="modal-stats">
+            <div class="stat-item">
+                <div class="stat-label">Максимум 24ч</div>
+                <div class="stat-value" id="modalHigh24h">—</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Минимум 24ч</div>
+                <div class="stat-value" id="modalLow24h">—</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">ATH</div>
+                <div class="stat-value" id="modalATH">—</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Капитализация</div>
+                <div class="stat-value" id="modalMcap">—</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Объём 24ч</div>
+                <div class="stat-value" id="modalVol">—</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">В обращении</div>
+                <div class="stat-value" id="modalSupply">—</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        Данные предоставлены <a href="https://www.coingecko.com/api" target="_blank">CoinGecko API</a> · Обновление каждые 60 секунд
+    </div>
+</footer>
+
+<script>
+    let allCoins = [];
+    let filteredCoins = [];
+    let currentSort = { key: 'market_cap_rank', dir: 'asc' };
+    let priceChartInstance = null;
+    let selectedCoinId = null;
+    let autoRefreshTimer = null;
+    let countdownTimer = null;
+    let secondsLeft = 60;
+    let isLoading = false;
+    let isFirstLoad = true;
+
+    const API_BASE = 'https://api.coingecko.com/api/v3';
+
+    function formatCurrency(value) {
+        if (value == null || isNaN(value)) return '—';
+        if (value >= 1e12) return '$' + (value / 1e12).toFixed(2) + 'T';
+        if (value >= 1e9) return '$' + (value / 1e9).toFixed(2) + 'B';
+        if (value >= 1e6) return '$' + (value / 1e6).toFixed(2) + 'M';
+        if (value >= 1e3) return '$' + (value / 1e3).toFixed(2) + 'K';
+        if (value >= 1) return '$' + value.toFixed(2);
+        if (value >= 0.01) return '$' + value.toFixed(4);
+        return '$' + value.toFixed(8);
+    }
+
+    function formatNumber(num) {
+        if (num == null || isNaN(num)) return '—';
+        return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(num);
+    }
+
+    function formatSupply(num, symbol) {
+        if (num == null) return '∞';
+        if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T ' + symbol;
+        if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B ' + symbol;
+        if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M ' + symbol;
+        if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K ' + symbol;
+        return num.toFixed(2) + ' ' + symbol;
+    }
+
+    function showError(msg) {
+        const banner = document.getElementById('errorBanner');
+        banner.textContent = msg;
+        banner.classList.add('visible');
+        setTimeout(() => banner.classList.remove('visible'), 8000);
+    }
+
+    function renderSkeleton() {
+        const tbody = document.getElementById('cryptoTableBody');
+        let html = '';
+        for (let i = 0; i < 10; i++) {
+            html += `<tr class="skeleton-row">
+                <td><div class="loading-skeleton" style="width:20px;height:14px"></div></td>
+                <td><div class="coin-cell">
+                    <div class="loading-skeleton skeleton-circle"></div>
+                    <div><div class="loading-skeleton skeleton-text"></div><div class="loading-skeleton skeleton-text-sm"></div></div>
+                </div></td>
+                <td><div class="loading-skeleton skeleton-text"></div></td>
+                <td class="hide-mobile"><div class="loading-skeleton skeleton-text"></div></td>
+                <td class="hide-mobile"><div class="loading-skeleton skeleton-text"></div></td>
+                <td class="hide-mobile"><div class="loading-skeleton skeleton-text"></div></td>
+                <td class="hide-mobile"><div class="loading-skeleton" style="width:120px;height:40px"></div></td>
+            </tr>`;
+        }
+        tbody.innerHTML = html;
+    }
+
+    function drawSparkline(canvasId, priceList, isPositive) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || !priceList || priceList.length === 0) return;
+
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const minVal = Math.min(...priceList);
+        const maxVal = Math.max(...priceList);
+        const range = maxVal - minVal || 1;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, h);
+        if (isPositive) {
+            gradient.addColorStop(0, 'rgba(34, 197, 94, 0.2)');
+            gradient.addColorStop(1, 'rgba(34, 197, 94, 0)');
+        } else {
+            gradient.addColorStop(0, 'rgba(239, 68, 68, 0.2)');
+            gradient.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        }
+
+        ctx.beginPath();
+        const step = w / (priceList.length - 1);
+        priceList.forEach((p, idx) => {
+            const x = idx * step;
+            const y = h - ((p - minVal) / range) * (h - 4) - 2;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+
+        ctx.strokeStyle = isPositive ? '#22c55e' : '#ef4444';
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = gradient;
+        ctx.fill();
+    }
+
+    function renderTable(coins) {
+        const tbody = document.getElementById('cryptoTableBody');
+
+        if (!coins || coins.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <div>Ничего не найдено</div>
+            </div></td></tr>`;
+            return;
+        }
+
+        let html = '';
+        coins.forEach((coin) => {
+            const change24 = coin.price_change_percentage_24h;
+            const changeClass = change24 >= 0 ? 'change-positive' : 'change-negative';
+            const changeSign = change24 >= 0 ? '+' : '';
+            const sparkId = 'spark-' + coin.id;
+            const sparkPrices = coin.sparkline_in_7d ? coin.sparkline_in_7d.price : [];
+
+            html += `<tr onclick="openCoinDetail('${coin.id}')">
+                <td><span class="coin-rank">${coin.market_cap_rank || '—'}</span></td>
+                <td>
+                    <div class="coin-cell">
+                        <img class="coin-img" src="${coin.image}" alt="${coin.name}" loading="lazy" onerror="this.style.background='var(--bg-secondary)'">
+                        <div class="coin-info">
+                            <span class="coin-name">${coin.name}</span>
+                            <span class="coin-symbol">${coin.symbol}</span>
+                        </div>
+                    </div>
+                </td>
+                <td class="price-cell">${formatCurrency(coin.current_price)}</td>
+                <td class="hide-mobile"><span class="${changeClass}">${changeSign}${change24 != null ? change24.toFixed(2) : '—'}%</span></td>
+                <td class="mcap-cell hide-mobile">${formatCurrency(coin.market_cap)}</td>
+                <td class="vol-cell hide-mobile">${formatCurrency(coin.total_volume)}</td>
+                <td class="sparkline-cell hide-mobile"><canvas id="${sparkId}" class="sparkline-canvas"></canvas></td>
+            </tr>`;
+        });
+
+        tbody.innerHTML = html;
+
+        requestAnimationFrame(() => {
+            coins.forEach((coin) => {
+                const sparkId = 'spark-' + coin.id;
+                const sparkPrices = coin.sparkline_in_7d ? coin.sparkline_in_7d.price : [];
+                const change24 = coin.price_change_percentage_24h;
+                if (sparkPrices.length > 0) {
+                    drawSparkline(sparkId, sparkPrices, change24 >= 0);
+                }
+            });
+        });
+    }
+
+    async function loadData(isManual) {
+        if (isLoading) return;
+        isLoading = true;
+
+        const btn = document.getElementById('refreshBtn');
+        btn.classList.add('loading');
+
+        if (isFirstLoad) {
+            renderSkeleton();
+        }
+
+        try {
+            const url = `${API_BASE}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true&price_change_percentage=24h`;
+            const res = await fetch(url);
+
+            if (res.status === 429) {
+                throw new Error('Слишком много запросов. Подождите немного.');
+            }
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+            }
+
+            const newData = await res.json();
+
+            if (newData && newData.length > 0) {
+                allCoins = newData;
+                applyFilters();
+                renderTable(filteredCoins);
+
+                const now = new Date();
+                document.getElementById('lastUpdate').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                if (isFirstLoad) {
+                    isFirstLoad = false;
+                }
+
+                // Загружаем глобальные данные только при первой загрузке
+                if (isFirstLoad || !document.getElementById('totalMarketCap').textContent.includes('$')) {
+                    loadGlobalData();
+                }
+            }
+
+            document.getElementById('errorBanner').classList.remove('visible');
+            secondsLeft = isManual ? 60 : secondsLeft;
+
+        } catch (error) {
+            console.error('Fetch error:', error);
+            if (allCoins.length === 0) {
+                showError('Не удалось загрузить данные: ' + error.message);
+            }
+        } finally {
+            btn.classList.remove('loading');
+            isLoading = false;
+        }
+    }
+
+    async function loadGlobalData() {
+        try {
+            const res = await fetch(`${API_BASE}/global`);
+            if (res.ok) {
+                const json = await res.json();
+                const d = json.data;
+                document.getElementById('totalMarketCap').textContent = formatCurrency(d.total_market_cap.usd);
+                document.getElementById('totalVolume').textContent = formatCurrency(d.total_volume.usd);
+                document.getElementById('btcDominance').textContent = d.market_cap_percentage.btc.toFixed(1) + '%';
+                document.getElementById('activeCoins').textContent = formatNumber(d.active_cryptocurrencies);
+            }
+        } catch (e) {
+            console.warn('Global data error:', e);
+        }
+    }
+
+    function sortTable(key) {
+        if (currentSort.key === key) {
+            currentSort.dir = currentSort.dir === 'desc' ? 'asc' : 'desc';
+        } else {
+            currentSort.key = key;
+            currentSort.dir = key === 'current_price' || key === 'market_cap' || key === 'total_volume' ? 'desc' : 'desc';
+        }
+
+        document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+        const idMap = {
+            'current_price': 'sort-price',
+            'price_change_percentage_24h': 'sort-24h',
+            'market_cap': 'sort-mcap',
+            'total_volume': 'sort-vol'
+        };
+        const sortEl = document.getElementById(idMap[key]);
+        if (sortEl) sortEl.classList.add('sorted');
+
+        applyFilters();
+        renderTable(filteredCoins);
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        let result = [...allCoins];
+
+        if (query) {
+            result = result.filter(c =>
+                c.name.toLowerCase().includes(query) ||
+                c.symbol.toLowerCase().includes(query) ||
+                (c.id && c.id.toLowerCase().includes(query))
+            );
+        }
+
+        result.sort((a, b) => {
+            let valA = a[currentSort.key];
+            let valB = b[currentSort.key];
+            if (valA == null) valA = currentSort.dir === 'desc' ? -Infinity : Infinity;
+            if (valB == null) valB = currentSort.dir === 'desc' ? -Infinity : Infinity;
+            return currentSort.dir === 'desc' ? valB - valA : valA - valB;
+        });
+
+        filteredCoins = result;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+        applyFilters();
+        renderTable(filteredCoins);
+    });
+
+    async function openCoinDetail(coinId) {
+        selectedCoinId = coinId;
+        const coin = allCoins.find(c => c.id === coinId);
+        if (!coin) return;
+
+        document.getElementById('modalImg').src = coin.image;
+        document.getElementById('modalName').textContent = coin.name;
+        document.getElementById('modalSymbol').textContent = coin.symbol;
+        document.getElementById('modalPrice').textContent = formatCurrency(coin.current_price);
+
+        const change24 = coin.price_change_percentage_24h;
+        const change7d = coin.price_change_percentage_7d_in_currency;
+        const changeClass = change24 >= 0 ? 'change-positive' : 'change-negative';
+        const changeSign = change24 >= 0 ? '+' : '';
+        let changeText = `<span class="${changeClass}">${changeSign}${change24 != null ? change24.toFixed(2) : '—'}% (24ч)</span>`;
+        if (change7d != null) {
+            const c7sign = change7d >= 0 ? '+' : '';
+            const c7class = change7d >= 0 ? 'change-positive' : 'change-negative';
+            changeText += `&nbsp;&nbsp;<span class="${c7class}">${c7sign}${change7d.toFixed(2)}% (7д)</span>`;
+        }
+        document.getElementById('modalChange').innerHTML = changeText;
+
+        document.getElementById('modalHigh24h').textContent = formatCurrency(coin.high_24h);
+        document.getElementById('modalLow24h').textContent = formatCurrency(coin.low_24h);
+        document.getElementById('modalATH').textContent = formatCurrency(coin.ath);
+        document.getElementById('modalMcap').textContent = formatCurrency(coin.market_cap);
+        document.getElementById('modalVol').textContent = formatCurrency(coin.total_volume);
+        document.getElementById('modalSupply').textContent = formatSupply(coin.circulating_supply, coin.symbol.toUpperCase());
+
+        document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.timeframe-btn').classList.add('active');
+
+        document.getElementById('modalOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+
+        loadChart(1);
+    }
+
+    function handleOverlayClick(event) {
+        if (event.target === document.getElementById('modalOverlay')) {
+            closeModal();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+        selectedCoinId = null;
+        if (priceChartInstance) {
+            priceChartInstance.destroy();
+            priceChartInstance = null;
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    async function loadChart(days) {
+        if (!selectedCoinId) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/coins/${selectedCoinId}/market_chart?vs_currency=usd&days=${days}`);
+            if (!res.ok) throw new Error('Chart data unavailable');
+            const data = await res.json();
+
+            const prices = data.prices;
+            const labels = prices.map(p => {
+                const d = new Date(p[0]);
+                if (days <= 1) return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                if (days <= 30) return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+            });
+
+            const values = prices.map(p => p[1]);
+            const isPositive = values.length > 1 ? values[values.length - 1] >= values[0] : true;
+
+            if (priceChartInstance) {
+                priceChartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            const lineColor = isPositive ? '#22c55e' : '#ef4444';
+            const bgColor = isPositive ? 'rgba(34, 197, 94, 0.08)' : 'rgba(239, 68, 68, 0.08)';
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 236);
+            gradient.addColorStop(0, bgColor);
+            gradient.addColorStop(1, 'transparent');
+
+            priceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        borderColor: lineColor,
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        pointHoverBackgroundColor: lineColor,
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e2130',
+                            titleColor: '#9aa0b4',
+                            bodyColor: '#e8eaed',
+                            borderColor: '#252838',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (context) {
+                                    return formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: {
+                                color: 'rgba(37, 40, 56, 0.5)',
+                                drawBorder: false,
+                            },
+                            ticks: {
+                                color: '#636a82',
+                                font: { size: 10 },
+                                maxTicksLimit: days <= 1 ? 6 : days <= 7 ? 7 : 8,
+                                maxRotation: 0,
+                            }
+                        },
+                        y: {
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                color: 'rgba(37, 40, 56, 0.5)',
+                                drawBorder: false,
+                            },
+                            ticks: {
+                                color: '#636a82',
+                                font: { size: 10 },
+                                callback: function (value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+        } catch (e) {
+            console.warn('Chart load error:', e);
+        }
+    }
+
+    function changeTimeframe(btnEl, days) {
+        document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        loadChart(days);
+    }
+
+    function manualRefresh() {
+        secondsLeft = 60;
+        loadData(true);
+    }
+
+    function startAutoRefresh() {
+        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+        if (countdownTimer) clearInterval(countdownTimer);
+
+        secondsLeft = 60;
+
+        countdownTimer = setInterval(() => {
+            secondsLeft--;
+            const timerEl = document.getElementById('updateTimer');
+            if (timerEl) {
+                timerEl.textContent = `(обновление через ${secondsLeft}с)`;
+            }
+            if (secondsLeft <= 0) {
+                secondsLeft = 60;
+            }
+        }, 1000);
+
+        autoRefreshTimer = setInterval(() => {
+            loadData(false);
+        }, 60000);
+    }
+
+    renderSkeleton();
+    loadData(true);
+    startAutoRefresh();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клик Тест</title>
+    <style>
+        :root {
+            --bg: #0b0b10;
+            --card: #16161f;
+            --border: #2a2a3a;
+            --text: #e6e6ef;
+            --text-dim: #6b7280;
+            --accent: #7c3aed;
+            --accent-glow: rgba(124, 58, 237, 0.25);
+            --success: #10b981;
+            --radius: 14px;
+            --key-white: #f0f0f4;
+            --key-black: #111118;
+            --key-gray: #52525b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        header { text-align: center; padding: 32px 20px 16px; position: relative; }
+        header h1 { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, #8b5cf6, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        header p { color: var(--text-dim); margin-top: 6px; font-size: 0.9rem; }
+        .back-btn { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.15s; }
+        .back-btn:hover { background: #1e1e2a; border-color: var(--accent); }
+        main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+        .test-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; }
+        .test-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 6px 24px rgba(124, 58, 237, 0.12); }
+        .test-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+        .test-card p { color: var(--text-dim); font-size: 0.82rem; flex: 1; }
+        .test-card .arrow { align-self: flex-end; margin-top: 10px; color: var(--accent); font-weight: 700; }
+
+        .test-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 16px; }
+        .test-box h2 { font-size: 1.35rem; margin-bottom: 14px; text-align: center; }
+        .result-line { margin-top: 12px; text-align: center; color: var(--text-dim); min-height: 22px; font-size: 0.95rem; }
+        .result-line .rv { font-weight: 700; color: var(--text); }
+        .btn-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+        .btn-sm { background: #252535; color: var(--text-dim); border: 1px solid var(--border); padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: 0.15s; }
+        .btn-sm:hover, .btn-sm.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+        .center-btn { text-align: center; margin-top: 10px; }
+
+        /* Multi Click */
+        .mc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .mc-cell { background: #0f0f17; border: 1px solid #1e1e2e; border-radius: 10px; padding: 14px 10px; text-align: center; }
+        .mc-cell h4 { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .mc-btn { width: 76px; height: 76px; border-radius: 50%; background: #1a1a28; border: 2px solid #2a2a3a; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; cursor: pointer; user-select: none; transition: 0.1s; position: relative; overflow: hidden; }
+        .mc-btn:active { transform: scale(0.9); }
+        .mc-btn.running { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 16px var(--accent-glow); }
+        .mc-btn.done { background: #0d1f1c; border-color: var(--success); color: var(--success); }
+        .mc-cps { font-size: 0.72rem; color: var(--text-dim); height: 15px; }
+        .mc-reset { margin-top: 6px; width: 100%; }
+
+        /* Action Area */
+        .action-area { width: 100%; max-width: 420px; height: 150px; background: #0f0f17; border: 2px solid #1e1e2e; border-radius: 14px; margin: 0 auto 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s; outline: none; user-select: none; position: relative; }
+        .action-area:focus { border-color: var(--accent); }
+        .action-area.running { background: #1c1428; border-color: var(--accent); }
+        .action-count { font-size: 3rem; font-weight: 800; line-height: 1; }
+        .action-sub { font-size: 0.85rem; color: var(--text-dim); margin-top: 6px; text-align: center; padding: 0 10px; }
+        .alt-status { font-size: 0.9rem; font-weight: 600; margin-top: 4px; height: 20px; }
+        .alt-l { color: #60a5fa; } .alt-r { color: #f472b6; } .alt-wait { color: #9ca3af; }
+
+        /* Keyboard & Mouse Test Styles */
+        .hw-container, .mouse-test-container { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; background: #0d0d14; border-radius: 12px; border: 1px solid #1e1e2e; overflow-x: auto; }
+        .hw-row, .mouse-btn-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+        .hw-key, .m-btn-vis { background: var(--key-white); color: #111; border: 2px solid #d4d4d8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.82rem; transition: all 0.08s ease; cursor: default; user-select: none; height: 44px; min-width: 40px; padding: 0 8px; }
+        .m-btn-vis { min-width: 80px; font-size: 0.85rem; }
+        .hw-key.pressed, .m-btn-vis.pressed { background: var(--key-black); color: #fff; border-color: #333; transform: translateY(1px); }
+        .hw-key.done, .m-btn-vis.done { background: var(--key-gray); color: #fff; border-color: #555; }
+        .hw-key[data-size="1.5"] { min-width: 60px; }
+        .hw-key[data-size="1.8"] { min-width: 75px; }
+        .hw-key[data-size="2.2"] { min-width: 92px; }
+        .hw-key[data-size="2.6"] { min-width: 115px; }
+        .hw-key[data-size="6"] { min-width: 250px; }
+
+        /* Stats */
+        .global-stats { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 24px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; }
+        .gs-item { text-align: center; }
+        .gs-val { font-size: 1.25rem; font-weight: 800; color: #8b5cf6; }
+        .gs-label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+        
+        @media (max-width: 600px) {
+            .mc-grid { grid-template-columns: repeat(2, 1fr); }
+            .test-box { padding: 16px; }
+            .back-btn { left: 10px; padding: 6px 10px; font-size: 0.8rem; }
+            .action-count { font-size: 2.4rem; }
+            .hw-key[data-size="6"] { min-width: 170px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="header-title">Клик Тест</h1>
+        <p id="header-sub">Проверь скорость кликов, клавиш и колёсика мыши</p>
+        <button class="back-btn" id="backBtn" style="display:none">← Назад</button>
+    </header>
+    <main id="main-content"></main>
+
+    <script>
+        const Pages = {
+            'home': { title: 'Клик Тест', sub: 'Проверь скорость кликов, клавиш и колёсика мыши', btn: false },
+            'multi-click': { title: 'Мульти-клик', sub: 'Классический CPS тест на разных таймерах', btn: true },
+            'space-click': { title: 'Клик пробела', sub: 'Как быстро ты жмёшь ПРОБЕЛ?', btn: true },
+            'wheel-speed': { title: 'Колёсико мыши', sub: 'Измерь скорость прокрутки (SPS)', btn: true },
+            'double-click': { title: 'Двойной клик', sub: 'Проверь скорость двойных кликов', btn: true },
+            'alt-click': { title: 'Чередующие клики', sub: 'ЛКМ и ПКМ строго по очереди', btn: true },
+            'right-click': { title: 'Правая кнопка', sub: 'Тест скорости нажатия только ПКМ', btn: true },
+            'keyboard-test': { title: 'Проверка клавиш', sub: 'Нажимай клавиши для проверки', btn: true },
+            'mouse-test': { title: 'Проверка кнопок мыши', sub: 'Нажимай кнопки для проверки', btn: true }
+        };
+
+        let currentPage = 'home';
+        const globalStats = { played: 0, bestCPS: 0, bestSPS: 0 };
+        let activeTimers = [];
+
+        function clearTimers() {
+            activeTimers.forEach(t => clearInterval(t));
+            activeTimers = [];
+            if(window._wheelTimeout) clearTimeout(window._wheelTimeout);
+        }
+
+        function navigate(page) {
+            clearTimers();
+            currentPage = page;
+            const cfg = Pages[page] || Pages['home'];
+            document.querySelector('header h1').textContent = cfg.title;
+            document.getElementById('header-sub').textContent = cfg.sub;
+            document.getElementById('backBtn').style.display = cfg.btn ? 'block' : 'none';
+            window.location.hash = page === 'home' ? '' : page;
+            renderPage(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('backBtn').addEventListener('click', () => navigate('home'));
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            if(hash !== currentPage) navigate(hash || 'home');
+        });
+
+        function renderPage(page) {
+            const m = document.getElementById('main-content');
+            if(page==='home') { m.innerHTML = renderHome(); updateStats(); return; }
+            if(page==='multi-click') { m.innerHTML = renderMulti(); initMulti(); return; }
+            if(page==='space-click') { m.innerHTML = renderSpace(); initSpace(); return; }
+            if(page==='wheel-speed') { m.innerHTML = renderWheel(); initWheel(); return; }
+            if(page==='double-click') { m.innerHTML = renderDouble(); initDouble(); return; }
+            if(page==='alt-click') { m.innerHTML = renderAlt(); initAlt(); return; }
+            if(page==='right-click') { m.innerHTML = renderRight(); initRight(); return; }
+            if(page==='keyboard-test') { m.innerHTML = renderKeyboard(); initKeyboard(); return; }
+            if(page==='mouse-test') { m.innerHTML = renderMouse(); initMouse(); return; }
+        }
+
+        function renderHome() {
+            return `
+                <div class="test-grid">
+                    <div class="test-card" data-page="multi-click"><h3>🖱️ Мульти-клик</h3><p>8 таймеров: от 5 секунд до бесконечности. Измерь CPS.</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="space-click"><h3>⌨️ Клик пробела</h3><p>Скорость нажатия ПРОБЕЛА. Выбери время и жми!</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="wheel-speed"><h3>🔄 Колёсико мыши</h3><p>Крути колёсико быстрее. Измеряем SPS.</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="double-click"><h3>👆 Двойной клик</h3><p>Проверь скорость ритмичных двойных кликов.</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="alt-click"><h3>🔀 Чередующие клики</h3><p>ЛКМ → ПКМ → ЛКМ. Строго по очереди.</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="right-click"><h3>👆 Правая кнопка</h3><p>Тест скорости нажатия только правой кнопкой.</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="keyboard-test"><h3>⌨️ Проверка клавиш</h3><p>Белая → Чёрная (нажата) → Серая (была нажата).</p><div class="arrow">→</div></div>
+                    <div class="test-card" data-page="mouse-test"><h3>🖱️ Проверка кнопок мыши</h3><p>Проверь каждую кнопку мыши.</p><div class="arrow">→</div></div>
+                </div>
+                <div class="global-stats">
+                    <div class="gs-item"><div class="gs-val" id="gsTotal">0</div><div class="gs-label">Тестов пройдено</div></div>
+                    <div class="gs-item"><div class="gs-val" id="gsBestClick">0</div><div class="gs-label">Лучший CPS/SPS</div></div>
+                </div>
+            `;
+        }
+
+        document.getElementById('main-content').addEventListener('click', (e) => {
+            const card = e.target.closest('.test-card');
+            if(card && card.dataset.page) navigate(card.dataset.page);
+        });
+
+        function updateStats() {
+            if(!document.getElementById('gsTotal')) return;
+            document.getElementById('gsTotal').textContent = globalStats.played;
+            document.getElementById('gsBestClick').textContent = globalStats.bestCPS.toFixed(1);
+        }
+
+        // ============ MULTI CLICK ============
+        const MC_D = [5, 10, 15, 20, 30, 60, 100, 0];
+        let mcS = {};
+        function renderMulti() {
+            let c = '';
+            MC_D.forEach(d => c += `<div class="mc-cell"><h4>${d===0?'Без лимита':d+'с'}</h4><div class="mc-btn" id="mc-${d}">0</div><div class="mc-cps" id="mc-cps-${d}">0 CPS</div><button class="btn-sm mc-reset" onclick="mcR(${d})">Сброс</button></div>`);
+            return `<div class="test-box"><h2>Мульти-клик</h2><p style="text-align:center;color:var(--text-dim);margin-bottom:12px;font-size:0.85rem">Кликни по кругу для старта</p><div class="mc-grid">${c}</div></div>`;
+        }
+        function initMulti() {
+            mcS = {};
+            if(!document.getElementById('rip-c')) { const s=document.createElement('style'); s.id='rip-c'; s.textContent=`@keyframes rip{to{transform:scale(12);opacity:0}}`; document.head.appendChild(s); }
+            MC_D.forEach(d => {
+                mcS[d] = { c:0, run:false, fin:false, start:null, t:null };
+                const b = document.getElementById(`mc-${d}`);
+                if(!b) return;
+                b.onmousedown = function(e) {
+                    if(mcS[d].fin) return; e.preventDefault();
+                    if(!mcS[d].run) { mcS[d].run=true; mcS[d].start=Date.now(); this.classList.add('running');
+                        if(d>0) { const t=setInterval(()=>{if(Date.now()-mcS[d].start>=d*1000)mcF(d)},30); activeTimers.push(t); mcS[d].t=t; } }
+                    mcS[d].c++; this.textContent=mcS[d].c;
+                    const el=Date.now()-mcS[d].start;
+                    document.getElementById(`mc-cps-${d}`).textContent=(mcS[d].c/Math.max(el/1000,0.01)).toFixed(1)+' CPS';
+                    const r=document.createElement('span'); r.style.cssText=`position:absolute;width:6px;height:6px;background:rgba(255,255,255,0.4);border-radius:50%;pointer-events:none;left:${e.offsetX-3}px;top:${e.offsetY-3}px;animation:rip 0.4s forwards;`;
+                    this.appendChild(r); setTimeout(()=>r.remove(),400);
+                };
+            });
+        }
+        function mcF(d) { const s=mcS[d]; if(!s||s.fin)return; s.fin=true; s.run=false; clearInterval(s.t); const b=document.getElementById(`mc-${d}`); if(b){b.classList.remove('running'); b.classList.add('done');} const el=document.getElementById(`mc-cps-${d}`); if(el)el.textContent=(s.c/Math.max(d,0.01)).toFixed(2)+' CPS'; const v=parseFloat((s.c/Math.max(d,0.01)).toFixed(2)); if(v>globalStats.bestCPS)globalStats.bestCPS=v; globalStats.played++; updateStats(); }
+        function mcR(d) { const s=mcS[d]; if(!s)return; clearInterval(s.t); s.c=0; s.run=false; s.fin=false; s.start=null; const b=document.getElementById(`mc-${d}`); if(b){b.textContent='0'; b.classList.remove('running','done');} const el=document.getElementById(`mc-cps-${d}`); if(el)el.textContent='0 CPS'; }
+
+        // ============ SPACE CLICK ============
+        let spS={c:0,run:false,fin:false,d:10,st:null,t:null};
+        function renderSpace() { return `<div class="test-box"><h2>Клик пробела</h2><div class="btn-row">${[5,10,30].map(x=>`<button class="btn-sm ${x===10?'active':''}" onclick="spSet(${x})">${x}с</button>`).join('')}</div><div class="action-area" id="spA" tabindex="0"><div class="action-count" id="spC">0</div><div class="action-sub" id="spS">Кликни сюда и жми ПРОБЕЛ</div></div><div class="result-line" id="spR"></div><div class="center-btn"><button class="btn-sm" onclick="spReset()">Сброс</button></div></div>`; }
+        function initSpace() { setTimeout(()=>document.getElementById('spA')?.focus(),10); }
+        function spFinish(){spS.fin=true;spS.run=false;clearInterval(spS.t);document.getElementById('spA').classList.remove('running');const v=(spS.c/spS.d).toFixed(2);document.getElementById('spS').textContent=v+' CPS';document.getElementById('spR').innerHTML=`Результат: <span class="rv">${spS.c}</span> · <span class="rv">${v}</span> CPS`;const v2=parseFloat(v);if(v2>globalStats.bestCPS)globalStats.bestCPS=v2;globalStats.played++;updateStats();}
+        function spSet(d){spS.d=d;spReset();event.target.parentElement.querySelectorAll('.btn-sm').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+        function spReset(){clearInterval(spS.t);spS={c:0,run:false,fin:false,d:spS.d,st:null,t:null};const a=document.getElementById('spA');if(a)a.classList.remove('running');if(document.getElementById('spC'))document.getElementById('spC').textContent='0';if(document.getElementById('spS'))document.getElementById('spS').textContent='Кликни сюда и жми ПРОБЕЛ';if(document.getElementById('spR'))document.getElementById('spR').innerHTML='';if(a)a.focus();}
+
+        // ============ WHEEL SPEED ============
+        let ws={c:0,run:false,fin:false,d:10,st:null,t:null};
+        function renderWheel() { return `<div class="test-box"><h2>Колёсико мыши</h2><div class="btn-row">${[5,10,30].map(x=>`<button class="btn-sm ${x===10?'active':''}" onclick="wsSet(${x})">${x}с</button>`).join('')}</div><div class="action-area" id="wsA" tabindex="0" style="cursor:ns-resize"><div class="action-count" id="wsC">0</div><div class="action-sub" id="wsS">Кликни сюда и крути колёсико</div></div><div class="result-line" id="wsR"></div><div class="center-btn"><button class="btn-sm" onclick="wsReset()">Сброс</button></div></div>`; }
+        function initWheel(){const a=document.getElementById('wsA');if(!a)return;a.onwheel=function(e){e.preventDefault();if(ws.fin)return;if(!ws.run){ws.run=true;ws.st=Date.now();a.classList.add('running');document.getElementById('wsS').textContent=ws.d+'с таймер';const t=setInterval(()=>{if(Date.now()-ws.st>=ws.d*1000)wsFinish()},30);activeTimers.push(t);ws.t=t;}if(window._wheelTimeout)return;window._wheelTimeout=setTimeout(()=>window._wheelTimeout=null,40);ws.c++;document.getElementById('wsC').textContent=ws.c;document.getElementById('wsS').textContent=(ws.c/((Date.now()-ws.st)/1000)).toFixed(1)+' SPS';};a.focus();}
+        function wsFinish(){ws.fin=true;ws.run=false;clearInterval(ws.t);document.getElementById('wsA').classList.remove('running');const v=(ws.c/ws.d).toFixed(2);document.getElementById('wsS').textContent=v+' SPS';document.getElementById('wsR').innerHTML=`Результат: <span class="rv">${ws.c}</span> · <span class="rv">${v}</span> SPS`;const v2=parseFloat(v);if(v2>globalStats.bestCPS)globalStats.bestCPS=v2;globalStats.played++;updateStats();}
+        function wsSet(d){ws.d=d;wsReset();event.target.parentElement.querySelectorAll('.btn-sm').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+        function wsReset(){clearInterval(ws.t);ws={c:0,run:false,fin:false,d:ws.d,st:null,t:null};const a=document.getElementById('wsA');if(a)a.classList.remove('running');if(document.getElementById('wsC'))document.getElementById('wsC').textContent='0';if(document.getElementById('wsS'))document.getElementById('wsS').textContent='Кликни сюда и крути колёсико';if(document.getElementById('wsR'))document.getElementById('wsR').innerHTML='';if(a)a.focus();}
+
+        // ============ DOUBLE CLICK ============
+        let ds={c:0,run:false,fin:false,d:10,st:null,t:null};
+        function renderDouble() { return `<div class="test-box"><h2>Двойной клик</h2><div class="btn-row">${[5,10,30].map(x=>`<button class="btn-sm ${x===10?'active':''}" onclick="dsSet(${x})">${x}с</button>`).join('')}</div><div class="action-area" id="dsA" tabindex="0"><div class="action-count" id="dsC">0</div><div class="action-sub" id="dsS">Делай двойные клики здесь</div></div><div class="result-line" id="dsR"></div><div class="center-btn"><button class="btn-sm" onclick="dsReset()">Сброс</button></div></div>`; }
+        function initDouble(){setTimeout(()=>document.getElementById('dsA')?.focus(),10);}
+        function dsFinish(){ds.fin=true;ds.run=false;clearInterval(ds.t);document.getElementById('dsA').classList.remove('running');const v=(ds.c/ds.d).toFixed(2);document.getElementById('dsS').textContent=v+' DPS';document.getElementById('dsR').innerHTML=`Результат: <span class="rv">${ds.c}</span> · <span class="rv">${v}</span> DPS`;globalStats.played++;updateStats();}
+        function dsSet(d){ds.d=d;dsReset();event.target.parentElement.querySelectorAll('.btn-sm').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+        function dsReset(){clearInterval(ds.t);ds={c:0,run:false,fin:false,d:ds.d,st:null,t:null};const a=document.getElementById('dsA');if(a)a.classList.remove('running');if(document.getElementById('dsC'))document.getElementById('dsC').textContent='0';if(document.getElementById('dsS'))document.getElementById('dsS').textContent='Делай двойные клики здесь';if(document.getElementById('dsR'))document.getElementById('dsR').innerHTML='';if(a)a.focus();}
+
+        // ============ ALTERNATING CLICK ============
+        let as={c:0,run:false,fin:false,d:10,st:null,t:null,last:null};
+        function renderAlt() { return `<div class="test-box"><h2>Чередующие клики</h2><div class="btn-row">${[5,10,30].map(x=>`<button class="btn-sm ${x===10?'active':''}" onclick="asSet(${x})">${x}с</button>`).join('')}</div><div class="action-area" id="asA" tabindex="0"><div class="action-count" id="asC">0</div><div class="alt-status alt-wait" id="asSt">Ожидание ЛКМ</div><div class="action-sub" id="asS">Кликни для старта</div></div><div class="result-line" id="asR"></div><div class="center-btn"><button class="btn-sm" onclick="asReset()">Сброс</button></div></div>`; }
+        function initAlt(){
+            const a=document.getElementById('asA');if(!a)return;
+            a.oncontextmenu=function(e){e.preventDefault();};
+            a.onmousedown=function(e){
+                e.preventDefault();
+                if(as.fin)return;
+                if(!as.run){as.run=true;as.st=Date.now();as.last=null;this.classList.add('running');document.getElementById('asS').textContent=as.d+'с таймер';const t=setInterval(()=>{if(Date.now()-as.st>=as.d*1000)asFinish()},30);activeTimers.push(t);as.t=t;}
+                const btn=e.button===0?'L':e.button===2?'R':null;
+                if(!btn)return;
+                if(btn===as.last){document.getElementById('asSt').textContent='Неверно! '+btn;document.getElementById('asSt').className='alt-status alt-wait';return;}
+                as.c++;as.last=btn;document.getElementById('asC').textContent=as.c;
+                document.getElementById('asS').textContent=(as.c/((Date.now()-as.st)/1000)).toFixed(1)+' APS';
+                const st=document.getElementById('asSt');st.textContent='Отлично! Жми '+(btn==='L'?'ПКМ':'ЛКМ');st.className='alt-status '+(btn==='L'?'alt-l':'alt-r');
+            };
+            a.focus();
+        }
+        function asFinish(){as.fin=true;as.run=false;clearInterval(as.t);document.getElementById('asA').classList.remove('running');const v=(as.c/as.d).toFixed(2);document.getElementById('asS').textContent=v+' APS';document.getElementById('asR').innerHTML=`Результат: <span class="rv">${as.c}</span> чередований · <span class="rv">${v}</span> APS`;const v2=parseFloat(v);if(v2>globalStats.bestCPS)globalStats.bestCPS=v2;globalStats.played++;updateStats();}
+        function asSet(d){as.d=d;asReset();event.target.parentElement.querySelectorAll('.btn-sm').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+        function asReset(){clearInterval(as.t);as={c:0,run:false,fin:false,d:as.d,st:null,t:null,last:null};const a=document.getElementById('asA');if(a)a.classList.remove('running');if(document.getElementById('asC'))document.getElementById('asC').textContent='0';if(document.getElementById('asS'))document.getElementById('asS').textContent='Кликни для старта';if(document.getElementById('asSt'))document.getElementById('asSt').textContent='Ожидание ЛКМ';if(document.getElementById('asSt'))document.getElementById('asSt').className='alt-status alt-wait';if(document.getElementById('asR'))document.getElementById('asR').innerHTML='';if(a)a.focus();}
+
+        // ============ RIGHT CLICK ============
+        let rs={c:0,run:false,fin:false,d:10,st:null,t:null};
+        function renderRight() { return `<div class="test-box"><h2>Правая кнопка</h2><div class="btn-row">${[5,10,30].map(x=>`<button class="btn-sm ${x===10?'active':''}" onclick="rsSet(${x})">${x}с</button>`).join('')}</div><div class="action-area" id="rsA" tabindex="0"><div class="action-count" id="rsC">0</div><div class="action-sub" id="rsS">Кликни сюда и жми ПКМ</div></div><div class="result-line" id="rsR"></div><div class="center-btn"><button class="btn-sm" onclick="rsReset()">Сброс</button></div></div>`; }
+        function initRight(){
+            const a=document.getElementById('rsA');if(!a)return;
+            a.oncontextmenu=function(e){e.preventDefault();};
+            a.onmousedown=function(e){
+                e.preventDefault();
+                if(e.button!==2)return;
+                if(rs.fin)return;
+                if(!rs.run){rs.run=true;rs.st=Date.now();a.classList.add('running');document.getElementById('rsS').textContent=rs.d+'с таймер';const t=setInterval(()=>{if(Date.now()-rs.st>=rs.d*1000)rsFinish()},30);activeTimers.push(t);rs.t=t;}
+                rs.c++;document.getElementById('rsC').textContent=rs.c;
+                document.getElementById('rsS').textContent=(rs.c/((Date.now()-rs.st)/1000)).toFixed(1)+' CPS';
+            };
+            a.focus();
+        }
+        function rsFinish(){rs.fin=true;rs.run=false;clearInterval(rs.t);document.getElementById('rsA').classList.remove('running');const v=(rs.c/rs.d).toFixed(2);document.getElementById('rsS').textContent=v+' CPS';document.getElementById('rsR').innerHTML=`Результат: <span class="rv">${rs.c}</span> · <span class="rv">${v}</span> CPS`;const v2=parseFloat(v);if(v2>globalStats.bestCPS)globalStats.bestCPS=v2;globalStats.played++;updateStats();}
+        function rsSet(d){rs.d=d;rsReset();event.target.parentElement.querySelectorAll('.btn-sm').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+        function rsReset(){clearInterval(rs.t);rs={c:0,run:false,fin:false,d:rs.d,st:null,t:null};const a=document.getElementById('rsA');if(a)a.classList.remove('running');if(document.getElementById('rsC'))document.getElementById('rsC').textContent='0';if(document.getElementById('rsS'))document.getElementById('rsS').textContent='Кликни сюда и жми ПКМ';if(document.getElementById('rsR'))document.getElementById('rsR').innerHTML='';if(a)a.focus();}
+
+        // ============ KEYBOARD TEST ============
+        const KEYBOARD_ROWS = [
+            [{l:'`',c:'Backquote'},{l:'1',c:'Digit1'},{l:'2',c:'Digit2'},{l:'3',c:'Digit3'},{l:'4',c:'Digit4'},{l:'5',c:'Digit5'},{l:'6',c:'Digit6'},{l:'7',c:'Digit7'},{l:'8',c:'Digit8'},{l:'9',c:'Digit9'},{l:'0',c:'Digit0'},{l:'-',c:'Minus'},{l:'=',c:'Equal'},{l:'⌫',c:'Backspace',s:2}],
+            [{l:'Tab',c:'Tab',s:1.5},{l:'Q',c:'KeyQ'},{l:'W',c:'KeyW'},{l:'E',c:'KeyE'},{l:'R',c:'KeyR'},{l:'T',c:'KeyT'},{l:'Y',c:'KeyY'},{l:'U',c:'KeyU'},{l:'I',c:'KeyI'},{l:'O',c:'KeyO'},{l:'P',c:'KeyP'},{l:'[',c:'BracketLeft'},{l:']',c:'BracketRight'},{l:'\\',c:'Backslash',s:1.5}],
+            [{l:'Caps',c:'CapsLock',s:1.8},{l:'A',c:'KeyA'},{l:'S',c:'KeyS'},{l:'D',c:'KeyD'},{l:'F',c:'KeyF'},{l:'G',c:'KeyG'},{l:'H',c:'KeyH'},{l:'J',c:'KeyJ'},{l:'K',c:'KeyK'},{l:'L',c:'KeyL'},{l:';',c:'Semicolon'},{l:"'",c:'Quote'},{l:'Enter',c:'Enter',s:2.2}],
+            [{l:'Shift',c:'ShiftLeft',s:2.6},{l:'Z',c:'KeyZ'},{l:'X',c:'KeyX'},{l:'C',c:'KeyC'},{l:'V',c:'KeyV'},{l:'B',c:'KeyB'},{l:'N',c:'KeyN'},{l:'M',c:'KeyM'},{l:',',c:'Comma'},{l:'.',c:'Period'},{l:'/',c:'Slash'},{l:'Shift',c:'ShiftRight',s:2.6}],
+            [{l:'Space',c:'Space',s:6}]
+        ];
+        let kbState = {};
+        function renderKeyboard() {
+            kbState = {};
+            let html = '<div class="hw-container">';
+            KEYBOARD_ROWS.forEach(row => {
+                html += '<div class="hw-row">';
+                row.forEach(k => {
+                    const sizeAttr = k.s ? `data-size="${k.s}"` : '';
+                    html += `<div class="hw-key" data-code="${k.c}" ${sizeAttr}>${k.l}</div>`;
+                });
+                html += '</div>';
+            });
+            html += '</div>';
+            return `<div class="test-box"><h2>Проверка клавиш</h2><div style="text-align:center;margin-bottom:12px;color:var(--text-dim);font-size:0.9rem">Белая → Чёрная (нажата) → Серая (была нажата)</div>${html}<div class="center-btn"><button class="btn-sm" onclick="kbReset()">Сбросить всё</button></div></div>`;
+        }
+        function initKeyboard() {}
+        function kbReset() { document.querySelectorAll('.hw-key').forEach(el => el.classList.remove('pressed','done')); kbState = {}; }
+        function handleKeyboard(type, code) {
+            if(currentPage !== 'keyboard-test') return;
+            const el = document.querySelector(`.hw-key[data-code="${code}"]`);
+            if(!el) return;
+            if(type === 'down') { el.classList.remove('done'); el.classList.add('pressed'); kbState[code] = 'pressed'; }
+            else { if(kbState[code] === 'pressed') { el.classList.remove('pressed'); el.classList.add('done'); kbState[code] = 'done'; } }
+        }
+
+        // ============ MOUSE TEST (Simple 2D) ============
+        let mouseState = {};
+        function renderMouse() {
+            return `<div class="test-box"><h2>Проверка кнопок мыши</h2><div style="text-align:center;margin-bottom:16px;color:var(--text-dim);font-size:0.9rem">Белая → Чёрная (нажата) → Серая (была нажата)</div>
+                <div class="mouse-test-container">
+                    <div class="mouse-btn-row">
+                        <div class="m-btn-vis" data-mbtn="0">ЛКМ</div>
+                        <div class="m-btn-vis" data-mbtn="1">Колесо</div>
+                        <div class="m-btn-vis" data-mbtn="2">ПКМ</div>
+                    </div>
+                    <div class="mouse-btn-row">
+                        <div class="m-btn-vis" data-mbtn="3">Назад</div>
+                        <div class="m-btn-vis" data-mbtn="4">Вперёд</div>
+                    </div>
+                </div>
+                <div class="center-btn"><button class="btn-sm" onclick="msReset()">Сбросить всё</button></div>
+            </div>`;
+        }
+        function initMouse() { mouseState = {}; }
+        function msSetBtn(btn, state) {
+            const el = document.querySelector(`.m-btn-vis[data-mbtn="${btn}"]`);
+            if(!el) return;
+            el.classList.remove('pressed', 'done');
+            if(state) el.classList.add(state);
+            mouseState[btn] = state;
+        }
+        function msReset() { [0,1,2,3,4].forEach(b => msSetBtn(b, null)); }
+
+        // ============ GLOBAL EVENTS ============
+        document.addEventListener('keydown', e => {
+            if(currentPage === 'space-click' && e.code === 'Space') {
+                e.preventDefault();
+                if(spS.fin)return; const a=document.getElementById('spA'); if(a&&!a.contains(document.activeElement))a.focus();
+                if(!spS.run){spS.run=true;spS.st=Date.now();a.classList.add('running');document.getElementById('spS').textContent=spS.d+'с таймер';const t=setInterval(()=>{if(Date.now()-spS.st>=spS.d*1000)spFinish()},30);activeTimers.push(t);spS.t=t;}
+                spS.c++;document.getElementById('spC').textContent=spS.c;document.getElementById('spS').textContent=(spS.c/((Date.now()-spS.st)/1000)).toFixed(1)+' CPS';
+                return;
+            }
+            if(currentPage === 'keyboard-test') { e.preventDefault(); handleKeyboard('down', e.code); return; }
+        });
+
+        document.addEventListener('keyup', e => {
+            if(currentPage === 'keyboard-test') { handleKeyboard('up', e.code); return; }
+        });
+
+        document.addEventListener('dblclick', e => {
+            if(currentPage!=='double-click')return;
+            if(ds.fin)return;const a=document.getElementById('dsA');
+            if(!ds.run){ds.run=true;ds.st=Date.now();a.classList.add('running');document.getElementById('dsS').textContent=ds.d+'с таймер';const t=setInterval(()=>{if(Date.now()-ds.st>=ds.d*1000)dsFinish()},30);activeTimers.push(t);ds.t=t;}
+            ds.c++;document.getElementById('dsC').textContent=ds.c;document.getElementById('dsS').textContent=(ds.c/((Date.now()-ds.st)/1000)).toFixed(1)+' DPS';
+        });
+
+        document.addEventListener('mousedown', e => {
+            if(currentPage === 'mouse-test') {
+                e.preventDefault();
+                msSetBtn(e.button, 'pressed');
+            }
+        });
+
+        document.addEventListener('mouseup', e => {
+            if(currentPage === 'mouse-test') {
+                const current = mouseState[e.button];
+                if(current === 'pressed') msSetBtn(e.button, 'done');
+            }
+        });
+
+        document.addEventListener('wheel', e => {
+            if(currentPage === 'mouse-test') {
+                e.preventDefault();
+                if(window._wheelTimeout) return;
+                window._wheelTimeout = setTimeout(() => window._wheelTimeout = null, 80);
+                msSetBtn(1, 'pressed');
+                setTimeout(() => {
+                    if(mouseState[1] === 'pressed') msSetBtn(1, 'done');
+                }, 100);
+            }
+        }, { passive: false });
+
+        document.addEventListener('contextmenu', e => {
+            if(currentPage === 'mouse-test' || currentPage === 'alt-click' || currentPage === 'right-click') {
+                e.preventDefault();
+            }
+        });
+
+        // ============ INIT ============
+        navigate(window.location.hash.replace('#','') || 'home');
+    </script>
+</body>
+</html>
+

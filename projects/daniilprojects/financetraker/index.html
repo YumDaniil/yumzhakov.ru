@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceTracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --surface-hover: #2c2c2c;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent-color: #bb86fc;
+            --border-color: #333;
+            --income-color: #4caf50;
+            --expense-color: #f44336;
+            --shadow: 0 4px 6px rgba(0,0,0,0.3);
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.2s, color 0.2s; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            height: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .logo { font-weight: 700; font-size: 1.2rem; letter-spacing: 1px; }
+        .logo span { color: var(--accent-color); }
+
+        .controls { display: flex; gap: 12px; align-items: center; }
+        
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            position: relative;
+        }
+        .btn-icon:hover { background-color: rgba(128,128,128,0.1); color: var(--text-primary); }
+        
+        .btn-link {
+            border-radius: 8px;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+        }
+        .btn-link:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: rgba(187, 134, 252, 0.1);
+        }
+
+        .btn-icon .tooltip {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            background-color: var(--text-primary);
+            color: var(--bg-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .btn-icon .tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-bottom-color: var(--text-primary);
+        }
+
+        .btn-icon:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(4px);
+        }
+
+        main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-title { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; }
+        .stat-value.income { color: var(--income-color); }
+        .stat-value.expense { color: var(--expense-color); }
+        .stat-value.budget { color: var(--text-primary); }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filters { display: flex; gap: 12px; flex: 1; }
+
+        .search-box { position: relative; flex: 1; max-width: 400px; }
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            outline: none;
+        }
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        .finance-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .finance-item {
+            background: var(--surface-color);
+            padding: 20px 24px;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            align-items: center;
+            border-left: 5px solid transparent;
+            box-shadow: var(--shadow);
+            gap: 20px;
+        }
+        .finance-item:hover { background: var(--surface-hover); }
+        .finance-item.type-income { border-left-color: var(--income-color); }
+        .finance-item.type-expense { border-left-color: var(--expense-color); }
+
+        .item-info h4 { font-size: 1.1rem; margin-bottom: 4px; }
+        .item-info p { font-size: 0.9rem; color: var(--text-secondary); }
+        
+        .item-amount { font-weight: 700; font-size: 1.2rem; text-align: right; }
+        .type-income .item-amount { color: var(--income-color); }
+        .type-expense .item-amount { color: var(--expense-color); }
+
+        .item-date { color: var(--text-secondary); font-size: 0.9rem; text-align: right; }
+        
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .btn-delete:hover { color: var(--expense-color); background: rgba(244, 67, 54, 0.1); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        .modal {
+            background: var(--surface-color);
+            padding: 30px;
+            border-radius: 16px;
+            width: 450px;
+            max-width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .modal h2 { margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-secondary); }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            outline: none;
+        }
+        .form-group input:focus { border-color: var(--accent-color); }
+        
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Finance<span>Tracker</span></div>
+        <div class="controls">
+            <a href="https://boosty.to/daniilprojects" target="_blank" class="btn-icon btn-link">
+                <i class="fas fa-heart"></i>
+                <span class="tooltip">Поддержать меня на Boosty</span>
+            </a>
+            <a href="https://daniilprojects.ru" target="_blank" class="btn-icon btn-link">
+                <i class="fas fa-flask"></i>
+                <span class="tooltip">Моя лаборатория</span>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-title">Общий доход</div>
+                <div class="stat-value income" id="stat-income">0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Общий расход</div>
+                <div class="stat-value expense" id="stat-expense">0.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Бюджет</div>
+                <div class="stat-value budget" id="stat-budget">0.00</div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Поиск...">
+                </div>
+                <select class="filter-select" id="filter-type">
+                    <option value="all">Все</option>
+                    <option value="income">Доходы</option>
+                    <option value="expense">Расходы</option>
+                </select>
+            </div>
+            <button class="btn-primary" id="add-btn">
+                <i class="fas fa-plus"></i> Новая запись
+            </button>
+        </div>
+
+        <div class="finance-list" id="list-container"></div>
+    </main>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h2>Создать запись</h2>
+            <form id="finance-form">
+                <div class="form-group">
+                    <label>Название</label>
+                    <input type="text" id="inp-title" required placeholder="Например: Зарплата">
+                </div>
+                <div class="form-group">
+                    <label>Сумма</label>
+                    <input type="number" id="inp-amount" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Тип операции</label>
+                    <select id="inp-type">
+                        <option value="income">Доход</option>
+                        <option value="expense">Расход</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата</label>
+                    <input type="date" id="inp-date">
+                </div>
+                <div class="form-group">
+                    <label>Комментарий</label>
+                    <textarea id="inp-comment" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="cancel-btn">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var transactions = JSON.parse(localStorage.getItem('finTransactions')) || [];
+
+            var modalOverlay = document.getElementById('modal-overlay');
+            var addBtn = document.getElementById('add-btn');
+            var cancelBtn = document.getElementById('cancel-btn');
+            var form = document.getElementById('finance-form');
+            var searchInput = document.getElementById('search-input');
+            var filterType = document.getElementById('filter-type');
+            var statIncome = document.getElementById('stat-income');
+            var statExpense = document.getElementById('stat-expense');
+            var statBudget = document.getElementById('stat-budget');
+            var listContainer = document.getElementById('list-container');
+
+            addBtn.addEventListener('click', function() {
+                modalOverlay.classList.add('open');
+            });
+
+            cancelBtn.addEventListener('click', function() {
+                modalOverlay.classList.remove('open');
+            });
+
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    modalOverlay.classList.remove('open');
+                }
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var dateInput = document.getElementById('inp-date').value;
+                var finalDate;
+                
+                if (dateInput) {
+                    var d = new Date(dateInput);
+                    finalDate = d.toLocaleDateString();
+                } else {
+                    finalDate = new Date().toLocaleDateString();
+                }
+
+                var newTx = {
+                    id: Date.now(),
+                    title: document.getElementById('inp-title').value,
+                    amount: parseFloat(document.getElementById('inp-amount').value),
+                    type: document.getElementById('inp-type').value,
+                    comment: document.getElementById('inp-comment').value,
+                    date: finalDate
+                };
+                
+                transactions.push(newTx);
+                localStorage.setItem('finTransactions', JSON.stringify(transactions));
+                form.reset();
+                modalOverlay.classList.remove('open');
+                render();
+            });
+
+            function getFilteredTransactions() {
+                var query = searchInput.value.toLowerCase();
+                var typeFilter = filterType.value;
+
+                return transactions.filter(function(tx) {
+                    var matchesSearch = tx.title.toLowerCase().includes(query) || (tx.comment && tx.comment.toLowerCase().includes(query));
+                    var matchesType = typeFilter === 'all' || tx.type === typeFilter;
+                    return matchesSearch && matchesType;
+                });
+            }
+
+            searchInput.addEventListener('input', render);
+            filterType.addEventListener('change', render);
+
+            function render() {
+                listContainer.innerHTML = '';
+                
+                var totalIncome = 0;
+                var totalExpense = 0;
+
+                for (var i = 0; i < transactions.length; i++) {
+                    if (transactions[i].type === 'income') {
+                        totalIncome += transactions[i].amount;
+                    } else {
+                        totalExpense += transactions[i].amount;
+                    }
+                }
+
+                statIncome.textContent = totalIncome.toFixed(2);
+                statExpense.textContent = totalExpense.toFixed(2);
+                statBudget.textContent = (totalIncome - totalExpense).toFixed(2);
+
+                var filtered = getFilteredTransactions();
+
+                if (filtered.length === 0) {
+                    listContainer.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:40px;">' +
+                        '<i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 10px; display:block;"></i>' +
+                        'Записей не найдено' +
+                        '</div>';
+                    return;
+                }
+
+                for (var j = 0; j < filtered.length; j++) {
+                    var tx = filtered[j];
+                    var isIncome = tx.type === 'income';
+                    var typeClass = isIncome ? 'type-income' : 'type-expense';
+                    var sign = isIncome ? '+' : '-';
+                    var amountColor = isIncome ? 'var(--income-color)' : 'var(--expense-color)';
+
+                    var item = document.createElement('div');
+                    item.className = 'finance-item ' + typeClass;
+                    item.innerHTML = '<div class="item-info">' +
+                        '<h4>' + tx.title + '</h4>' +
+                        '<p>' + (tx.comment || '---') + '</p>' +
+                        '</div>' +
+                        '<div class="item-amount" style="color: ' + amountColor + '">' +
+                        sign + tx.amount.toFixed(2) +
+                        '</div>' +
+                        '<div class="item-date">' + tx.date + '</div>' +
+                        '<button class="btn-delete" data-id="' + tx.id + '">' +
+                        '<i class="fas fa-trash"></i>' +
+                        '</button>';
+                    
+                    item.querySelector('.btn-delete').addEventListener('click', function() {
+                        var id = parseInt(this.getAttribute('data-id'));
+                        if (confirm('Удалить запись?')) {
+                            transactions = transactions.filter(function(t) { return t.id !== id; });
+                            localStorage.setItem('finTransactions', JSON.stringify(transactions));
+                            render();
+                        }
+                    });
+                    
+                    listContainer.appendChild(item);
+                }
+            }
+
+            render();
+        })();
+    </script>
+</body>
+</html>
+

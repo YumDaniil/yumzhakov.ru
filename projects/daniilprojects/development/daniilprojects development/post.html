@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Запись — DaniilProjects Development</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="header">
+    <a class="logo" href="index.html">
+      <span class="logo-mark">DP</span>
+      <span class="logo-text">DaniilProjects <em>Development</em></span>
+    </a>
+    <nav class="header-actions">
+      <a class="btn btn-outline" href="https://daniilprojects.ru" target="_blank" rel="noopener noreferrer">В лабораторию</a>
+      <button class="btn btn-primary" type="button" id="channels-open" aria-haspopup="dialog">Каналы</button>
+    </nav>
+  </header>
+
+  <main class="post-page">
+    <a class="back-link" href="index.html">← Все записи</a>
+    <article class="post-full" id="post-article">
+      <p class="loading">Загрузка…</p>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p>© DaniilProjects · Development</p>
+    <p><a href="https://daniilprojects.ru" target="_blank" rel="noopener noreferrer">daniilprojects.ru</a></p>
+  </footer>
+
+  <div class="modal" id="channels-modal" role="dialog" aria-modal="true" aria-labelledby="channels-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" aria-label="Закрыть" data-close>&times;</button>
+      <h2 id="channels-title">Каналы</h2>
+      <p class="modal-sub">Подписывайтесь на обновления DaniilProjects</p>
+      <ul class="channels-list">
+        <li>
+          <a class="channel-card" href="https://boosty.to/daniilprojects" target="_blank" rel="noopener noreferrer">
+            <span class="channel-icon channel-icon--boosty">B</span>
+            <span class="channel-info">
+              <strong>Boosty</strong>
+              <span>Bopsty · boosty.to/daniilprojects</span>
+            </span>
+            <span class="channel-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="channel-card" href="https://t.me/daniilprojects" target="_blank" rel="noopener noreferrer">
+            <span class="channel-icon channel-icon--tg">✈</span>
+            <span class="channel-info">
+              <strong>Телеграм</strong>
+              <span>t.me/daniilprojects</span>
+            </span>
+            <span class="channel-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="post-page.js"></script>
+</body>
+</html>

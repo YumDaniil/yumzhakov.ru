@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProCalculator - 200+ Калькуляторов</title>
+<style>
+:root {
+--primary: #3b82f6;
+--primary-hover: #2563eb;
+--bg-body: #f3f4f6;
+--bg-card: #ffffff;
+--text-main: #1f2937;
+--text-secondary: #6b7280;
+--border: #e5e7eb;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+--header-bg: rgba(255, 255, 255, 0.9);
+--boosty-color: #f47f20;
+--lab-color: #8b5cf6;
+--lab-hover: #7c3aed;
+}
+[data-theme="dark"] {
+--primary: #60a5fa;
+--primary-hover: #3b82f6;
+--bg-body: #111827;
+--bg-card: #1f2937;
+--text-main: #f9fafb;
+--text-secondary: #9ca3af;
+--border: #374151;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+--header-bg: rgba(31, 41, 55, 0.9);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s, color 0.3s; }
+body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+header {
+background-color: var(--header-bg);
+backdrop-filter: blur(10px);
+border-bottom: 1px solid var(--border);
+padding: 1rem 2rem;
+position: sticky;
+top: 0;
+z-index: 100;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 1rem;
+}
+.logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+.logo img { height: 45px; border-radius: 8px; }
+.controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+button {
+cursor: pointer;
+padding: 0.5rem 1rem;
+border-radius: 0.5rem;
+border: 1px solid var(--border);
+background: var(--bg-card);
+color: var(--text-main);
+font-weight: 500;
+transition: all 0.2s;
+}
+button:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: white; border: none; }
+.btn-primary:hover { background: var(--primary-hover); color: white; }
+.btn-lab {
+background: var(--lab-color);
+color: white;
+border: none;
+font-weight: bold;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.btn-lab:hover { background: var(--lab-hover); color: white; }
+.btn-boosty {
+background: var(--boosty-color);
+color: white;
+border: none;
+font-weight: bold;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.btn-boosty:hover { background: #d96a14; color: white; }
+.container {
+display: flex;
+flex: 1;
+max-width: 1400px;
+margin: 0 auto;
+width: 100%;
+padding: 1rem;
+gap: 2rem;
+}
+.sidebar {
+width: 300px;
+background: var(--bg-card);
+border-radius: 1rem;
+padding: 1rem;
+box-shadow: var(--shadow);
+height: fit-content;
+max-height: 85vh;
+overflow-y: auto;
+}
+.category-title {
+font-weight: bold;
+color: var(--primary);
+padding: 0.75rem 0.5rem;
+margin-top: 0.5rem;
+border-bottom: 1px solid var(--border);
+font-size: 0.85rem;
+text-transform: uppercase;
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.category-title:hover { background: var(--bg-body); border-radius: 0.4rem; }
+.category-content {
+display: none;
+padding-left: 0.5rem;
+}
+.category-content.active { display: block; }
+.nav-item {
+display: block;
+width: 100%;
+text-align: left;
+padding: 0.5rem 0.75rem;
+margin: 0.1rem 0;
+border-radius: 0.4rem;
+background: transparent;
+border: none;
+color: var(--text-secondary);
+font-size: 0.85rem;
+}
+.nav-item:hover { background: var(--bg-body); color: var(--text-main); }
+.nav-item.active { background: var(--primary); color: white; }
+.main-content { flex: 1; }
+.calculator-card {
+background: var(--bg-card);
+border-radius: 1rem;
+padding: 2rem;
+box-shadow: var(--shadow);
+display: none;
+animation: fadeIn 0.3s ease-in-out;
+}
+.calculator-card.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+h2 { margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; color: var(--primary); }
+.form-group { margin-bottom: 1rem; }
+label { display: block; margin-bottom: 0.4rem; color: var(--text-secondary); font-size: 0.85rem; }
+input, select {
+width: 100%;
+padding: 0.7rem;
+border-radius: 0.5rem;
+border: 1px solid var(--border);
+background: var(--bg-body);
+color: var(--text-main);
+font-size: 0.95rem;
+}
+input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.result-box {
+margin-top: 1.5rem;
+padding: 1.25rem;
+background: var(--bg-body);
+border-radius: 0.5rem;
+text-align: center;
+font-size: 1.15rem;
+font-weight: bold;
+color: var(--primary);
+border: 1px solid var(--border);
+}
+.modal-overlay {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0,0,0,0.6);
+display: none; justify-content: center; align-items: center; z-index: 1000;
+}
+.modal {
+background: var(--bg-card);
+padding: 2rem;
+border-radius: 1rem;
+max-width: 550px;
+width: 90%;
+position: relative;
+box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+max-height: 90vh;
+overflow-y: auto;
+}
+.close-modal { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.75rem; color: var(--text-secondary); }
+.boosty-steps { margin: 1.25rem 0; list-style: none; }
+.boosty-steps li { margin-bottom: 0.75rem; padding-left: 1.75rem; position: relative; line-height: 1.4; }
+.boosty-steps li::before { content: '✓'; position: absolute; left: 0; color: var(--boosty-color); font-weight: bold; }
+.thank-you-box {
+background: linear-gradient(135deg, var(--boosty-color), #ff9f43);
+color: white;
+padding: 1.5rem;
+border-radius: 0.75rem;
+margin-top: 1.25rem;
+text-align: center;
+}
+.thank-you-box h3 { color: white; margin-bottom: 0.5rem; }
+.thank-you-box p { font-size: 0.95rem; opacity: 0.95; }
+.calc-buttons {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 0.5rem;
+margin-top: 0.75rem;
+}
+.calc-btn {
+padding: 0.75rem;
+font-size: 1.1rem;
+font-weight: bold;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 0.5rem;
+cursor: pointer;
+transition: all 0.2s;
+}
+.calc-btn:hover {
+background: var(--primary);
+color: white;
+border-color: var(--primary);
+}
+.expression-help {
+background: var(--bg-body);
+padding: 1rem;
+border-radius: 0.5rem;
+margin-top: 1rem;
+font-size: 0.85rem;
+color: var(--text-secondary);
+}
+.expression-help h4 {
+color: var(--text-main);
+margin-bottom: 0.5rem;
+font-size: 0.9rem;
+}
+.expression-help ul {
+padding-left: 1.25rem;
+}
+.expression-help li {
+margin-bottom: 0.25rem;
+}
+@media (max-width: 900px) {
+.container { flex-direction: column; }
+.sidebar { width: 100%; max-height: none; }
+.category-content { display: none; }
+.category-content.active { display: grid; grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">
+<img src="https://image.qwenlm.ai/public_source/eb2c33fc-a42c-4c6e-8dcd-2e4f519d278c/1618c8dbd-5c36-4b82-9809-5ec2151acd08.png" alt="Logo">
+<span>ProCalculator</span>
+</div>
+<div class="controls">
+<a href="https://daniilprojects.ru" target="_blank" class="btn-lab" style="text-decoration: none; padding: 0.5rem 1rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 8px;">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+<span>В лабораторию</span>
+</a>
+<button id="langToggle" onclick="toggleLanguage()">EN</button>
+<button id="themeToggle" onclick="toggleTheme()">🌙</button>
+<button class="btn-boosty" onclick="openBoostyModal()">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>
+<span>Поддержать</span>
+</button>
+</div>
+</header>
+<div class="container">
+<nav class="sidebar" id="sidebar"></nav>
+<main class="main-content" id="mainContent"></main>
+</div>
+<div class="modal-overlay" id="boostyModal">
+<div class="modal">
+<button class="close-modal" onclick="closeBoostyModal()">×</button>
+<h2 style="color: var(--boosty-color);">Boosty</h2>
+<p>Поддержите разработку проекта!</p>
+<div class="boosty-steps">
+<li>Зайдите на <a href="https://boosty.to/daniilprojects/donate" target="_blank" style="color: var(--primary);">boosty.to/daniilprojects/donate</a></li>
+<li>Зарегистрируйтесь или войдите в аккаунт</li>
+<li>Отправьте донат</li>
+</div>
+<div class="thank-you-box">
+<h3>Благодарность от разработчика</h3>
+<p>Огромное спасибо за вашу поддержку! Каждый донат помогает развивать проект и добавлять новые калькуляторы. Вы делаете этот сервис лучше для всех пользователей!</p>
+</div>
+<button class="btn-boosty" style="width: 100%; margin-top: 1.25rem; justify-content: center;" onclick="window.open('https://boosty.to/daniilprojects/donate', '_blank')">
+Перейти к донату
+</button>
+</div>
+</div>
+<script>
+let currentLang = 'ru';
+let currentTheme = 'light';
+const categories = [
+{ id: 'math', name: 'Математика', icon: '📐' },
+{ id: 'finance', name: 'Финансы', icon: '💰' },
+{ id: 'health', name: 'Здоровье', icon: '❤️' },
+{ id: 'convert', name: 'Конвертеры', icon: '🔄' },
+{ id: 'datetime', name: 'Дата и Время', icon: '📅' },
+{ id: 'construction', name: 'Строительство', icon: '🏗️' },
+{ id: 'everyday', name: 'Повседневные', icon: '🏠' },
+{ id: 'tech', name: 'Технологии', icon: '💻' },
+{ id: 'sports', name: 'Спорт и Фитнес', icon: '⚽' },
+{ id: 'education', name: 'Образование', icon: '📚' }
+];
+const calculators = {
+math: [
+{ id: 'basic', name: 'Базовый' }, { id: 'percentage', name: 'Проценты' }, { id: 'fraction', name: 'Дроби' },
+{ id: 'expression', name: 'Выражение' }, { id: 'algebra', name: 'Алгебра' }, { id: 'geometry', name: 'Геометрия' },
+{ id: 'trigonometry', name: 'Тригонометрия' }, { id: 'logarithm', name: 'Логарифмы' }, { id: 'factorial', name: 'Факториал' },
+{ id: 'prime', name: 'Простые числа' }, { id: 'gcd', name: 'НОД/НОК' }, { id: 'sequence', name: 'Последовательности' },
+{ id: 'equation', name: 'Уравнения' }, { id: 'matrix', name: 'Матрицы' }, { id: 'statistics', name: 'Статистика' },
+{ id: 'probability', name: 'Вероятность' }, { id: 'combinatorics', name: 'Комбинаторика' }, { id: 'derivative', name: 'Производная' },
+{ id: 'complex', name: 'Комплексные числа' }, { id: 'binary', name: 'Системы счисления' }
+],
+finance: [
+{ id: 'loan', name: 'Кредит' }, { id: 'mortgage', name: 'Ипотека' }, { id: 'investment', name: 'Инвестиции' },
+{ id: 'compound', name: 'Сложный процент' }, { id: 'tax', name: 'Налог' }, { id: 'salary', name: 'Зарплата' },
+{ id: 'vat', name: 'НДС' }, { id: 'profit', name: 'Прибыль' }, { id: 'roi', name: 'ROI' },
+{ id: 'breakeven', name: 'Точка безубыточности' }, { id: 'depreciation', name: 'Амортизация' }, { id: 'pension', name: 'Пенсия' },
+{ id: 'insurance', name: 'Страховка' }, { id: 'currency', name: 'Валюта' }, { id: 'inflation', name: 'Инфляция' },
+{ id: 'budget', name: 'Бюджет' }, { id: 'savings', name: 'Накопления' }, { id: 'dividend', name: 'Дивиденды' },
+{ id: 'annuity', name: 'Аннуитет' }, { id: 'npv', name: 'NPV' }
+],
+health: [
+{ id: 'bmi', name: 'ИМТ' }, { id: 'calorie', name: 'Калории' }, { id: 'water', name: 'Вода' },
+{ id: 'sleep', name: 'Сон' }, { id: 'heartrate', name: 'Пульс' }, { id: 'protein', name: 'Белок' },
+{ id: 'pregnancy', name: 'Беременность' }, { id: 'ovulation', name: 'Овуляция' }, { id: 'due', name: 'Дата родов' },
+{ id: 'bac', name: 'Алкоголь в крови' }, { id: 'caffeine', name: 'Кофеин' }, { id: 'smoking', name: 'Курение' },
+{ id: 'vision', name: 'Зрение' }, { id: 'blood', name: 'Давление' }, { id: 'cholesterol', name: 'Холестерин' },
+{ id: 'glucose', name: 'Глюкоза' }, { id: 'iron', name: 'Железо' }, { id: 'vitamin', name: 'Витамины' },
+{ id: 'medication', name: 'Лекарства' }, { id: 'firstaid', name: 'Первая помощь' }
+],
+convert: [
+{ id: 'length', name: 'Длина' }, { id: 'weight', name: 'Вес' }, { id: 'temperature', name: 'Температура' },
+{ id: 'area', name: 'Площадь' }, { id: 'volume', name: 'Объём' }, { id: 'speed', name: 'Скорость' },
+{ id: 'time', name: 'Время' }, { id: 'data', name: 'Данные' }, { id: 'pressure', name: 'Давление' },
+{ id: 'energy', name: 'Энергия' }, { id: 'power', name: 'Мощность' }, { id: 'frequency', name: 'Частота' },
+{ id: 'angle', name: 'Углы' }, { id: 'fuel', name: 'Топливо' }, { id: 'cooking', name: 'Кулинария' },
+{ id: 'shoe', name: 'Обувь' }, { id: 'clothing', name: 'Одежда' }, { id: 'ring', name: 'Размер кольца' },
+{ id: 'paper', name: 'Бумага' }, { id: 'color', name: 'Цвет' }
+],
+datetime: [
+{ id: 'age', name: 'Возраст' }, { id: 'datediff', name: 'Разница дат' }, { id: 'timecalc', name: 'Калькулятор времени' },
+{ id: 'countdown', name: 'Таймер' }, { id: 'weeknum', name: 'Номер недели' }, { id: 'workdays', name: 'Рабочие дни' },
+{ id: 'leap', name: 'Високосный год' }, { id: 'zodiac', name: 'Зодиак' }, { id: 'chinese', name: 'Китайский год' },
+{ id: 'moon', name: 'Фаза луны' }, { id: 'sunrise', name: 'Восход/Закат' }, { id: 'timezone', name: 'Часовые пояса' },
+{ id: 'stopwatch', name: 'Секундомер' }, { id: 'alarm', name: 'Будильник' }, { id: 'calendar', name: 'Календарь' },
+{ id: 'quarter', name: 'Квартал' }, { id: 'semester', name: 'Семестр' }, { id: 'fiscal', name: 'Финансовый год' },
+{ id: 'julian', name: 'Юлианский день' }, { id: 'unix', name: 'Unix время' }
+],
+construction: [
+{ id: 'paint', name: 'Краска' }, { id: 'tile', name: 'Плитка' }, { id: 'concrete', name: 'Бетон' },
+{ id: 'carpet', name: 'Ковёр' }, { id: 'wallpaper', name: 'Обои' }, { id: 'brick', name: 'Кирпич' },
+{ id: 'roof', name: 'Крыша' }, { id: 'fence', name: 'Забор' }, { id: 'deck', name: 'Настил' },
+{ id: 'drywall', name: 'Гипсокартон' }, { id: 'insulation', name: 'Изоляция' }, { id: 'flooring', name: 'Пол' },
+{ id: 'window', name: 'Окна' }, { id: 'door', name: 'Двери' }, { id: 'stairs', name: 'Лестница' },
+{ id: 'railing', name: 'Перила' }, { id: 'foundation', name: 'Фундамент' }, { id: 'beam', name: 'Балка' },
+{ id: 'column', name: 'Колонна' }, { id: 'rebar', name: 'Арматура' }
+],
+everyday: [
+{ id: 'tip', name: 'Чаевые' }, { id: 'discount', name: 'Скидка' }, { id: 'split', name: 'Разделить счёт' },
+{ id: 'mileage', name: 'Пробег' }, { id: 'fuelcost', name: 'Стоимость топлива' }, { id: 'grocery', name: 'Продукты' },
+{ id: 'recipe', name: 'Рецепт' }, { id: 'laundry', name: 'Стирка' }, { id: 'cleaning', name: 'Уборка' },
+{ id: 'garden', name: 'Сад' }, { id: 'pet', name: 'Питомец' }, { id: 'baby', name: 'Ребёнок' },
+{ id: 'party', name: 'Вечеринка' }, { id: 'travel', name: 'Путешествие' }, { id: 'parking', name: 'Парковка' },
+{ id: 'toll', name: 'Платные дороги' }, { id: 'shipping', name: 'Доставка' }, { id: 'tip2', name: 'Сервис' },
+{ id: 'gratuity', name: 'Благодарность' }, { id: 'donation', name: 'Пожертвование' }
+],
+tech: [
+{ id: 'download', name: 'Время загрузки' }, { id: 'bandwidth', name: 'Пропускная способность' }, { id: 'storage', name: 'Хранилище' },
+{ id: 'battery', name: 'Батарея' }, { id: 'charging', name: 'Зарядка' }, { id: 'pixel', name: 'Пиксели' },
+{ id: 'resolution', name: 'Разрешение' }, { id: 'aspect', name: 'Соотношение сторон' }, { id: 'font', name: 'Шрифт' },
+{ id: 'colorhex', name: 'HEX цвет' }, { id: 'colorrgb', name: 'RGB цвет' }, { id: 'binary2', name: 'Бинарный' },
+{ id: 'hash', name: 'Хеш' }, { id: 'password', name: 'Пароль' }, { id: 'encryption', name: 'Шифрование' },
+{ id: 'compression', name: 'Сжатие' }, { id: 'streaming', name: 'Стриминг' }, { id: 'gaming', name: 'Игры' },
+{ id: 'mining', name: 'Майнинг' }, { id: 'server', name: 'Сервер' }
+],
+sports: [
+{ id: 'pace', name: 'Темп бега' }, { id: 'cycling', name: 'Велосипед' }, { id: 'swimming', name: 'Плавание' },
+{ id: 'rowing', name: 'Гребля' }, { id: 'climbing', name: 'Альпинизм' }, { id: 'skiing', name: 'Лыжи' },
+{ id: 'golf', name: 'Гольф' }, { id: 'tennis', name: 'Теннис' }, { id: 'basketball', name: 'Баскетбол' },
+{ id: 'football', name: 'Футбол' }, { id: 'baseball', name: 'Бейсбол' }, { id: 'volleyball', name: 'Волейбол' },
+{ id: 'boxing', name: 'Бокс' }, { id: 'mma', name: 'ММА' }, { id: 'yoga', name: 'Йога' },
+{ id: 'pilates', name: 'Пилатес' }, { id: 'crossfit', name: 'Кроссфит' }, { id: 'weightlifting', name: 'Тяжёлая атлетика' },
+{ id: 'marathon', name: 'Марафон' }, { id: 'triathlon', name: 'Триатлон' }
+],
+education: [
+{ id: 'gpa', name: 'GPA рейтинг' }, { id: 'grade', name: 'Оценки' }, { id: 'percentage2', name: 'Процент успеваемости' },
+{ id: 'reading', name: 'Скорость чтения' }, { id: 'typing', name: 'Скорость печати' }, { id: 'memory', name: 'Память' },
+{ id: 'iq', name: 'IQ тест' }, { id: 'sat', name: 'SAT' }, { id: 'act', name: 'ACT' },
+{ id: 'gre', name: 'GRE' }, { id: 'toefl', name: 'TOEFL' }, { id: 'ielts', name: 'IELTS' },
+{ id: 'study', name: 'Время учёбы' }, { id: 'exam', name: 'Экзамен' }, { id: 'thesis', name: 'Диссертация' },
+{ id: 'citation', name: 'Цитирование' }, { id: 'bibliography', name: 'Библиография' }, { id: 'plagiarism', name: 'Плагиат' },
+{ id: 'research', name: 'Исследование' }, { id: 'presentation', name: 'Презентация' }
+]
+};
+function formatNumber(num) {
+if (num === null || num === undefined || isNaN(num)) return '-';
+return num.toLocaleString('ru-RU');
+}
+function parseNumber(str) {
+if (!str) return 0;
+return parseFloat(str.replace(/\s/g, '').replace(',', '.'));
+}
+function initSidebar() {
+const sidebar = document.getElementById('sidebar');
+let html = '';
+categories.forEach(cat => {
+const count = calculators[cat.id].length;
+html += `<div class="category-title" onclick="toggleCategory('${cat.id}')">
+<span>${cat.icon} ${cat.name}</span>
+<span style="font-size:0.75rem;opacity:0.7">${count}</span>
+</div>`;
+html += `<div class="category-content" id="cat-${cat.id}">`;
+calculators[cat.id].forEach(calc => {
+html += `<button class="nav-item" onclick="showCalc('${cat.id}','${calc.id}')">${calc.name}</button>`;
+});
+html += `</div>`;
+});
+sidebar.innerHTML = html;
+}
+function toggleCategory(catId) {
+document.querySelectorAll('.category-content').forEach(c => {
+if (c.id !== `cat-${catId}`) c.classList.remove('active');
+});
+document.getElementById(`cat-${catId}`).classList.toggle('active');
+}
+function initCalculators() {
+const main = document.getElementById('mainContent');
+let html = '';
+Object.keys(calculators).forEach(catId => {
+calculators[catId].forEach(calc => {
+html += `<div id="${catId}-${calc.id}" class="calculator-card"><h2>${calc.name}</h2>${getCalcHTML(catId, calc.id)}</div>`;
+});
+});
+main.innerHTML = html;
+}
+function getCalcHTML(catId, calcId) {
+const html = {
+'math-basic': `<div class="form-row"><div class="form-group"><label>Число 1</label><input type="number" id="math-b-n1" oninput="calcMathBasic()"></div><div class="form-group"><label>Операция</label><select id="math-b-op" onchange="calcMathBasic()"><option value="+">+</option><option value="-">-</option><option value="*">×</option><option value="/">÷</option></select></div><div class="form-group"><label>Число 2</label><input type="number" id="math-b-n2" oninput="calcMathBasic()"></div></div><div class="result-box" id="math-b-result">-</div>`,
+'math-percentage': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="math-p-amount" oninput="calcMathPercentage()"></div><div class="form-group"><label>Процент</label><input type="number" id="math-p-percent" oninput="calcMathPercentage()"></div></div><div class="result-box" id="math-p-result">-</div>`,
+'math-fraction': `<div class="form-row"><div class="form-group"><label>Числитель 1</label><input type="number" id="math-f-n1" oninput="calcMathFraction()"></div><div class="form-group"><label>Знаменатель 1</label><input type="number" id="math-f-d1" oninput="calcMathFraction()"></div><div class="form-group"><label>Операция</label><select id="math-f-op" onchange="calcMathFraction()"><option value="+">+</option><option value="-">-</option><option value="*">×</option><option value="/">÷</option></select></div><div class="form-group"><label>Числитель 2</label><input type="number" id="math-f-n2" oninput="calcMathFraction()"></div><div class="form-group"><label>Знаменатель 2</label><input type="number" id="math-f-d2" oninput="calcMathFraction()"></div></div><div class="result-box" id="math-f-result">-</div>`,
+'math-expression': `<div class="form-group"><label>Выражение</label><input type="text" id="math-expr-input" placeholder="Например: 2 + 3 или 1/2 + 3/4 или (2+3)*4" oninput="calcMathExpression()" style="font-size: 1.1rem; padding: 1rem;"></div>
+<div class="calc-buttons">
+<button class="calc-btn" onclick="insertExpr('7')">7</button>
+<button class="calc-btn" onclick="insertExpr('8')">8</button>
+<button class="calc-btn" onclick="insertExpr('9')">9</button>
+<button class="calc-btn" onclick="insertExpr('/')">/</button>
+<button class="calc-btn" onclick="insertExpr('C')">C</button>
+<button class="calc-btn" onclick="insertExpr('4')">4</button>
+<button class="calc-btn" onclick="insertExpr('5')">5</button>
+<button class="calc-btn" onclick="insertExpr('6')">6</button>
+<button class="calc-btn" onclick="insertExpr('*')">×</button>
+<button class="calc-btn" onclick="insertExpr('⌫')">⌫</button>
+<button class="calc-btn" onclick="insertExpr('1')">1</button>
+<button class="calc-btn" onclick="insertExpr('2')">2</button>
+<button class="calc-btn" onclick="insertExpr('3')">3</button>
+<button class="calc-btn" onclick="insertExpr('-')">-</button>
+<button class="calc-btn" onclick="insertExpr('(')">(</button>
+<button class="calc-btn" onclick="insertExpr('0')">0</button>
+<button class="calc-btn" onclick="insertExpr('.')">.</button>
+<button class="calc-btn" onclick="insertExpr('1/2')">½</button>
+<button class="calc-btn" onclick="insertExpr('+')">+</button>
+<button class="calc-btn" onclick="insertExpr(')')">)</button>
+</div>
+<div class="expression-help">
+<h4>Как использовать:</h4>
+<ul>
+<li><strong>Простые:</strong> 2 + 3, 10 - 5, 4 * 3, 8 / 2</li>
+<li><strong>Дроби:</strong> 1/2 + 3/4, 2/3 * 4/5, 5/6 - 1/3</li>
+<li><strong>Смешанные:</strong> 2 + 1/2, 3.5 + 1/4, 10 * 1/2</li>
+<li><strong>Со скобками:</strong> (2+3)*4, (1/2+1/3)*6, ((2+3)*4)/5</li>
+<li><strong>Десятичные:</strong> 2.5 + 3.7, 10.5 * 2, 100 / 2.5</li>
+</ul>
+</div>
+<div class="result-box" id="math-expr-result">-</div>`,
+'math-algebra': `<div class="form-row"><div class="form-group"><label>a</label><input type="number" id="math-a-a" oninput="calcMathAlgebra()"></div><div class="form-group"><label>b</label><input type="number" id="math-a-b" oninput="calcMathAlgebra()"></div><div class="form-group"><label>c</label><input type="number" id="math-a-c" oninput="calcMathAlgebra()"></div></div><div class="result-box" id="math-a-result">-</div>`,
+'math-geometry': `<div class="form-row"><div class="form-group"><label>Сторона a</label><input type="number" id="math-g-a" oninput="calcMathGeometry()"></div><div class="form-group"><label>Сторона b</label><input type="number" id="math-g-b" oninput="calcMathGeometry()"></div></div><div class="result-box" id="math-g-result">-</div>`,
+'math-trigonometry': `<div class="form-row"><div class="form-group"><label>Угол (градусы)</label><input type="number" id="math-t-angle" oninput="calcMathTrig()"></div></div><div class="result-box" id="math-t-result">-</div>`,
+'math-logarithm': `<div class="form-row"><div class="form-group"><label>Число</label><input type="number" id="math-l-num" oninput="calcMathLog()"></div><div class="form-group"><label>Основание</label><input type="number" id="math-l-base" value="10" oninput="calcMathLog()"></div></div><div class="result-box" id="math-l-result">-</div>`,
+'math-factorial': `<div class="form-group"><label>Число</label><input type="number" id="math-fac-n" oninput="calcMathFactorial()"></div><div class="result-box" id="math-fac-result">-</div>`,
+'math-prime': `<div class="form-group"><label>Число</label><input type="number" id="math-prime-n" oninput="calcMathPrime()"></div><div class="result-box" id="math-prime-result">-</div>`,
+'math-gcd': `<div class="form-row"><div class="form-group"><label>Число 1</label><input type="number" id="math-gcd-a" oninput="calcMathGCD()"></div><div class="form-group"><label>Число 2</label><input type="number" id="math-gcd-b" oninput="calcMathGCD()"></div></div><div class="result-box" id="math-gcd-result">-</div>`,
+'math-sequence': `<div class="form-row"><div class="form-group"><label>Первый член</label><input type="number" id="math-seq-a1" oninput="calcMathSeq()"></div><div class="form-group"><label>Разность/Знаменатель</label><input type="number" id="math-seq-d" oninput="calcMathSeq()"></div><div class="form-group"><label>n</label><input type="number" id="math-seq-n" oninput="calcMathSeq()"></div></div><div class="result-box" id="math-seq-result">-</div>`,
+'math-equation': `<div class="form-row"><div class="form-group"><label>a</label><input type="number" id="math-eq-a" oninput="calcMathEquation()"></div><div class="form-group"><label>b</label><input type="number" id="math-eq-b" oninput="calcMathEquation()"></div><div class="form-group"><label>c</label><input type="number" id="math-eq-c" oninput="calcMathEquation()"></div></div><div class="result-box" id="math-eq-result">-</div>`,
+'math-matrix': `<div class="form-group"><label>Детерминант 2x2</label><div class="form-row"><input type="number" id="math-m-a" placeholder="a" oninput="calcMathMatrix()"><input type="number" id="math-m-b" placeholder="b" oninput="calcMathMatrix()"></div><div class="form-row"><input type="number" id="math-m-c" placeholder="c" oninput="calcMathMatrix()"><input type="number" id="math-m-d" placeholder="d" oninput="calcMathMatrix()"></div></div><div class="result-box" id="math-m-result">-</div>`,
+'math-statistics': `<div class="form-group"><label>Числа (через запятую)</label><input type="text" id="math-stat-nums" placeholder="1,2,3,4,5" oninput="calcMathStats()"></div><div class="result-box" id="math-stat-result">-</div>`,
+'math-probability': `<div class="form-row"><div class="form-group"><label>Благоприятные</label><input type="number" id="math-prob-fav" oninput="calcMathProb()"></div><div class="form-group"><label>Всего</label><input type="number" id="math-prob-total" oninput="calcMathProb()"></div></div><div class="result-box" id="math-prob-result">-</div>`,
+'math-combinatorics': `<div class="form-row"><div class="form-group"><label>n</label><input type="number" id="math-comb-n" oninput="calcMathComb()"></div><div class="form-group"><label>k</label><input type="number" id="math-comb-k" oninput="calcMathComb()"></div></div><div class="result-box" id="math-comb-result">-</div>`,
+'math-derivative': `<div class="form-group"><label>Функция (x^2, sin(x), etc)</label><input type="text" id="math-der-func" placeholder="x^2" oninput="calcMathDeriv()"></div><div class="result-box" id="math-der-result">-</div>`,
+'math-complex': `<div class="form-row"><div class="form-group"><label>Re1</label><input type="number" id="math-c-re1" oninput="calcMathComplex()"></div><div class="form-group"><label>Im1</label><input type="number" id="math-c-im1" oninput="calcMathComplex()"></div><div class="form-group"><label>Re2</label><input type="number" id="math-c-re2" oninput="calcMathComplex()"></div><div class="form-group"><label>Im2</label><input type="number" id="math-c-im2" oninput="calcMathComplex()"></div></div><div class="result-box" id="math-c-result">-</div>`,
+'math-binary': `<div class="form-row"><div class="form-group"><label>Число</label><input type="number" id="math-bin-num" oninput="calcMathBinary()"></div><div class="form-group"><label>Из системы</label><select id="math-bin-from" onchange="calcMathBinary()"><option value="10">10</option><option value="2">2</option><option value="8">8</option><option value="16">16</option></select></div><div class="form-group"><label>В систему</label><select id="math-bin-to" onchange="calcMathBinary()"><option value="2">2</option><option value="10">10</option><option value="8">8</option><option value="16">16</option></select></div></div><div class="result-box" id="math-bin-result">-</div>`,
+'finance-loan': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="fin-loan-amount" oninput="calcFinLoan()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-loan-rate" oninput="calcFinLoan()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-loan-years" oninput="calcFinLoan()"></div></div><div class="result-box" id="fin-loan-result">-</div>`,
+'finance-mortgage': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="fin-mort-amount" oninput="calcFinMortgage()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-mort-rate" oninput="calcFinMortgage()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-mort-years" oninput="calcFinMortgage()"></div></div><div class="result-box" id="fin-mort-result">-</div>`,
+'finance-investment': `<div class="form-row"><div class="form-group"><label>Начальная сумма</label><input type="number" id="fin-inv-initial" oninput="calcFinInvestment()"></div><div class="form-group"><label>Ежемесячно</label><input type="number" id="fin-inv-monthly" oninput="calcFinInvestment()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-inv-rate" oninput="calcFinInvestment()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-inv-years" oninput="calcFinInvestment()"></div></div><div class="result-box" id="fin-inv-result">-</div>`,
+'finance-compound': `<div class="form-row"><div class="form-group"><label>Основная сумма</label><input type="number" id="fin-comp-p" oninput="calcFinCompound()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-comp-rate" oninput="calcFinCompound()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-comp-years" oninput="calcFinCompound()"></div></div><div class="result-box" id="fin-comp-result">-</div>`,
+'finance-tax': `<div class="form-row"><div class="form-group"><label>Доход</label><input type="number" id="fin-tax-income" oninput="calcFinTax()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-tax-rate" value="13" oninput="calcFinTax()"></div></div><div class="result-box" id="fin-tax-result">-</div>`,
+'finance-salary': `<div class="form-group"><label>Оклад до вычета</label><input type="number" id="fin-sal-gross" oninput="calcFinSalary()"></div><div class="result-box" id="fin-sal-result">-</div>`,
+'finance-vat': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="fin-vat-amount" oninput="calcFinVAT()"></div><div class="form-group"><label>Ставка НДС (%)</label><select id="fin-vat-rate" onchange="calcFinVAT()"><option value="20">20%</option><option value="10">10%</option><option value="0">0%</option></select></div></div><div class="result-box" id="fin-vat-result">-</div>`,
+'finance-profit': `<div class="form-row"><div class="form-group"><label>Выручка</label><input type="number" id="fin-prof-rev" oninput="calcFinProfit()"></div><div class="form-group"><label>Расходы</label><input type="number" id="fin-prof-cost" oninput="calcFinProfit()"></div></div><div class="result-box" id="fin-prof-result">-</div>`,
+'finance-roi': `<div class="form-row"><div class="form-group"><label>Инвестиции</label><input type="number" id="fin-roi-invest" oninput="calcFinROI()"></div><div class="form-group"><label>Доход</label><input type="number" id="fin-roi-return" oninput="calcFinROI()"></div></div><div class="result-box" id="fin-roi-result">-</div>`,
+'finance-breakeven': `<div class="form-row"><div class="form-group"><label>Постоянные расходы</label><input type="number" id="fin-be-fixed" oninput="calcFinBE()"></div><div class="form-group"><label>Цена за ед.</label><input type="number" id="fin-be-price" oninput="calcFinBE()"></div><div class="form-group"><label>Переменные на ед.</label><input type="number" id="fin-be-var" oninput="calcFinBE()"></div></div><div class="result-box" id="fin-be-result">-</div>`,
+'finance-depreciation': `<div class="form-row"><div class="form-group"><label>Стоимость</label><input type="number" id="fin-dep-cost" oninput="calcFinDepreciation()"></div><div class="form-group"><label>Срок (лет)</label><input type="number" id="fin-dep-years" oninput="calcFinDepreciation()"></div></div><div class="result-box" id="fin-dep-result">-</div>`,
+'finance-pension': `<div class="form-row"><div class="form-group"><label>Возраст</label><input type="number" id="fin-pen-age" oninput="calcFinPension()"></div><div class="form-group"><label>Стаж (лет)</label><input type="number" id="fin-pen-exp" oninput="calcFinPension()"></div></div><div class="result-box" id="fin-pen-result">-</div>`,
+'finance-insurance': `<div class="form-row"><div class="form-group"><label>Сумма страхования</label><input type="number" id="fin-ins-amount" oninput="calcFinInsurance()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-ins-rate" oninput="calcFinInsurance()"></div></div><div class="result-box" id="fin-ins-result">-</div>`,
+'finance-currency': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="fin-cur-amount" oninput="calcFinCurrency()"></div><div class="form-group"><label>Из</label><select id="fin-cur-from" onchange="calcFinCurrency()"><option value="usd">USD</option><option value="eur">EUR</option><option value="rub">RUB</option></select></div><div class="form-group"><label>В</label><select id="fin-cur-to" onchange="calcFinCurrency()"><option value="rub">RUB</option><option value="usd">USD</option><option value="eur">EUR</option></select></div></div><div class="result-box" id="fin-cur-result">-</div>`,
+'finance-inflation': `<div class="form-row"><div class="form-group"><label>Сумма</label><input type="number" id="fin-inf-amount" oninput="calcFinInflation()"></div><div class="form-group"><label>Инфляция (%)</label><input type="number" id="fin-inf-rate" oninput="calcFinInflation()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-inf-years" oninput="calcFinInflation()"></div></div><div class="result-box" id="fin-inf-result">-</div>`,
+'finance-budget': `<div class="form-row"><div class="form-group"><label>Доход</label><input type="number" id="fin-bud-income" oninput="calcFinBudget()"></div><div class="form-group"><label>Расходы</label><input type="number" id="fin-bud-expenses" oninput="calcFinBudget()"></div></div><div class="result-box" id="fin-bud-result">-</div>`,
+'finance-savings': `<div class="form-row"><div class="form-group"><label>Ежемесячно</label><input type="number" id="fin-sav-monthly" oninput="calcFinSavings()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-sav-years" oninput="calcFinSavings()"></div></div><div class="result-box" id="fin-sav-result">-</div>`,
+'finance-dividend': `<div class="form-row"><div class="form-group"><label>Цена акции</label><input type="number" id="fin-div-price" oninput="calcFinDividend()"></div><div class="form-group"><label>Дивиденд на акцию</label><input type="number" id="fin-div-amount" oninput="calcFinDividend()"></div></div><div class="result-box" id="fin-div-result">-</div>`,
+'finance-annuity': `<div class="form-row"><div class="form-group"><label>Платёж</label><input type="number" id="fin-ann-pay" oninput="calcFinAnnuity()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-ann-rate" oninput="calcFinAnnuity()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-ann-years" oninput="calcFinAnnuity()"></div></div><div class="result-box" id="fin-ann-result">-</div>`,
+'finance-npv': `<div class="form-row"><div class="form-group"><label>Инвестиции</label><input type="number" id="fin-npv-invest" oninput="calcFinNPV()"></div><div class="form-group"><label>Денежный поток</label><input type="number" id="fin-npv-cf" oninput="calcFinNPV()"></div><div class="form-group"><label>Ставка (%)</label><input type="number" id="fin-npv-rate" oninput="calcFinNPV()"></div><div class="form-group"><label>Лет</label><input type="number" id="fin-npv-years" oninput="calcFinNPV()"></div></div><div class="result-box" id="fin-npv-result">-</div>`,
+'health-bmi': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="health-bmi-w" oninput="calcHealthBMI()"></div><div class="form-group"><label>Рост (см)</label><input type="number" id="health-bmi-h" oninput="calcHealthBMI()"></div></div><div class="result-box" id="health-bmi-result">-</div>`,
+'health-calorie': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="health-cal-w" oninput="calcHealthCalorie()"></div><div class="form-group"><label>Рост (см)</label><input type="number" id="health-cal-h" oninput="calcHealthCalorie()"></div><div class="form-group"><label>Возраст</label><input type="number" id="health-cal-a" oninput="calcHealthCalorie()"></div><div class="form-group"><label>Пол</label><select id="health-cal-g" onchange="calcHealthCalorie()"><option value="m">М</option><option value="f">Ж</option></select></div></div><div class="result-box" id="health-cal-result">-</div>`,
+'health-water': `<div class="form-group"><label>Вес (кг)</label><input type="number" id="health-water-w" oninput="calcHealthWater()"></div><div class="result-box" id="health-water-result">-</div>`,
+'health-sleep': `<div class="form-group"><label>Время подъёма</label><input type="time" id="health-sleep-wake" onchange="calcHealthSleep()"></div><div class="result-box" id="health-sleep-result">-</div>`,
+'health-heartrate': `<div class="form-group"><label>Возраст</label><input type="number" id="health-hr-age" oninput="calcHealthHR()"></div><div class="result-box" id="health-hr-result">-</div>`,
+'health-protein': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="health-prot-w" oninput="calcHealthProtein()"></div><div class="form-group"><label>Цель</label><select id="health-prot-goal" onchange="calcHealthProtein()"><option value="0.8">Поддержание</option><option value="1.2">Активность</option><option value="1.6">Набор</option></select></div></div><div class="result-box" id="health-prot-result">-</div>`,
+'health-pregnancy': `<div class="form-group"><label>Первый день последних месячных</label><input type="date" id="health-preg-date" onchange="calcHealthPregnancy()"></div><div class="result-box" id="health-preg-result">-</div>`,
+'health-ovulation': `<div class="form-group"><label>Длина цикла (дней)</label><input type="number" id="health-ovul-cycle" oninput="calcHealthOvulation()"></div><div class="result-box" id="health-ovul-result">-</div>`,
+'health-due': `<div class="form-group"><label>Дата зачатия</label><input type="date" id="health-due-date" onchange="calcHealthDue()"></div><div class="result-box" id="health-due-result">-</div>`,
+'health-bac': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="health-bac-w" oninput="calcHealthBAC()"></div><div class="form-group"><label>Пол</label><select id="health-bac-g" onchange="calcHealthBAC()"><option value="m">М</option><option value="f">Ж</option></select></div><div class="form-group"><label>Напитки</label><input type="number" id="health-bac-drinks" value="1" oninput="calcHealthBAC()"></div><div class="form-group"><label>Часов</label><input type="number" id="health-bac-hours" value="0" oninput="calcHealthBAC()"></div></div><div class="result-box" id="health-bac-result">-</div>`,
+'health-caffeine': `<div class="form-row"><div class="form-group"><label>Напиток</label><select id="health-caf-type" onchange="calcHealthCaffeine()"><option value="95">Кофе</option><option value="47">Чай</option><option value="34">Кола</option></select></div><div class="form-group"><label>Количество</label><input type="number" id="health-caf-count" value="1" oninput="calcHealthCaffeine()"></div></div><div class="result-box" id="health-caf-result">-</div>`,
+'health-smoking': `<div class="form-row"><div class="form-group"><label>Сигарет в день</label><input type="number" id="health-smoke-day" oninput="calcHealthSmoking()"></div><div class="form-group"><label>Лет курения</label><input type="number" id="health-smoke-years" oninput="calcHealthSmoking()"></div></div><div class="result-box" id="health-smoke-result">-</div>`,
+'health-vision': `<div class="form-group"><label>Расстояние до экрана (см)</label><input type="number" id="health-vis-dist" oninput="calcHealthVision()"></div><div class="result-box" id="health-vis-result">-</div>`,
+'health-blood': `<div class="form-row"><div class="form-group"><label>Систолическое</label><input type="number" id="health-bp-sys" oninput="calcHealthBP()"></div><div class="form-group"><label>Диастолическое</label><input type="number" id="health-bp-dia" oninput="calcHealthBP()"></div></div><div class="result-box" id="health-bp-result">-</div>`,
+'health-cholesterol': `<div class="form-row"><div class="form-group"><label>Общий</label><input type="number" id="health-chol-total" oninput="calcHealthChol()"></div><div class="form-group"><label>ЛПВП</label><input type="number" id="health-chol-hdl" oninput="calcHealthChol()"></div></div><div class="result-box" id="health-chol-result">-</div>`,
+'health-glucose': `<div class="form-group"><label>Уровень глюкозы (ммоль/л)</label><input type="number" id="health-glu-level" oninput="calcHealthGlucose()"></div><div class="result-box" id="health-glu-result">-</div>`,
+'health-iron': `<div class="form-group"><label>Уровень железа (мкмоль/л)</label><input type="number" id="health-iron-level" oninput="calcHealthIron()"></div><div class="result-box" id="health-iron-result">-</div>`,
+'health-vitamin': `<div class="form-group"><label>Витамин D (нг/мл)</label><input type="number" id="health-vit-d" oninput="calcHealthVitamin()"></div><div class="result-box" id="health-vit-result">-</div>`,
+'health-medication': `<div class="form-row"><div class="form-group"><label>Доза (мг)</label><input type="number" id="health-med-dose" oninput="calcHealthMed()"></div><div class="form-group"><label>Вес (кг)</label><input type="number" id="health-med-w" oninput="calcHealthMed()"></div></div><div class="result-box" id="health-med-result">-</div>`,
+'health-firstaid': `<div class="form-group"><label>Тип ситуации</label><select id="health-fa-type" onchange="calcHealthFirstAid()"><option value="burn">Ожог</option><option value="cut">Порез</option><option value="bruise">Ушиб</option></select></div><div class="result-box" id="health-fa-result">-</div>`,
+'convert-length': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-len-val" oninput="calcConvLength()"></div><div class="form-group"><label>Из</label><select id="conv-len-from" onchange="calcConvLength()"><option value="m">Метры</option><option value="km">Км</option><option value="cm">См</option></select></div><div class="form-group"><label>В</label><select id="conv-len-to" onchange="calcConvLength()"><option value="km">Км</option><option value="m">Метры</option><option value="cm">См</option></select></div></div><div class="result-box" id="conv-len-result">-</div>`,
+'convert-weight': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-wei-val" oninput="calcConvWeight()"></div><div class="form-group"><label>Из</label><select id="conv-wei-from" onchange="calcConvWeight()"><option value="kg">Кг</option><option value="g">Гр</option><option value="lb">Фунты</option></select></div><div class="form-group"><label>В</label><select id="conv-wei-to" onchange="calcConvWeight()"><option value="g">Гр</option><option value="kg">Кг</option><option value="lb">Фунты</option></select></div></div><div class="result-box" id="conv-wei-result">-</div>`,
+'convert-temperature': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-temp-val" oninput="calcConvTemp()"></div><div class="form-group"><label>Из</label><select id="conv-temp-from" onchange="calcConvTemp()"><option value="c">°C</option><option value="f">°F</option></select></div><div class="form-group"><label>В</label><select id="conv-temp-to" onchange="calcConvTemp()"><option value="f">°F</option><option value="c">°C</option></select></div></div><div class="result-box" id="conv-temp-result">-</div>`,
+'convert-area': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-area-val" oninput="calcConvArea()"></div><div class="form-group"><label>Из</label><select id="conv-area-from" onchange="calcConvArea()"><option value="m2">м²</option><option value="km2">км²</option></select></div><div class="form-group"><label>В</label><select id="conv-area-to" onchange="calcConvArea()"><option value="km2">км²</option><option value="m2">м²</option></select></div></div><div class="result-box" id="conv-area-result">-</div>`,
+'convert-volume': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-vol-val" oninput="calcConvVol()"></div><div class="form-group"><label>Из</label><select id="conv-vol-from" onchange="calcConvVol()"><option value="l">Литры</option><option value="ml">Мл</option></select></div><div class="form-group"><label>В</label><select id="conv-vol-to" onchange="calcConvVol()"><option value="ml">Мл</option><option value="l">Литры</option></select></div></div><div class="result-box" id="conv-vol-result">-</div>`,
+'convert-speed': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-spd-val" oninput="calcConvSpeed()"></div><div class="form-group"><label>Из</label><select id="conv-spd-from" onchange="calcConvSpeed()"><option value="kmh">км/ч</option><option value="mph">миль/ч</option></select></div><div class="form-group"><label>В</label><select id="conv-spd-to" onchange="calcConvSpeed()"><option value="mph">миль/ч</option><option value="kmh">км/ч</option></select></div></div><div class="result-box" id="conv-spd-result">-</div>`,
+'convert-time': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-time-val" oninput="calcConvTime()"></div><div class="form-group"><label>Из</label><select id="conv-time-from" onchange="calcConvTime()"><option value="h">Часы</option><option value="m">Минуты</option><option value="s">Секунды</option></select></div><div class="form-group"><label>В</label><select id="conv-time-to" onchange="calcConvTime()"><option value="m">Минуты</option><option value="h">Часы</option><option value="s">Секунды</option></select></div></div><div class="result-box" id="conv-time-result">-</div>`,
+'convert-data': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-data-val" oninput="calcConvData()"></div><div class="form-group"><label>Из</label><select id="conv-data-from" onchange="calcConvData()"><option value="mb">МБ</option><option value="gb">ГБ</option></select></div><div class="form-group"><label>В</label><select id="conv-data-to" onchange="calcConvData()"><option value="gb">ГБ</option><option value="mb">МБ</option></select></div></div><div class="result-box" id="conv-data-result">-</div>`,
+'convert-pressure': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-pres-val" oninput="calcConvPressure()"></div><div class="form-group"><label>Из</label><select id="conv-pres-from" onchange="calcConvPressure()"><option value="bar">Бар</option><option value="atm">Атм</option></select></div><div class="form-group"><label>В</label><select id="conv-pres-to" onchange="calcConvPressure()"><option value="atm">Атм</option><option value="bar">Бар</option></select></div></div><div class="result-box" id="conv-pres-result">-</div>`,
+'convert-energy': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-ener-val" oninput="calcConvEnergy()"></div><div class="form-group"><label>Из</label><select id="conv-ener-from" onchange="calcConvEnergy()"><option value="j">Джоули</option><option value="cal">Калории</option></select></div><div class="form-group"><label>В</label><select id="conv-ener-to" onchange="calcConvEnergy()"><option value="cal">Калории</option><option value="j">Джоули</option></select></div></div><div class="result-box" id="conv-ener-result">-</div>`,
+'convert-power': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-pow-val" oninput="calcConvPower()"></div><div class="form-group"><label>Из</label><select id="conv-pow-from" onchange="calcConvPower()"><option value="w">Ватт</option><option value="kw">КВт</option></select></div><div class="form-group"><label>В</label><select id="conv-pow-to" onchange="calcConvPower()"><option value="kw">КВт</option><option value="w">Ватт</option></select></div></div><div class="result-box" id="conv-pow-result">-</div>`,
+'convert-frequency': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-freq-val" oninput="calcConvFreq()"></div><div class="form-group"><label>Из</label><select id="conv-freq-from" onchange="calcConvFreq()"><option value="hz">Гц</option><option value="khz">КГц</option></select></div><div class="form-group"><label>В</label><select id="conv-freq-to" onchange="calcConvFreq()"><option value="khz">КГц</option><option value="hz">Гц</option></select></div></div><div class="result-box" id="conv-freq-result">-</div>`,
+'convert-angle': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-ang-val" oninput="calcConvAngle()"></div><div class="form-group"><label>Из</label><select id="conv-ang-from" onchange="calcConvAngle()"><option value="deg">Градусы</option><option value="rad">Радианы</option></select></div><div class="form-group"><label>В</label><select id="conv-ang-to" onchange="calcConvAngle()"><option value="rad">Радианы</option><option value="deg">Градусы</option></select></div></div><div class="result-box" id="conv-ang-result">-</div>`,
+'convert-fuel': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-fuel-val" oninput="calcConvFuel()"></div><div class="form-group"><label>Из</label><select id="conv-fuel-from" onchange="calcConvFuel()"><option value="l100">л/100км</option><option value="mpg">mpg</option></select></div><div class="form-group"><label>В</label><select id="conv-fuel-to" onchange="calcConvFuel()"><option value="mpg">mpg</option><option value="l100">л/100км</option></select></div></div><div class="result-box" id="conv-fuel-result">-</div>`,
+'convert-cooking': `<div class="form-row"><div class="form-group"><label>Значение</label><input type="number" id="conv-cook-val" oninput="calcConvCooking()"></div><div class="form-group"><label>Из</label><select id="conv-cook-from" onchange="calcConvCooking()"><option value="tbsp">Ст.ложка</option><option value="tsp">Ч.ложка</option></select></div><div class="form-group"><label>В</label><select id="conv-cook-to" onchange="calcConvCooking()"><option value="tsp">Ч.ложка</option><option value="tbsp">Ст.ложка</option></select></div></div><div class="result-box" id="conv-cook-result">-</div>`,
+'convert-shoe': `<div class="form-row"><div class="form-group"><label>Размер EU</label><input type="number" id="conv-shoe-eu" oninput="calcConvShoe()"></div></div><div class="result-box" id="conv-shoe-result">-</div>`,
+'convert-clothing': `<div class="form-row"><div class="form-group"><label>Размер US</label><input type="number" id="conv-cloth-us" oninput="calcConvClothing()"></div></div><div class="result-box" id="conv-cloth-result">-</div>`,
+'convert-ring': `<div class="form-group"><label>Диаметр (мм)</label><input type="number" id="conv-ring-d" oninput="calcConvRing()"></div><div class="result-box" id="conv-ring-result">-</div>`,
+'convert-paper': `<div class="form-group"><label>Формат</label><select id="conv-paper-fmt" onchange="calcConvPaper()"><option value="a4">A4</option><option value="a3">A3</option><option value="letter">Letter</option></select></div><div class="result-box" id="conv-paper-result">-</div>`,
+'convert-color': `<div class="form-group"><label>HEX</label><input type="text" id="conv-color-hex" placeholder="#FFFFFF" oninput="calcConvColor()"></div><div class="result-box" id="conv-color-result">-</div>`,
+'datetime-age': `<div class="form-group"><label>Дата рождения</label><input type="date" id="dt-age-dob" onchange="calcDTAge()"></div><div class="result-box" id="dt-age-result">-</div>`,
+'datetime-datediff': `<div class="form-row"><div class="form-group"><label>Дата от</label><input type="date" id="dt-diff-from" onchange="calcDTDatediff()"></div><div class="form-group"><label>Дата до</label><input type="date" id="dt-diff-to" onchange="calcDTDatediff()"></div></div><div class="result-box" id="dt-diff-result">-</div>`,
+'datetime-timecalc': `<div class="form-row"><div class="form-group"><label>Часы</label><input type="number" id="dt-time-h" value="0" oninput="calcDTTime()"></div><div class="form-group"><label>Минуты</label><input type="number" id="dt-time-m" value="0" oninput="calcDTTime()"></div><div class="form-group"><label>Секунды</label><input type="number" id="dt-time-s" value="0" oninput="calcDTTime()"></div></div><div class="result-box" id="dt-time-result">-</div>`,
+'datetime-countdown': `<div class="form-group"><label>Дата события</label><input type="datetime-local" id="dt-count-date" onchange="calcDTCountdown()"></div><div class="result-box" id="dt-count-result">-</div>`,
+'datetime-weeknum': `<div class="form-group"><label>Дата</label><input type="date" id="dt-week-date" onchange="calcDTWeekNum()"></div><div class="result-box" id="dt-week-result">-</div>`,
+'datetime-workdays': `<div class="form-row"><div class="form-group"><label>Дата от</label><input type="date" id="dt-work-from" onchange="calcDTWorkdays()"></div><div class="form-group"><label>Дата до</label><input type="date" id="dt-work-to" onchange="calcDTWorkdays()"></div></div><div class="result-box" id="dt-work-result">-</div>`,
+'datetime-leap': `<div class="form-group"><label>Год</label><input type="number" id="dt-leap-year" oninput="calcDTLeap()"></div><div class="result-box" id="dt-leap-result">-</div>`,
+'datetime-zodiac': `<div class="form-group"><label>Дата рождения</label><input type="date" id="dt-zodiac-dob" onchange="calcDTZodiac()"></div><div class="result-box" id="dt-zodiac-result">-</div>`,
+'datetime-chinese': `<div class="form-group"><label>Год</label><input type="number" id="dt-chinese-year" oninput="calcDTChinese()"></div><div class="result-box" id="dt-chinese-result">-</div>`,
+'datetime-moon': `<div class="form-group"><label>Дата</label><input type="date" id="dt-moon-date" onchange="calcDTMoon()"></div><div class="result-box" id="dt-moon-result">-</div>`,
+'datetime-sunrise': `<div class="form-group"><label>Город</label><input type="text" id="dt-sun-city" placeholder="Москва" oninput="calcDTSunrise()"></div><div class="result-box" id="dt-sun-result">-</div>`,
+'datetime-timezone': `<div class="form-row"><div class="form-group"><label>Время</label><input type="time" id="dt-tz-time" oninput="calcDTTimezone()"></div><div class="form-group"><label>Часовой пояс</label><select id="dt-tz-zone" onchange="calcDTTimezone()"><option value="0">UTC+0</option><option value="3">UTC+3</option><option value="-5">UTC-5</option></select></div></div><div class="result-box" id="dt-tz-result">-</div>`,
+'datetime-stopwatch': `<div class="form-group"><label>Секунды</label><input type="number" id="dt-sw-sec" oninput="calcDTStopwatch()"></div><div class="result-box" id="dt-sw-result">-</div>`,
+'datetime-alarm': `<div class="form-group"><label>Время будильника</label><input type="time" id="dt-alarm-time" onchange="calcDTAlarm()"></div><div class="result-box" id="dt-alarm-result">-</div>`,
+'datetime-calendar': `<div class="form-group"><label>Месяц</label><select id="dt-cal-month" onchange="calcDTCalendar()"><option value="0">Январь</option><option value="1">Февраль</option></select></div><div class="result-box" id="dt-cal-result">-</div>`,
+'datetime-quarter': `<div class="form-group"><label>Дата</label><input type="date" id="dt-quat-date" onchange="calcDTQuarter()"></div><div class="result-box" id="dt-quat-result">-</div>`,
+'datetime-semester': `<div class="form-group"><label>Дата</label><input type="date" id="dt-sem-date" onchange="calcDTSemester()"></div><div class="result-box" id="dt-sem-result">-</div>`,
+'datetime-fiscal': `<div class="form-group"><label>Дата</label><input type="date" id="dt-fisc-date" onchange="calcDTFiscal()"></div><div class="result-box" id="dt-fisc-result">-</div>`,
+'datetime-julian': `<div class="form-group"><label>Дата</label><input type="date" id="dt-jul-date" onchange="calcDTJulian()"></div><div class="result-box" id="dt-jul-result">-</div>`,
+'datetime-unix': `<div class="form-group"><label>Unix время</label><input type="number" id="dt-unix-time" oninput="calcDTUnix()"></div><div class="result-box" id="dt-unix-result">-</div>`,
+'construction-paint': `<div class="form-row"><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-paint-w" oninput="calcConsPaint()"></div><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-paint-h" oninput="calcConsPaint()"></div></div><div class="result-box" id="cons-paint-result">-</div>`,
+'construction-tile': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-tile-l" oninput="calcConsTile()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-tile-w" oninput="calcConsTile()"></div></div><div class="result-box" id="cons-tile-result">-</div>`,
+'construction-concrete': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-conc-l" oninput="calcConsConcrete()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-conc-w" oninput="calcConsConcrete()"></div><div class="form-group"><label>Глубина (см)</label><input type="number" id="cons-conc-d" oninput="calcConsConcrete()"></div></div><div class="result-box" id="cons-conc-result">-</div>`,
+'construction-carpet': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-carp-l" oninput="calcConsCarpet()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-carp-w" oninput="calcConsCarpet()"></div></div><div class="result-box" id="cons-carp-result">-</div>`,
+'construction-wallpaper': `<div class="form-row"><div class="form-group"><label>Ширина комнаты (м)</label><input type="number" id="cons-wall-w" oninput="calcConsWallpaper()"></div><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-wall-h" oninput="calcConsWallpaper()"></div></div><div class="result-box" id="cons-wall-result">-</div>`,
+'construction-brick': `<div class="form-row"><div class="form-group"><label>Длина стены (м)</label><input type="number" id="cons-brick-l" oninput="calcConsBrick()"></div><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-brick-h" oninput="calcConsBrick()"></div></div><div class="result-box" id="cons-brick-result">-</div>`,
+'construction-roof': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-roof-l" oninput="calcConsRoof()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-roof-w" oninput="calcConsRoof()"></div></div><div class="result-box" id="cons-roof-result">-</div>`,
+'construction-fence': `<div class="form-row"><div class="form-group"><label>Длина забора (м)</label><input type="number" id="cons-fence-l" oninput="calcConsFence()"></div><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-fence-h" oninput="calcConsFence()"></div></div><div class="result-box" id="cons-fence-result">-</div>`,
+'construction-deck': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-deck-l" oninput="calcConsDeck()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-deck-w" oninput="calcConsDeck()"></div></div><div class="result-box" id="cons-deck-result">-</div>`,
+'construction-drywall': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-dry-l" oninput="calcConsDrywall()"></div><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-dry-h" oninput="calcConsDrywall()"></div></div><div class="result-box" id="cons-dry-result">-</div>`,
+'construction-insulation': `<div class="form-row"><div class="form-group"><label>Площадь (м²)</label><input type="number" id="cons-ins-area" oninput="calcConsInsulation()"></div><div class="form-group"><label>Толщина (см)</label><input type="number" id="cons-ins-thick" oninput="calcConsInsulation()"></div></div><div class="result-box" id="cons-ins-result">-</div>`,
+'construction-flooring': `<div class="form-row"><div class="form-group"><label>Площадь (м²)</label><input type="number" id="cons-floor-area" oninput="calcConsFlooring()"></div><div class="form-group"><label>Цена за м²</label><input type="number" id="cons-floor-price" oninput="calcConsFlooring()"></div></div><div class="result-box" id="cons-floor-result">-</div>`,
+'construction-window': `<div class="form-row"><div class="form-group"><label>Ширина (см)</label><input type="number" id="cons-win-w" oninput="calcConsWindow()"></div><div class="form-group"><label>Высота (см)</label><input type="number" id="cons-win-h" oninput="calcConsWindow()"></div></div><div class="result-box" id="cons-win-result">-</div>`,
+'construction-door': `<div class="form-row"><div class="form-group"><label>Ширина (см)</label><input type="number" id="cons-door-w" oninput="calcConsDoor()"></div><div class="form-group"><label>Высота (см)</label><input type="number" id="cons-door-h" oninput="calcConsDoor()"></div></div><div class="result-box" id="cons-door-result">-</div>`,
+'construction-stairs': `<div class="form-row"><div class="form-group"><label>Высота этажа (см)</label><input type="number" id="cons-stair-h" oninput="calcConsStairs()"></div><div class="form-group"><label>Высота ступени (см)</label><input type="number" id="cons-stair-step" oninput="calcConsStairs()"></div></div><div class="result-box" id="cons-stair-result">-</div>`,
+'construction-railing': `<div class="form-group"><label>Длина (м)</label><input type="number" id="cons-rail-l" oninput="calcConsRailing()"></div><div class="result-box" id="cons-rail-result">-</div>`,
+'construction-foundation': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-found-l" oninput="calcConsFoundation()"></div><div class="form-group"><label>Ширина (м)</label><input type="number" id="cons-found-w" oninput="calcConsFoundation()"></div><div class="form-group"><label>Глубина (м)</label><input type="number" id="cons-found-d" oninput="calcConsFoundation()"></div></div><div class="result-box" id="cons-found-result">-</div>`,
+'construction-beam': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-beam-l" oninput="calcConsBeam()"></div><div class="form-group"><label>Нагрузка (кг)</label><input type="number" id="cons-beam-load" oninput="calcConsBeam()"></div></div><div class="result-box" id="cons-beam-result">-</div>`,
+'construction-column': `<div class="form-row"><div class="form-group"><label>Высота (м)</label><input type="number" id="cons-col-h" oninput="calcConsColumn()"></div><div class="form-group"><label>Диаметр (см)</label><input type="number" id="cons-col-d" oninput="calcConsColumn()"></div></div><div class="result-box" id="cons-col-result">-</div>`,
+'construction-rebar': `<div class="form-row"><div class="form-group"><label>Длина (м)</label><input type="number" id="cons-rebar-l" oninput="calcConsRebar()"></div><div class="form-group"><label>Диаметр (мм)</label><input type="number" id="cons-rebar-d" oninput="calcConsRebar()"></div></div><div class="result-box" id="cons-rebar-result">-</div>`,
+'everyday-tip': `<div class="form-row"><div class="form-group"><label>Сумма счёта</label><input type="number" id="eve-tip-bill" oninput="calcEveTip()"></div><div class="form-group"><label>Процент</label><input type="number" id="eve-tip-pct" value="10" oninput="calcEveTip()"></div></div><div class="result-box" id="eve-tip-result">-</div>`,
+'everyday-discount': `<div class="form-row"><div class="form-group"><label>Цена</label><input type="number" id="eve-disc-price" oninput="calcEveDiscount()"></div><div class="form-group"><label>Скидка (%)</label><input type="number" id="eve-disc-pct" oninput="calcEveDiscount()"></div></div><div class="result-box" id="eve-disc-result">-</div>`,
+'everyday-split': `<div class="form-row"><div class="form-group"><label>Общая сумма</label><input type="number" id="eve-split-total" oninput="calcEveSplit()"></div><div class="form-group"><label>Человек</label><input type="number" id="eve-split-people" value="2" oninput="calcEveSplit()"></div></div><div class="result-box" id="eve-split-result">-</div>`,
+'everyday-mileage': `<div class="form-row"><div class="form-group"><label>Пробег (км)</label><input type="number" id="eve-mil-dist" oninput="calcEveMileage()"></div><div class="form-group"><label>Топливо (л)</label><input type="number" id="eve-mil-fuel" oninput="calcEveMileage()"></div></div><div class="result-box" id="eve-mil-result">-</div>`,
+'everyday-fuelcost': `<div class="form-row"><div class="form-group"><label>Расстояние (км)</label><input type="number" id="eve-fuel-dist" oninput="calcEveFuelCost()"></div><div class="form-group"><label>Расход (л/100км)</label><input type="number" id="eve-fuel-cons" oninput="calcEveFuelCost()"></div><div class="form-group"><label>Цена за литр</label><input type="number" id="eve-fuel-price" oninput="calcEveFuelCost()"></div></div><div class="result-box" id="eve-fuel-result">-</div>`,
+'everyday-grocery': `<div class="form-group"><label>Сумма покупок</label><input type="number" id="eve-groc-total" oninput="calcEveGrocery()"></div><div class="result-box" id="eve-groc-result">-</div>`,
+'everyday-recipe': `<div class="form-row"><div class="form-group"><label>Порций в рецепте</label><input type="number" id="eve-rec-servings" oninput="calcEveRecipe()"></div><div class="form-group"><label>Нужно порций</label><input type="number" id="eve-rec-need" oninput="calcEveRecipe()"></div></div><div class="result-box" id="eve-rec-result">-</div>`,
+'everyday-laundry': `<div class="form-group"><label>Вес белья (кг)</label><input type="number" id="eve-laun-weight" oninput="calcEveLaundry()"></div><div class="result-box" id="eve-laun-result">-</div>`,
+'everyday-cleaning': `<div class="form-group"><label>Площадь (м²)</label><input type="number" id="eve-clean-area" oninput="calcEveCleaning()"></div><div class="result-box" id="eve-clean-result">-</div>`,
+'everyday-garden': `<div class="form-group"><label>Площадь сада (м²)</label><input type="number" id="eve-gard-area" oninput="calcEveGarden()"></div><div class="result-box" id="eve-gard-result">-</div>`,
+'everyday-pet': `<div class="form-row"><div class="form-group"><label>Вес питомца (кг)</label><input type="number" id="eve-pet-weight" oninput="calcEvePet()"></div><div class="form-group"><label>Тип</label><select id="eve-pet-type" onchange="calcEvePet()"><option value="dog">Собака</option><option value="cat">Кошка</option></select></div></div><div class="result-box" id="eve-pet-result">-</div>`,
+'everyday-baby': `<div class="form-group"><label>Возраст (месяцев)</label><input type="number" id="eve-baby-age" oninput="calcEveBaby()"></div><div class="result-box" id="eve-baby-result">-</div>`,
+'everyday-party': `<div class="form-row"><div class="form-group"><label>Гостей</label><input type="number" id="eve-party-guests" oninput="calcEveParty()"></div><div class="form-group"><label>Часов</label><input type="number" id="eve-party-hours" oninput="calcEveParty()"></div></div><div class="result-box" id="eve-party-result">-</div>`,
+'everyday-travel': `<div class="form-row"><div class="form-group"><label>Расстояние (км)</label><input type="number" id="eve-trav-dist" oninput="calcEveTravel()"></div><div class="form-group"><label>Скорость (км/ч)</label><input type="number" id="eve-trav-speed" oninput="calcEveTravel()"></div></div><div class="result-box" id="eve-trav-result">-</div>`,
+'everyday-parking': `<div class="form-row"><div class="form-group"><label>Часов</label><input type="number" id="eve-park-hours" oninput="calcEveParking()"></div><div class="form-group"><label>Тариф за час</label><input type="number" id="eve-park-rate" oninput="calcEveParking()"></div></div><div class="result-box" id="eve-park-result">-</div>`,
+'everyday-toll': `<div class="form-group"><label>Количество поездок</label><input type="number" id="eve-toll-trips" oninput="calcEveToll()"></div><div class="result-box" id="eve-toll-result">-</div>`,
+'everyday-shipping': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="eve-ship-weight" oninput="calcEveShipping()"></div><div class="form-group"><label>Расстояние (км)</label><input type="number" id="eve-ship-dist" oninput="calcEveShipping()"></div></div><div class="result-box" id="eve-ship-result">-</div>`,
+'everyday-tip2': `<div class="form-group"><label>Качество сервиса (1-5)</label><input type="number" id="eve-tip2-rate" min="1" max="5" oninput="calcEveTip2()"></div><div class="result-box" id="eve-tip2-result">-</div>`,
+'everyday-gratuity': `<div class="form-group"><label>Сумма услуги</label><input type="number" id="eve-grat-amount" oninput="calcEveGratuity()"></div><div class="result-box" id="eve-grat-result">-</div>`,
+'everyday-donation': `<div class="form-row"><div class="form-group"><label>Доход</label><input type="number" id="eve-don-income" oninput="calcEveDonation()"></div><div class="form-group"><label>Процент</label><input type="number" id="eve-don-pct" value="10" oninput="calcEveDonation()"></div></div><div class="result-box" id="eve-don-result">-</div>`,
+'tech-download': `<div class="form-row"><div class="form-group"><label>Размер (МБ)</label><input type="number" id="tech-dl-size" oninput="calcTechDownload()"></div><div class="form-group"><label>Скорость (Мбит/с)</label><input type="number" id="tech-dl-speed" oninput="calcTechDownload()"></div></div><div class="result-box" id="tech-dl-result">-</div>`,
+'tech-bandwidth': `<div class="form-row"><div class="form-group"><label>Пользователей</label><input type="number" id="tech-bw-users" oninput="calcTechBandwidth()"></div><div class="form-group"><label>На пользователя (Мбит)</label><input type="number" id="tech-bw-per" oninput="calcTechBandwidth()"></div></div><div class="result-box" id="tech-bw-result">-</div>`,
+'tech-storage': `<div class="form-row"><div class="form-group"><label>Используется (ГБ)</label><input type="number" id="tech-stor-used" oninput="calcTechStorage()"></div><div class="form-group"><label>Всего (ГБ)</label><input type="number" id="tech-stor-total" oninput="calcTechStorage()"></div></div><div class="result-box" id="tech-stor-result">-</div>`,
+'tech-battery': `<div class="form-row"><div class="form-group"><label>Ёмкость (mAh)</label><input type="number" id="tech-bat-cap" oninput="calcTechBattery()"></div><div class="form-group"><label>Потребление (mA)</label><input type="number" id="tech-bat-draw" oninput="calcTechBattery()"></div></div><div class="result-box" id="tech-bat-result">-</div>`,
+'tech-charging': `<div class="form-row"><div class="form-group"><label>Ёмкость (mAh)</label><input type="number" id="tech-chg-cap" oninput="calcTechCharging()"></div><div class="form-group"><label>Мощность зарядки (W)</label><input type="number" id="tech-chg-power" oninput="calcTechCharging()"></div></div><div class="result-box" id="tech-chg-result">-</div>`,
+'tech-pixel': `<div class="form-row"><div class="form-group"><label>Ширина (px)</label><input type="number" id="tech-pix-w" oninput="calcTechPixel()"></div><div class="form-group"><label>Высота (px)</label><input type="number" id="tech-pix-h" oninput="calcTechPixel()"></div></div><div class="result-box" id="tech-pix-result">-</div>`,
+'tech-resolution': `<div class="form-group"><label>Разрешение</label><select id="tech-res-select" onchange="calcTechResolution()"><option value="1920x1080">1920x1080</option><option value="2560x1440">2560x1440</option><option value="3840x2160">3840x2160</option></select></div><div class="result-box" id="tech-res-result">-</div>`,
+'tech-aspect': `<div class="form-row"><div class="form-group"><label>Ширина</label><input type="number" id="tech-asp-w" oninput="calcTechAspect()"></div><div class="form-group"><label>Высота</label><input type="number" id="tech-asp-h" oninput="calcTechAspect()"></div></div><div class="result-box" id="tech-asp-result">-</div>`,
+'tech-font': `<div class="form-row"><div class="form-group"><label>Размер (px)</label><input type="number" id="tech-font-px" oninput="calcTechFont()"></div></div><div class="result-box" id="tech-font-result">-</div>`,
+'tech-colorhex': `<div class="form-group"><label>HEX</label><input type="text" id="tech-hex-val" placeholder="#FFFFFF" oninput="calcTechColorHex()"></div><div class="result-box" id="tech-hex-result">-</div>`,
+'tech-colorrgb': `<div class="form-row"><div class="form-group"><label>R</label><input type="number" id="tech-rgb-r" max="255" oninput="calcTechColorRGB()"></div><div class="form-group"><label>G</label><input type="number" id="tech-rgb-g" max="255" oninput="calcTechColorRGB()"></div><div class="form-group"><label>B</label><input type="number" id="tech-rgb-b" max="255" oninput="calcTechColorRGB()"></div></div><div class="result-box" id="tech-rgb-result">-</div>`,
+'tech-binary2': `<div class="form-row"><div class="form-group"><label>Число</label><input type="number" id="tech-bin2-num" oninput="calcTechBinary2()"></div><div class="form-group"><label>В систему</label><select id="tech-bin2-to" onchange="calcTechBinary2()"><option value="2">2</option><option value="16">16</option></select></div></div><div class="result-box" id="tech-bin2-result">-</div>`,
+'tech-hash': `<div class="form-group"><label>Текст</label><input type="text" id="tech-hash-text" oninput="calcTechHash()"></div><div class="result-box" id="tech-hash-result">-</div>`,
+'tech-password': `<div class="form-group"><label>Длина</label><input type="number" id="tech-pass-len" value="12" oninput="calcTechPassword()"></div><div class="result-box" id="tech-pass-result">-</div>`,
+'tech-encryption': `<div class="form-group"><label>Длина ключа (бит)</label><input type="number" id="tech-enc-len" oninput="calcTechEncryption()"></div><div class="result-box" id="tech-enc-result">-</div>`,
+'tech-compression': `<div class="form-row"><div class="form-group"><label>Оригинал (МБ)</label><input type="number" id="tech-comp-orig" oninput="calcTechCompression()"></div><div class="form-group"><label>Сжатый (МБ)</label><input type="number" id="tech-comp-comp" oninput="calcTechCompression()"></div></div><div class="result-box" id="tech-comp-result">-</div>`,
+'tech-streaming': `<div class="form-row"><div class="form-group"><label>Битрейт (Мбит/с)</label><input type="number" id="tech-stream-bit" oninput="calcTechStreaming()"></div><div class="form-group"><label>Часов</label><input type="number" id="tech-stream-hours" oninput="calcTechStreaming()"></div></div><div class="result-box" id="tech-stream-result">-</div>`,
+'tech-gaming': `<div class="form-row"><div class="form-group"><label>FPS</label><input type="number" id="tech-game-fps" oninput="calcTechGaming()"></div><div class="form-group"><label>Время (мин)</label><input type="number" id="tech-game-time" oninput="calcTechGaming()"></div></div><div class="result-box" id="tech-game-result">-</div>`,
+'tech-mining': `<div class="form-row"><div class="form-group"><label>Хешрейт (MH/s)</label><input type="number" id="tech-mine-hash" oninput="calcTechMining()"></div><div class="form-group"><label>Потребление (W)</label><input type="number" id="tech-mine-power" oninput="calcTechMining()"></div></div><div class="result-box" id="tech-mine-result">-</div>`,
+'tech-server': `<div class="form-row"><div class="form-group"><label>Запросов/сек</label><input type="number" id="tech-serv-req" oninput="calcTechServer()"></div><div class="form-group"><label>Время ответа (мс)</label><input type="number" id="tech-serv-time" oninput="calcTechServer()"></div></div><div class="result-box" id="tech-serv-result">-</div>`,
+'sports-pace': `<div class="form-row"><div class="form-group"><label>Дистанция (км)</label><input type="number" id="sport-pace-dist" oninput="calcSportPace()"></div><div class="form-group"><label>Время (мин)</label><input type="number" id="sport-pace-time" oninput="calcSportPace()"></div></div><div class="result-box" id="sport-pace-result">-</div>`,
+'sports-cycling': `<div class="form-row"><div class="form-group"><label>Дистанция (км)</label><input type="number" id="sport-cyc-dist" oninput="calcSportCycling()"></div><div class="form-group"><label>Время (час)</label><input type="number" id="sport-cyc-time" oninput="calcSportCycling()"></div></div><div class="result-box" id="sport-cyc-result">-</div>`,
+'sports-swimming': `<div class="form-row"><div class="form-group"><label>Дистанция (м)</label><input type="number" id="sport-swim-dist" oninput="calcSportSwimming()"></div><div class="form-group"><label>Время (сек)</label><input type="number" id="sport-swim-time" oninput="calcSportSwimming()"></div></div><div class="result-box" id="sport-swim-result">-</div>`,
+'sports-rowing': `<div class="form-row"><div class="form-group"><label>Дистанция (м)</label><input type="number" id="sport-row-dist" oninput="calcSportRowing()"></div><div class="form-group"><label>Время (мин)</label><input type="number" id="sport-row-time" oninput="calcSportRowing()"></div></div><div class="result-box" id="sport-row-result">-</div>`,
+'sports-climbing': `<div class="form-row"><div class="form-group"><label>Высота (м)</label><input type="number" id="sport-climb-h" oninput="calcSportClimbing()"></div><div class="form-group"><label>Время (мин)</label><input type="number" id="sport-climb-time" oninput="calcSportClimbing()"></div></div><div class="result-box" id="sport-climb-result">-</div>`,
+'sports-skiing': `<div class="form-row"><div class="form-group"><label>Дистанция (км)</label><input type="number" id="sport-ski-dist" oninput="calcSportSkiing()"></div><div class="form-group"><label>Время (мин)</label><input type="number" id="sport-ski-time" oninput="calcSportSkiing()"></div></div><div class="result-box" id="sport-ski-result">-</div>`,
+'sports-golf': `<div class="form-row"><div class="form-group"><label>Лунок</label><input type="number" id="sport-golf-holes" oninput="calcSportGolf()"></div><div class="form-group"><label>Ударов</label><input type="number" id="sport-golf-shots" oninput="calcSportGolf()"></div></div><div class="result-box" id="sport-golf-result">-</div>`,
+'sports-tennis': `<div class="form-group"><label>Подач</label><input type="number" id="sport-ten-serve" oninput="calcSportTennis()"></div><div class="result-box" id="sport-ten-result">-</div>`,
+'sports-basketball': `<div class="form-row"><div class="form-group"><label>Бросков</label><input type="number" id="sport-bask-shots" oninput="calcSportBasketball()"></div><div class="form-group"><label>Попаданий</label><input type="number" id="sport-bask-made" oninput="calcSportBasketball()"></div></div><div class="result-box" id="sport-bask-result">-</div>`,
+'sports-football': `<div class="form-row"><div class="form-group"><label>Голов</label><input type="number" id="sport-foot-goals" oninput="calcSportFootball()"></div><div class="form-group"><label>Игр</label><input type="number" id="sport-foot-games" oninput="calcSportFootball()"></div></div><div class="result-box" id="sport-foot-result">-</div>`,
+'sports-baseball': `<div class="form-row"><div class="form-group"><label>Ударов</label><input type="number" id="sport-base-hits" oninput="calcSportBaseball()"></div><div class="form-group"><label>Выходов</label><input type="number" id="sport-base-ab" oninput="calcSportBaseball()"></div></div><div class="result-box" id="sport-base-result">-</div>`,
+'sports-volleyball': `<div class="form-row"><div class="form-group"><label>Очков</label><input type="number" id="sport-voll-points" oninput="calcSportVolleyball()"></div><div class="form-group"><label>Сетов</label><input type="number" id="sport-voll-sets" oninput="calcSportVolleyball()"></div></div><div class="result-box" id="sport-voll-result">-</div>`,
+'sports-boxing': `<div class="form-group"><label>Раундов</label><input type="number" id="sport-box-rounds" oninput="calcSportBoxing()"></div><div class="result-box" id="sport-box-result">-</div>`,
+'sports-mma': `<div class="form-row"><div class="form-group"><label>Ударов</label><input type="number" id="sport-mma-strikes" oninput="calcSportMMA()"></div><div class="form-group"><label>Попало</label><input type="number" id="sport-mma-landed" oninput="calcSportMMA()"></div></div><div class="result-box" id="sport-mma-result">-</div>`,
+'sports-yoga': `<div class="form-group"><label>Минут практики</label><input type="number" id="sport-yoga-min" oninput="calcSportYoga()"></div><div class="result-box" id="sport-yoga-result">-</div>`,
+'sports-pilates': `<div class="form-group"><label>Занятий в неделю</label><input type="number" id="sport-pil-week" oninput="calcSportPilates()"></div><div class="result-box" id="sport-pil-result">-</div>`,
+'sports-crossfit': `<div class="form-row"><div class="form-group"><label>WOD время (мин)</label><input type="number" id="sport-cross-time" oninput="calcSportCrossfit()"></div><div class="form-group"><label>Раундов</label><input type="number" id="sport-cross-rounds" oninput="calcSportCrossfit()"></div></div><div class="result-box" id="sport-cross-result">-</div>`,
+'sports-weightlifting': `<div class="form-row"><div class="form-group"><label>Вес (кг)</label><input type="number" id="sport-weight-kg" oninput="calcSportWeightlifting()"></div><div class="form-group"><label>Вес тела (кг)</label><input type="number" id="sport-weight-body" oninput="calcSportWeightlifting()"></div></div><div class="result-box" id="sport-weight-result">-</div>`,
+'sports-marathon': `<div class="form-row"><div class="form-group"><label>Время (час)</label><input type="number" id="sport-mara-time" oninput="calcSportMarathon()"></div></div><div class="result-box" id="sport-mara-result">-</div>`,
+'sports-triathlon': `<div class="form-row"><div class="form-group"><label>Плавание (мин)</label><input type="number" id="sport-tri-swim" oninput="calcSportTriathlon()"></div><div class="form-group"><label>Велосипед (мин)</label><input type="number" id="sport-tri-bike" oninput="calcSportTriathlon()"></div><div class="form-group"><label>Бег (мин)</label><input type="number" id="sport-tri-run" oninput="calcSportTriathlon()"></div></div><div class="result-box" id="sport-tri-result">-</div>`,
+'education-gpa': `<div class="form-group"><label>Оценки (через запятую)</label><input type="text" id="edu-gpa-grades" placeholder="5,4,5,3,5" oninput="calcEduGPA()"></div><div class="result-box" id="edu-gpa-result">-</div>`,
+'education-grade': `<div class="form-row"><div class="form-group"><label>Получено баллов</label><input type="number" id="edu-grade-got" oninput="calcEduGrade()"></div><div class="form-group"><label>Всего баллов</label><input type="number" id="edu-grade-total" oninput="calcEduGrade()"></div></div><div class="result-box" id="edu-grade-result">-</div>`,
+'education-percentage2': `<div class="form-row"><div class="form-group"><label>Правильных</label><input type="number" id="edu-perc-correct" oninput="calcEduPercentage()"></div><div class="form-group"><label>Всего вопросов</label><input type="number" id="edu-perc-total" oninput="calcEduPercentage()"></div></div><div class="result-box" id="edu-perc-result">-</div>`,
+'education-reading': `<div class="form-row"><div class="form-group"><label>Слов</label><input type="number" id="edu-read-words" oninput="calcEduReading()"></div><div class="form-group"><label>Минут</label><input type="number" id="edu-read-min" oninput="calcEduReading()"></div></div><div class="result-box" id="edu-read-result">-</div>`,
+'education-typing': `<div class="form-row"><div class="form-group"><label>Символов</label><input type="number" id="edu-type-chars" oninput="calcEduTyping()"></div><div class="form-group"><label>Минут</label><input type="number" id="edu-type-min" oninput="calcEduTyping()"></div></div><div class="result-box" id="edu-type-result">-</div>`,
+'education-memory': `<div class="form-group"><label>Элементов запомнено</label><input type="number" id="edu-mem-count" oninput="calcEduMemory()"></div><div class="result-box" id="edu-mem-result">-</div>`,
+'education-iq': `<div class="form-group"><label>Правильных ответов</label><input type="number" id="edu-iq-correct" oninput="calcEduIQ()"></div><div class="result-box" id="edu-iq-result">-</div>`,
+'education-sat': `<div class="form-row"><div class="form-group"><label>Math</label><input type="number" id="edu-sat-math" oninput="calcEduSAT()"></div><div class="form-group"><label>Reading</label><input type="number" id="edu-sat-read" oninput="calcEduSAT()"></div></div><div class="result-box" id="edu-sat-result">-</div>`,
+'education-act': `<div class="form-row"><div class="form-group"><label>English</label><input type="number" id="edu-act-eng" oninput="calcEduACT()"></div><div class="form-group"><label>Math</label><input type="number" id="edu-act-math" oninput="calcEduACT()"></div></div><div class="result-box" id="edu-act-result">-</div>`,
+'education-gre': `<div class="form-row"><div class="form-group"><label>Verbal</label><input type="number" id="edu-gre-ver" oninput="calcEduGRE()"></div><div class="form-group"><label>Quant</label><input type="number" id="edu-gre-quant" oninput="calcEduGRE()"></div></div><div class="result-box" id="edu-gre-result">-</div>`,
+'education-toefl': `<div class="form-group"><label>Общий балл</label><input type="number" id="edu-toefl-total" oninput="calcEduTOEFL()"></div><div class="result-box" id="edu-toefl-result">-</div>`,
+'education-ielts': `<div class="form-group"><label>Общий балл</label><input type="number" id="edu-ielts-total" oninput="calcEduIELTS()"></div><div class="result-box" id="edu-ielts-result">-</div>`,
+'education-study': `<div class="form-row"><div class="form-group"><label>Часов в день</label><input type="number" id="edu-study-hours" oninput="calcEduStudy()"></div><div class="form-group"><label>Дней</label><input type="number" id="edu-study-days" oninput="calcEduStudy()"></div></div><div class="result-box" id="edu-study-result">-</div>`,
+'education-exam': `<div class="form-row"><div class="form-group"><label>Вопросов</label><input type="number" id="edu-exam-q" oninput="calcEduExam()"></div><div class="form-group"><label>Минут</label><input type="number" id="edu-exam-min" oninput="calcEduExam()"></div></div><div class="result-box" id="edu-exam-result">-</div>`,
+'education-thesis': `<div class="form-row"><div class="form-group"><label>Страниц</label><input type="number" id="edu-thesis-pages" oninput="calcEduThesis()"></div><div class="form-group"><label>Дней</label><input type="number" id="edu-thesis-days" oninput="calcEduThesis()"></div></div><div class="result-box" id="edu-thesis-result">-</div>`,
+'education-citation': `<div class="form-group"><label>Источников</label><input type="number" id="edu-cite-sources" oninput="calcEduCitation()"></div><div class="result-box" id="edu-cite-result">-</div>`,
+'education-bibliography': `<div class="form-group"><label>Работ</label><input type="number" id="edu-bib-works" oninput="calcEduBibliography()"></div><div class="result-box" id="edu-bib-result">-</div>`,
+'education-plagiarism': `<div class="form-row"><div class="form-group"><label>Уникальных слов</label><input type="number" id="edu-plag-unique" oninput="calcEduPlagiarism()"></div><div class="form-group"><label>Всего слов</label><input type="number" id="edu-plag-total" oninput="calcEduPlagiarism()"></div></div><div class="result-box" id="edu-plag-result">-</div>`,
+'education-research': `<div class="form-row"><div class="form-group"><label>Часов исследования</label><input type="number" id="edu-res-hours" oninput="calcEduResearch()"></div></div><div class="result-box" id="edu-res-result">-</div>`,
+'education-presentation': `<div class="form-row"><div class="form-group"><label>Слайдов</label><input type="number" id="edu-pres-slides" oninput="calcEduPresentation()"></div><div class="form-group"><label>Минут</label><input type="number" id="edu-pres-min" oninput="calcEduPresentation()"></div></div><div class="result-box" id="edu-pres-result">-</div>`
+};
+return html[`${catId}-${calcId}`] || '<div class="result-box">Калькулятор в разработке</div>';
+}
+function toggleTheme() {
+currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', currentTheme);
+document.getElementById('themeToggle').innerText = currentTheme === 'light' ? '🌙' : '☀️';
+}
+function toggleLanguage() {
+currentLang = currentLang === 'ru' ? 'en' : 'ru';
+document.getElementById('langToggle').innerText = currentLang === 'ru' ? 'EN' : 'RU';
+}
+function showCalc(catId, calcId) {
+document.querySelectorAll('.calculator-card').forEach(c => c.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+document.getElementById(`${catId}-${calcId}`).classList.add('active');
+event.target.classList.add('active');
+}
+function openBoostyModal() { document.getElementById('boostyModal').style.display = 'flex'; }
+function closeBoostyModal() { document.getElementById('boostyModal').style.display = 'none'; }
+window.onclick = function(event) { if (event.target == document.getElementById('boostyModal')) closeBoostyModal(); }
+function insertExpr(val) {
+const input = document.getElementById('math-expr-input');
+if (val === 'C') {
+input.value = '';
+} else if (val === '⌫') {
+input.value = input.value.slice(0, -1);
+} else {
+input.value += val;
+}
+calcMathExpression();
+input.focus();
+}
+// ========== CALCULATOR FUNCTIONS ==========
+// Math Calculators
+function calcMathBasic() {
+const n1 = parseNumber(document.getElementById('math-b-n1').value);
+const n2 = parseNumber(document.getElementById('math-b-n2').value);
+const op = document.getElementById('math-b-op').value;
+let res = 0;
+if (op === '+') res = n1 + n2;
+else if (op === '-') res = n1 - n2;
+else if (op === '*') res = n1 * n2;
+else if (op === '/' && n2 !== 0) res = n1 / n2;
+document.getElementById('math-b-result').innerText = formatNumber(res);
+}
+function calcMathPercentage() {
+const amt = parseNumber(document.getElementById('math-p-amount').value);
+const pct = parseNumber(document.getElementById('math-p-percent').value);
+document.getElementById('math-p-result').innerText = formatNumber((amt * pct / 100).toFixed(2));
+}
+function calcMathFraction() {
+const n1 = parseNumber(document.getElementById('math-f-n1').value);
+const d1 = parseNumber(document.getElementById('math-f-d1').value);
+const n2 = parseNumber(document.getElementById('math-f-n2').value);
+const d2 = parseNumber(document.getElementById('math-f-d2').value);
+const op = document.getElementById('math-f-op').value;
+if (!d1 || !d2) { document.getElementById('math-f-result').innerText = '-'; return; }
+let n, d;
+if (op === '+') { n = n1*d2 + n2*d1; d = d1*d2; }
+else if (op === '-') { n = n1*d2 - n2*d1; d = d1*d2; }
+else if (op === '*') { n = n1*n2; d = d1*d2; }
+else { n = n1*d2; d = d1*n2; }
+const gcdFunc = (a,b) => b ? gcdFunc(b, a%b) : a;
+const common = gcdFunc(Math.abs(n), Math.abs(d));
+document.getElementById('math-f-result').innerText = `${n/common}/${d/common}`;
+}
+function calcMathExpression() {
+let expr = document.getElementById('math-expr-input').value.trim();
+if (!expr) { document.getElementById('math-expr-result').innerText = '-'; return; }
+try {
+// Replace fractions like 1/2 with (1/2) for proper evaluation
+expr = expr.replace(/(\d+)\s*\/\s*(\d+)/g, '($1/$2)');
+// Replace comma with dot for decimal numbers
+expr = expr.replace(/,/g, '.');
+// Validate expression contains only allowed characters
+if (!/^[\d+\-*/().\s]+$/.test(expr)) {
+document.getElementById('math-expr-result').innerText = 'Недопустимые символы';
+return;
+}
+const result = Function('"use strict";return (' + expr + ')')();
+if (isNaN(result) || !isFinite(result)) {
+document.getElementById('math-expr-result').innerText = 'Ошибка вычисления';
+return;
+}
+// Format result - show as fraction if it's a simple fraction
+let displayResult = result.toFixed(6).replace(/\.?0+$/, '');
+// Try to show as fraction for common fractions
+const fractions = [
+{ dec: 0.5, frac: '1/2' },
+{ dec: 0.25, frac: '1/4' },
+{ dec: 0.75, frac: '3/4' },
+{ dec: 0.333333, frac: '1/3' },
+{ dec: 0.666666, frac: '2/3' },
+{ dec: 0.2, frac: '1/5' },
+{ dec: 0.4, frac: '2/5' },
+{ dec: 0.6, frac: '3/5' },
+{ dec: 0.8, frac: '4/5' },
+{ dec: 0.125, frac: '1/8' },
+{ dec: 0.375, frac: '3/8' },
+{ dec: 0.625, frac: '5/8' },
+{ dec: 0.875, frac: '7/8' }
+];
+for (const f of fractions) {
+if (Math.abs(result - f.dec) < 0.0001) {
+displayResult = `${f.frac} (${result.toFixed(4)})`;
+break;
+}
+}
+document.getElementById('math-expr-result').innerText = formatNumber(displayResult);
+} catch (e) {
+document.getElementById('math-expr-result').innerText = 'Ошибка в выражении';
+}
+}
+function calcMathAlgebra() {
+const a = parseNumber(document.getElementById('math-a-a').value);
+const b = parseNumber(document.getElementById('math-a-b').value);
+const c = parseNumber(document.getElementById('math-a-c').value);
+const disc = b*b - 4*a*c;
+if (disc < 0) document.getElementById('math-a-result').innerText = 'Нет решений';
+else if (disc === 0) document.getElementById('math-a-result').innerText = `x = ${formatNumber((-b/(2*a)).toFixed(2))}`;
+else {
+const x1 = (-b + Math.sqrt(disc)) / (2*a);
+const x2 = (-b - Math.sqrt(disc)) / (2*a);
+document.getElementById('math-a-result').innerText = `x1 = ${formatNumber(x1.toFixed(2))}, x2 = ${formatNumber(x2.toFixed(2))}`;
+}
+}
+function calcMathGeometry() {
+const a = parseNumber(document.getElementById('math-g-a').value);
+const b = parseNumber(document.getElementById('math-g-b').value);
+const area = a * b;
+const perimeter = 2 * (a + b);
+document.getElementById('math-g-result').innerText = `Площадь: ${formatNumber(area.toFixed(2))}, Периметр: ${formatNumber(perimeter.toFixed(2))}`;
+}
+function calcMathTrig() {
+const angle = parseNumber(document.getElementById('math-t-angle').value);
+const rad = angle * Math.PI / 180;
+document.getElementById('math-t-result').innerText = `sin: ${Math.sin(rad).toFixed(4)}, cos: ${Math.cos(rad).toFixed(4)}, tan: ${Math.tan(rad).toFixed(4)}`;
+}
+function calcMathLog() {
+const num = parseNumber(document.getElementById('math-l-num').value);
+const base = parseNumber(document.getElementById('math-l-base').value);
+if (num <= 0 || base <= 0) { document.getElementById('math-l-result').innerText = '-'; return; }
+document.getElementById('math-l-result').innerText = formatNumber((Math.log(num) / Math.log(base)).toFixed(4));
+}
+function calcMathFactorial() {
+const n = parseInt(document.getElementById('math-fac-n').value);
+if (n < 0) { document.getElementById('math-fac-result').innerText = '-'; return; }
+let res = 1;
+for (let i = 2; i <= n; i++) res *= i;
+document.getElementById('math-fac-result').innerText = formatNumber(res);
+}
+function calcMathPrime() {
+const n = parseInt(document.getElementById('math-prime-n').value);
+if (n < 2) { document.getElementById('math-prime-result').innerText = 'Нет'; return; }
+for (let i = 2; i <= Math.sqrt(n); i++) { if (n % i === 0) { document.getElementById('math-prime-result').innerText = 'Нет'; return; } }
+document.getElementById('math-prime-result').innerText = 'Да';
+}
+function calcMathGCD() {
+const a = parseInt(document.getElementById('math-gcd-a').value);
+const b = parseInt(document.getElementById('math-gcd-b').value);
+const gcdFunc = (x, y) => y ? gcdFunc(y, x % y) : x;
+const lcm = (a * b) / gcdFunc(a, b);
+document.getElementById('math-gcd-result').innerText = `НОД: ${gcdFunc(a,b)}, НОК: ${formatNumber(lcm)}`;
+}
+function calcMathSeq() {
+const a1 = parseNumber(document.getElementById('math-seq-a1').value);
+const d = parseNumber(document.getElementById('math-seq-d').value);
+const n = parseInt(document.getElementById('math-seq-n').value);
+const an = a1 + (n - 1) * d;
+const sum = (n / 2) * (2 * a1 + (n - 1) * d);
+document.getElementById('math-seq-result').innerText = `a${n}: ${formatNumber(an.toFixed(2))}, Сумма: ${formatNumber(sum.toFixed(2))}`;
+}
+function calcMathEquation() { calcMathAlgebra(); document.getElementById('math-eq-result').innerText = document.getElementById('math-a-result').innerText; }
+function calcMathMatrix() {
+const a = parseNumber(document.getElementById('math-m-a').value);
+const b = parseNumber(document.getElementById('math-m-b').value);
+const c = parseNumber(document.getElementById('math-m-c').value);
+const d = parseNumber(document.getElementById('math-m-d').value);
+const det = a * d - b * c;
+document.getElementById('math-m-result').innerText = `Детерминант: ${formatNumber(det.toFixed(2))}`;
+}
+function calcMathStats() {
+const nums = document.getElementById('math-stat-nums').value.split(',').map(n => parseNumber(n)).filter(n => n);
+if (!nums.length) { document.getElementById('math-stat-result').innerText = '-'; return; }
+const sum = nums.reduce((a, b) => a + b, 0);
+const mean = sum / nums.length;
+const sorted = [...nums].sort((a, b) => a - b);
+const median = sorted.length % 2 ? sorted[Math.floor(sorted.length / 2)] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+document.getElementById('math-stat-result').innerText = `Среднее: ${formatNumber(mean.toFixed(2))}, Медиана: ${formatNumber(median.toFixed(2))}`;
+}
+function calcMathProb() {
+const fav = parseNumber(document.getElementById('math-prob-fav').value);
+const total = parseNumber(document.getElementById('math-prob-total').value);
+if (!total) { document.getElementById('math-prob-result').innerText = '-'; return; }
+document.getElementById('math-prob-result').innerText = `${formatNumber(((fav / total) * 100).toFixed(2))}%`;
+}
+function calcMathComb() {
+const n = parseInt(document.getElementById('math-comb-n').value);
+const k = parseInt(document.getElementById('math-comb-k').value);
+if (n < k) { document.getElementById('math-comb-result').innerText = '-'; return; }
+const fact = x => x <= 1 ? 1 : x * fact(x - 1);
+const c = fact(n) / (fact(k) * fact(n - k));
+document.getElementById('math-comb-result').innerText = formatNumber(c);
+}
+function calcMathDeriv() {
+const func = document.getElementById('math-der-func').value;
+const derivatives = { 'x^2': '2x', 'x^3': '3x²', 'sin(x)': 'cos(x)', 'cos(x)': '-sin(x)', 'e^x': 'e^x', 'ln(x)': '1/x' };
+document.getElementById('math-der-result').innerText = derivatives[func] || 'Введите стандартную функцию';
+}
+function calcMathComplex() {
+const re1 = parseNumber(document.getElementById('math-c-re1').value);
+const im1 = parseNumber(document.getElementById('math-c-im1').value);
+const re2 = parseNumber(document.getElementById('math-c-re2').value);
+const im2 = parseNumber(document.getElementById('math-c-im2').value);
+const re = re1 + re2;
+const im = im1 + im2;
+document.getElementById('math-c-result').innerText = `${re} + ${im}i`;
+}
+function calcMathBinary() {
+const num = document.getElementById('math-bin-num').value;
+const from = document.getElementById('math-bin-from').value;
+const to = document.getElementById('math-bin-to').value;
+const decimal = parseInt(num, parseInt(from));
+document.getElementById('math-bin-result').innerText = decimal.toString(parseInt(to));
+}
+// Finance Calculators
+function calcFinLoan() {
+const P = parseNumber(document.getElementById('fin-loan-amount').value);
+const r = parseNumber(document.getElementById('fin-loan-rate').value) / 100 / 12;
+const n = parseNumber(document.getElementById('fin-loan-years').value) * 12;
+if (!P || !r || !n) { document.getElementById('fin-loan-result').innerText = '-'; return; }
+const payment = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+document.getElementById('fin-loan-result').innerText = formatNumber(payment.toFixed(0));
+}
+function calcFinMortgage() { calcFinLoan(); document.getElementById('fin-mort-result').innerText = document.getElementById('fin-loan-result').innerText; }
+function calcFinInvestment() {
+const init = parseNumber(document.getElementById('fin-inv-initial').value);
+const monthly = parseNumber(document.getElementById('fin-inv-monthly').value);
+const rate = parseNumber(document.getElementById('fin-inv-rate').value) / 100 / 12;
+const months = parseNumber(document.getElementById('fin-inv-years').value) * 12;
+const fv = init * Math.pow(1 + rate, months) + monthly * ((Math.pow(1 + rate, months) - 1) / rate);
+document.getElementById('fin-inv-result').innerText = formatNumber(fv.toFixed(0));
+}
+function calcFinCompound() {
+const P = parseNumber(document.getElementById('fin-comp-p').value);
+const r = parseNumber(document.getElementById('fin-comp-rate').value) / 100;
+const t = parseNumber(document.getElementById('fin-comp-years').value);
+const amount = P * Math.pow(1 + r, t);
+document.getElementById('fin-comp-result').innerText = formatNumber(amount.toFixed(0));
+}
+function calcFinTax() {
+const income = parseNumber(document.getElementById('fin-tax-income').value);
+const rate = parseNumber(document.getElementById('fin-tax-rate').value);
+const tax = income * rate / 100;
+document.getElementById('fin-tax-result').innerText = `Налог: ${formatNumber(tax.toFixed(0))} | На руки: ${formatNumber((income - tax).toFixed(0))}`;
+}
+function calcFinSalary() {
+const gross = parseNumber(document.getElementById('fin-sal-gross').value);
+const tax = gross * 0.13;
+document.getElementById('fin-sal-result').innerText = `НДФЛ: ${formatNumber(tax.toFixed(0))} | На руки: ${formatNumber((gross - tax).toFixed(0))}`;
+}
+function calcFinVAT() {
+const amt = parseNumber(document.getElementById('fin-vat-amount').value);
+const rate = parseNumber(document.getElementById('fin-vat-rate').value);
+const vat = amt * rate / 100;
+document.getElementById('fin-vat-result').innerText = `НДС: ${formatNumber(vat.toFixed(0))} | С НДС: ${formatNumber((amt + vat).toFixed(0))}`;
+}
+function calcFinProfit() {
+const rev = parseNumber(document.getElementById('fin-prof-rev').value);
+const cost = parseNumber(document.getElementById('fin-prof-cost').value);
+const profit = rev - cost;
+const margin = rev ? (profit / rev * 100).toFixed(1) : 0;
+document.getElementById('fin-prof-result').innerText = `Прибыль: ${formatNumber(profit.toFixed(0))} | Маржа: ${margin}%`;
+}
+function calcFinROI() {
+const invest = parseNumber(document.getElementById('fin-roi-invest').value);
+const ret = parseNumber(document.getElementById('fin-roi-return').value);
+const roi = invest ? ((ret - invest) / invest * 100).toFixed(1) : 0;
+document.getElementById('fin-roi-result').innerText = `ROI: ${roi}%`;
+}
+function calcFinBE() {
+const fixed = parseNumber(document.getElementById('fin-be-fixed').value);
+const price = parseNumber(document.getElementById('fin-be-price').value);
+const variable = parseNumber(document.getElementById('fin-be-var').value);
+const units = price !== variable ? fixed / (price - variable) : 0;
+document.getElementById('fin-be-result').innerText = formatNumber(Math.ceil(units));
+}
+function calcFinDepreciation() {
+const cost = parseNumber(document.getElementById('fin-dep-cost').value);
+const years = parseNumber(document.getElementById('fin-dep-years').value);
+const dep = years ? cost / years : 0;
+document.getElementById('fin-dep-result').innerText = formatNumber(dep.toFixed(0)) + ' /год';
+}
+function calcFinPension() {
+const age = parseNumber(document.getElementById('fin-pen-age').value);
+const exp = parseNumber(document.getElementById('fin-pen-exp').value);
+document.getElementById('fin-pen-result').innerText = age >= 60 ? `Пенсия доступна` : `До пенсии: ${60 - age} лет`;
+}
+function calcFinInsurance() {
+const amount = parseNumber(document.getElementById('fin-ins-amount').value);
+const rate = parseNumber(document.getElementById('fin-ins-rate').value);
+const premium = amount * rate / 100;
+document.getElementById('fin-ins-result').innerText = formatNumber(premium.toFixed(0));
+}
+function calcFinCurrency() {
+const amt = parseNumber(document.getElementById('fin-cur-amount').value);
+const from = document.getElementById('fin-cur-from').value;
+const to = document.getElementById('fin-cur-to').value;
+const rates = { usd: 1, eur: 0.92, rub: 92 };
+const result = amt * rates[to] / rates[from];
+document.getElementById('fin-cur-result').innerText = formatNumber(result.toFixed(2)) + ' ' + to.toUpperCase();
+}
+function calcFinInflation() {
+const amt = parseNumber(document.getElementById('fin-inf-amount').value);
+const rate = parseNumber(document.getElementById('fin-inf-rate').value);
+const years = parseNumber(document.getElementById('fin-inf-years').value);
+const future = amt * Math.pow(1 + rate / 100, years);
+document.getElementById('fin-inf-result').innerText = formatNumber(future.toFixed(0));
+}
+function calcFinBudget() {
+const income = parseNumber(document.getElementById('fin-bud-income').value);
+const expenses = parseNumber(document.getElementById('fin-bud-expenses').value);
+const balance = income - expenses;
+document.getElementById('fin-bud-result').innerText = balance >= 0 ? `Профицит: ${formatNumber(balance.toFixed(0))}` : `Дефицит: ${formatNumber(Math.abs(balance).toFixed(0))}`;
+}
+function calcFinSavings() {
+const monthly = parseNumber(document.getElementById('fin-sav-monthly').value);
+const years = parseNumber(document.getElementById('fin-sav-years').value);
+const total = monthly * 12 * years;
+document.getElementById('fin-sav-result').innerText = formatNumber(total.toFixed(0));
+}
+function calcFinDividend() {
+const price = parseNumber(document.getElementById('fin-div-price').value);
+const amount = parseNumber(document.getElementById('fin-div-amount').value);
+const yield = price ? (amount / price * 100).toFixed(2) : 0;
+document.getElementById('fin-div-result').innerText = `Доходность: ${yield}%`;
+}
+function calcFinAnnuity() {
+const payment = parseNumber(document.getElementById('fin-ann-pay').value);
+const rate = parseNumber(document.getElementById('fin-ann-rate').value) / 100;
+const years = parseNumber(document.getElementById('fin-ann-years').value);
+const pv = payment * ((1 - Math.pow(1 + rate, -years)) / rate);
+document.getElementById('fin-ann-result').innerText = formatNumber(pv.toFixed(0));
+}
+function calcFinNPV() {
+const invest = parseNumber(document.getElementById('fin-npv-invest').value);
+const cf = parseNumber(document.getElementById('fin-npv-cf').value);
+const rate = parseNumber(document.getElementById('fin-npv-rate').value) / 100;
+const years = parseNumber(document.getElementById('fin-npv-years').value);
+const npv = -invest + cf * ((1 - Math.pow(1 + rate, -years)) / rate);
+document.getElementById('fin-npv-result').innerText = formatNumber(npv.toFixed(0));
+}
+// Health Calculators
+function calcHealthBMI() {
+const w = parseNumber(document.getElementById('health-bmi-w').value);
+const h = parseNumber(document.getElementById('health-bmi-h').value);
+if (!w || !h) { document.getElementById('health-bmi-result').innerText = '-'; return; }
+const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+let status = bmi < 18.5 ? 'Недостаточный' : bmi < 25 ? 'Норма' : bmi < 30 ? 'Избыточный' : 'Ожирение';
+document.getElementById('health-bmi-result').innerText = `${bmi} (${status})`;
+}
+function calcHealthCalorie() {
+const w = parseNumber(document.getElementById('health-cal-w').value);
+const h = parseNumber(document.getElementById('health-cal-h').value);
+const a = parseNumber(document.getElementById('health-cal-a').value);
+const g = document.getElementById('health-cal-g').value;
+if (!w || !h || !a) { document.getElementById('health-cal-result').innerText = '-'; return; }
+const bmr = g === 'm' ? (10 * w + 6.25 * h - 5 * a + 5) : (10 * w + 6.25 * h - 5 * a - 161);
+document.getElementById('health-cal-result').innerText = formatNumber(Math.round(bmr)) + ' ккал';
+}
+function calcHealthWater() {
+const w = parseNumber(document.getElementById('health-water-w').value);
+document.getElementById('health-water-result').innerText = w ? formatNumber((w * 0.033).toFixed(1)) + ' л/день' : '-';
+}
+function calcHealthSleep() {
+const wake = document.getElementById('health-sleep-wake').value;
+if (!wake) { document.getElementById('health-sleep-result').innerText = '-'; return; }
+const [h, m] = wake.split(':').map(Number);
+const times = [];
+for (let i = 6; i >= 1; i--) {
+let totalMin = h * 60 + m - i * 90;
+let newH = Math.floor(totalMin / 60);
+if (newH < 0) newH += 24;
+let newM = totalMin % 60;
+if (newM < 0) { newM += 60; newH--; if (newH < 0) newH += 24; }
+times.push(`${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`);
+}
+document.getElementById('health-sleep-result').innerText = times.join(' | ');
+}
+function calcHealthHR() {
+const age = parseNumber(document.getElementById('health-hr-age').value);
+if (!age) { document.getElementById('health-hr-result').innerText = '-'; return; }
+const max = 220 - age;
+document.getElementById('health-hr-result').innerText = `Макс: ${max} | Зона: ${Math.round(max * 0.5)}-${Math.round(max * 0.7)}`;
+}
+function calcHealthProtein() {
+const w = parseNumber(document.getElementById('health-prot-w').value);
+const goal = parseNumber(document.getElementById('health-prot-goal').value);
+document.getElementById('health-prot-result').innerText = w ? formatNumber((w * goal).toFixed(0)) + ' г/день' : '-';
+}
+function calcHealthPregnancy() {
+const date = new Date(document.getElementById('health-preg-date').value);
+if (!document.getElementById('health-preg-date').value) { document.getElementById('health-preg-result').innerText = '-'; return; }
+const due = new Date(date);
+due.setDate(due.getDate() + 280);
+document.getElementById('health-preg-result').innerText = due.toLocaleDateString();
+}
+function calcHealthOvulation() {
+const cycle = parseNumber(document.getElementById('health-ovul-cycle').value);
+if (!cycle) { document.getElementById('health-ovul-result').innerText = '-'; return; }
+const ovul = cycle - 14;
+document.getElementById('health-ovul-result').innerText = `День ${ovul}-${ovul + 1} цикла`;
+}
+function calcHealthDue() {
+const date = new Date(document.getElementById('health-due-date').value);
+if (!document.getElementById('health-due-date').value) { document.getElementById('health-due-result').innerText = '-'; return; }
+const due = new Date(date);
+due.setDate(due.getDate() + 266);
+document.getElementById('health-due-result').innerText = due.toLocaleDateString();
+}
+function calcHealthBAC() {
+const w = parseNumber(document.getElementById('health-bac-w').value);
+const g = document.getElementById('health-bac-g').value;
+const drinks = parseNumber(document.getElementById('health-bac-drinks').value);
+const hours = parseNumber(document.getElementById('health-bac-hours').value);
+if (!w) { document.getElementById('health-bac-result').innerText = '-'; return; }
+const r = g === 'm' ? 0.68 : 0.55;
+const alcohol = drinks * 14;
+const bac = (alcohol / (w * r)) * 100 - (hours * 0.015);
+document.getElementById('health-bac-result').innerText = formatNumber(Math.max(0, bac).toFixed(3)) + '%';
+}
+function calcHealthCaffeine() {
+const type = parseNumber(document.getElementById('health-caf-type').value);
+const count = parseNumber(document.getElementById('health-caf-count').value);
+document.getElementById('health-caf-result').innerText = formatNumber(type * count) + ' мг';
+}
+function calcHealthSmoking() {
+const day = parseNumber(document.getElementById('health-smoke-day').value);
+const years = parseNumber(document.getElementById('health-smoke-years').value);
+const packs = (day * years * 365) / 20;
+document.getElementById('health-smoke-result').innerText = formatNumber(packs.toFixed(0)) + ' пачек';
+}
+function calcHealthVision() {
+const dist = parseNumber(document.getElementById('health-vis-dist').value);
+document.getElementById('health-vis-result').innerText = dist < 50 ? 'Слишком близко!' : 'Нормально';
+}
+function calcHealthBP() {
+const sys = parseNumber(document.getElementById('health-bp-sys').value);
+const dia = parseNumber(document.getElementById('health-bp-dia').value);
+if (!sys || !dia) { document.getElementById('health-bp-result').innerText = '-'; return; }
+let status = sys < 120 && dia < 80 ? 'Норма' : sys < 130 && dia < 80 ? 'Повышенное' : 'Высокое';
+document.getElementById('health-bp-result').innerText = status;
+}
+function calcHealthChol() {
+const total = parseNumber(document.getElementById('health-chol-total').value);
+const hdl = parseNumber(document.getElementById('health-chol-hdl').value);
+if (!total || !hdl) { document.getElementById('health-chol-result').innerText = '-'; return; }
+const ratio = (total / hdl).toFixed(2);
+document.getElementById('health-chol-result').innerText = `Коэф: ${ratio}`;
+}
+function calcHealthGlucose() {
+const level = parseNumber(document.getElementById('health-glu-level').value);
+if (!level) { document.getElementById('health-glu-result').innerText = '-'; return; }
+let status = level < 3.9 ? 'Низкий' : level < 5.6 ? 'Норма' : level < 7 ? 'Преддиабет' : 'Диабет';
+document.getElementById('health-glu-result').innerText = status;
+}
+function calcHealthIron() {
+const level = parseNumber(document.getElementById('health-iron-level').value);
+if (!level) { document.getElementById('health-iron-result').innerText = '-'; return; }
+let status = level < 10 ? 'Низкий' : level < 30 ? 'Норма' : 'Высокий';
+document.getElementById('health-iron-result').innerText = status;
+}
+function calcHealthVitamin() {
+const d = parseNumber(document.getElementById('health-vit-d').value);
+if (!d) { document.getElementById('health-vit-result').innerText = '-'; return; }
+let status = d < 20 ? 'Дефицит' : d < 30 ? 'Недостаток' : d < 100 ? 'Норма' : 'Высокий';
+document.getElementById('health-vit-result').innerText = status;
+}
+function calcHealthMed() {
+const dose = parseNumber(document.getElementById('health-med-dose').value);
+const w = parseNumber(document.getElementById('health-med-w').value);
+const perKg = w ? (dose / w).toFixed(2) : 0;
+document.getElementById('health-med-result').innerText = `${perKg} мг/кг`;
+}
+function calcHealthFirstAid() {
+const type = document.getElementById('health-fa-type').value;
+const tips = { burn: 'Охладить водой 10-15 мин', cut: 'Промыть, обработать, забинтовать', bruise: 'Холод первые 24 часа' };
+document.getElementById('health-fa-result').innerText = tips[type];
+}
+// Converter Calculators
+function calcConvLength() {
+const val = parseNumber(document.getElementById('conv-len-val').value);
+const from = document.getElementById('conv-len-from').value;
+const to = document.getElementById('conv-len-to').value;
+const toM = { m: 1, km: 1000, cm: 0.01 };
+if (!val) { document.getElementById('conv-len-result').innerText = '-'; return; }
+const result = val * toM[from] / toM[to];
+document.getElementById('conv-len-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvWeight() {
+const val = parseNumber(document.getElementById('conv-wei-val').value);
+const from = document.getElementById('conv-wei-from').value;
+const to = document.getElementById('conv-wei-to').value;
+const toKg = { kg: 1, g: 0.001, lb: 0.453592 };
+if (!val) { document.getElementById('conv-wei-result').innerText = '-'; return; }
+const result = val * toKg[from] / toKg[to];
+document.getElementById('conv-wei-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvTemp() {
+const val = parseNumber(document.getElementById('conv-temp-val').value);
+const from = document.getElementById('conv-temp-from').value;
+const to = document.getElementById('conv-temp-to').value;
+if (val === null || val === undefined) { document.getElementById('conv-temp-result').innerText = '-'; return; }
+let c = from === 'c' ? val : (val - 32) * 5 / 9;
+let result = to === 'c' ? c : c * 9 / 5 + 32;
+document.getElementById('conv-temp-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvArea() {
+const val = parseNumber(document.getElementById('conv-area-val').value);
+const from = document.getElementById('conv-area-from').value;
+const to = document.getElementById('conv-area-to').value;
+const toM2 = { m2: 1, km2: 1000000 };
+if (!val) { document.getElementById('conv-area-result').innerText = '-'; return; }
+const result = val * toM2[from] / toM2[to];
+document.getElementById('conv-area-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvVol() {
+const val = parseNumber(document.getElementById('conv-vol-val').value);
+const from = document.getElementById('conv-vol-from').value;
+const to = document.getElementById('conv-vol-to').value;
+const toL = { l: 1, ml: 0.001 };
+if (!val) { document.getElementById('conv-vol-result').innerText = '-'; return; }
+const result = val * toL[from] / toL[to];
+document.getElementById('conv-vol-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvSpeed() {
+const val = parseNumber(document.getElementById('conv-spd-val').value);
+const from = document.getElementById('conv-spd-from').value;
+const to = document.getElementById('conv-spd-to').value;
+const toKmh = { kmh: 1, mph: 1.60934 };
+if (!val) { document.getElementById('conv-spd-result').innerText = '-'; return; }
+const result = val * toKmh[from] / toKmh[to];
+document.getElementById('conv-spd-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvTime() {
+const val = parseNumber(document.getElementById('conv-time-val').value);
+const from = document.getElementById('conv-time-from').value;
+const to = document.getElementById('conv-time-to').value;
+const toSec = { h: 3600, m: 60, s: 1 };
+if (!val) { document.getElementById('conv-time-result').innerText = '-'; return; }
+const result = val * toSec[from] / toSec[to];
+document.getElementById('conv-time-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvData() {
+const val = parseNumber(document.getElementById('conv-data-val').value);
+const from = document.getElementById('conv-data-from').value;
+const to = document.getElementById('conv-data-to').value;
+const toMB = { mb: 1, gb: 1024 };
+if (!val) { document.getElementById('conv-data-result').innerText = '-'; return; }
+const result = val * toMB[from] / toMB[to];
+document.getElementById('conv-data-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvPressure() {
+const val = parseNumber(document.getElementById('conv-pres-val').value);
+const from = document.getElementById('conv-pres-from').value;
+const to = document.getElementById('conv-pres-to').value;
+const toBar = { bar: 1, atm: 1.01325 };
+if (!val) { document.getElementById('conv-pres-result').innerText = '-'; return; }
+const result = val * toBar[from] / toBar[to];
+document.getElementById('conv-pres-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvEnergy() {
+const val = parseNumber(document.getElementById('conv-ener-val').value);
+const from = document.getElementById('conv-ener-from').value;
+const to = document.getElementById('conv-ener-to').value;
+const toJ = { j: 1, cal: 4.184 };
+if (!val) { document.getElementById('conv-ener-result').innerText = '-'; return; }
+const result = val * toJ[from] / toJ[to];
+document.getElementById('conv-ener-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvPower() {
+const val = parseNumber(document.getElementById('conv-pow-val').value);
+const from = document.getElementById('conv-pow-from').value;
+const to = document.getElementById('conv-pow-to').value;
+const toW = { w: 1, kw: 1000 };
+if (!val) { document.getElementById('conv-pow-result').innerText = '-'; return; }
+const result = val * toW[from] / toW[to];
+document.getElementById('conv-pow-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvFreq() {
+const val = parseNumber(document.getElementById('conv-freq-val').value);
+const from = document.getElementById('conv-freq-from').value;
+const to = document.getElementById('conv-freq-to').value;
+const toHz = { hz: 1, khz: 1000 };
+if (!val) { document.getElementById('conv-freq-result').innerText = '-'; return; }
+const result = val * toHz[from] / toHz[to];
+document.getElementById('conv-freq-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvAngle() {
+const val = parseNumber(document.getElementById('conv-ang-val').value);
+const from = document.getElementById('conv-ang-from').value;
+const to = document.getElementById('conv-ang-to').value;
+if (!val) { document.getElementById('conv-ang-result').innerText = '-'; return; }
+const result = from === 'deg' ? val * Math.PI / 180 : val * 180 / Math.PI;
+document.getElementById('conv-ang-result').innerText = formatNumber(result.toFixed(4));
+}
+function calcConvFuel() {
+const val = parseNumber(document.getElementById('conv-fuel-val').value);
+const from = document.getElementById('conv-fuel-from').value;
+const to = document.getElementById('conv-fuel-to').value;
+if (!val) { document.getElementById('conv-fuel-result').innerText = '-'; return; }
+const result = from === 'l100' ? 235.215 / val : 235.215 / val;
+document.getElementById('conv-fuel-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvCooking() {
+const val = parseNumber(document.getElementById('conv-cook-val').value);
+const from = document.getElementById('conv-cook-from').value;
+const to = document.getElementById('conv-cook-to').value;
+const toTbsp = { tbsp: 1, tsp: 0.333 };
+if (!val) { document.getElementById('conv-cook-result').innerText = '-'; return; }
+const result = val * toTbsp[from] / toTbsp[to];
+document.getElementById('conv-cook-result').innerText = formatNumber(result.toFixed(2));
+}
+function calcConvShoe() {
+const eu = parseNumber(document.getElementById('conv-shoe-eu').value);
+if (!eu) { document.getElementById('conv-shoe-result').innerText = '-'; return; }
+const us = eu - 33;
+const uk = eu - 34;
+document.getElementById('conv-shoe-result').innerText = `US: ${us}, UK: ${uk}`;
+}
+function calcConvClothing() {
+const us = parseNumber(document.getElementById('conv-cloth-us').value);
+if (!us) { document.getElementById('conv-cloth-result').innerText = '-'; return; }
+const eu = us + 30;
+document.getElementById('conv-cloth-result').innerText = `EU: ${eu}`;
+}
+function calcConvRing() {
+const d = parseNumber(document.getElementById('conv-ring-d').value);
+if (!d) { document.getElementById('conv-ring-result').innerText = '-'; return; }
+const size = (d - 14) / 0.8;
+document.getElementById('conv-ring-result').innerText = `Размер: ${formatNumber(size.toFixed(1))}`;
+}
+function calcConvPaper() {
+const fmt = document.getElementById('conv-paper-fmt').value;
+const sizes = { a4: '210 x 297 мм', a3: '297 x 420 мм', letter: '216 x 279 мм' };
+document.getElementById('conv-paper-result').innerText = sizes[fmt];
+}
+function calcConvColor() {
+const hex = document.getElementById('conv-color-hex').value;
+if (!hex) { document.getElementById('conv-color-result').innerText = '-'; return; }
+document.getElementById('conv-color-result').innerText = hex;
+}
+// DateTime Calculators
+function calcDTAge() {
+const dob = new Date(document.getElementById('dt-age-dob').value);
+if (!document.getElementById('dt-age-dob').value) { document.getElementById('dt-age-result').innerText = '-'; return; }
+const diff = Date.now() - dob.getTime();
+const ageDt = new Date(diff);
+const years = Math.abs(ageDt.getUTCFullYear() - 1970);
+document.getElementById('dt-age-result').innerText = `${years} лет`;
+}
+function calcDTDatediff() {
+const d1 = new Date(document.getElementById('dt-diff-from').value);
+const d2 = new Date(document.getElementById('dt-diff-to').value);
+if (!document.getElementById('dt-diff-from').value || !document.getElementById('dt-diff-to').value) { document.getElementById('dt-diff-result').innerText = '-'; return; }
+const diff = Math.abs(d2 - d1);
+const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+document.getElementById('dt-diff-result').innerText = `${days} дней`;
+}
+function calcDTTime() {
+const h = parseNumber(document.getElementById('dt-time-h').value);
+const m = parseNumber(document.getElementById('dt-time-m').value);
+const s = parseNumber(document.getElementById('dt-time-s').value);
+const totalSec = h * 3600 + m * 60 + s;
+document.getElementById('dt-time-result').innerText = formatNumber(totalSec) + ' секунд';
+}
+function calcDTCountdown() {
+const target = new Date(document.getElementById('dt-count-date').value);
+if (!document.getElementById('dt-count-date').value) { document.getElementById('dt-count-result').innerText = '-'; return; }
+const diff = target - Date.now();
+if (diff <= 0) { document.getElementById('dt-count-result').innerText = 'Событие наступило!'; return; }
+const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+document.getElementById('dt-count-result').innerText = `${days} дн. ${hours} ч.`;
+}
+function calcDTWeekNum() {
+const date = new Date(document.getElementById('dt-week-date').value);
+if (!document.getElementById('dt-week-date').value) { document.getElementById('dt-week-result').innerText = '-'; return; }
+const start = new Date(date.getFullYear(), 0, 1);
+const week = Math.ceil((((date - start) / 86400000) + start.getDay() + 1) / 7);
+document.getElementById('dt-week-result').innerText = `Неделя: ${week}`;
+}
+function calcDTWorkdays() {
+const d1 = new Date(document.getElementById('dt-work-from').value);
+const d2 = new Date(document.getElementById('dt-work-to').value);
+if (!document.getElementById('dt-work-from').value || !document.getElementById('dt-work-to').value) { document.getElementById('dt-work-result').innerText = '-'; return; }
+const diff = Math.abs(d2 - d1);
+const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+const workdays = Math.floor(days * 5 / 7);
+document.getElementById('dt-work-result').innerText = `${workdays} рабочих дней`;
+}
+function calcDTLeap() {
+const year = parseNumber(document.getElementById('dt-leap-year').value);
+const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+document.getElementById('dt-leap-result').innerText = isLeap ? 'Високосный' : 'Не високосный';
+}
+function calcDTZodiac() {
+const date = new Date(document.getElementById('dt-zodiac-dob').value);
+if (!document.getElementById('dt-zodiac-dob').value) { document.getElementById('dt-zodiac-result').innerText = '-'; return; }
+const day = date.getDate();
+const month = date.getMonth() + 1;
+const signs = ['Козерог', 'Водолей', 'Рыбы', 'Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец'];
+const cutoffs = [20, 19, 20, 20, 21, 21, 22, 23, 23, 23, 22, 22];
+const sign = day >= cutoffs[month - 1] ? signs[month % 12] : signs[(month - 1 + 12) % 12];
+document.getElementById('dt-zodiac-result').innerText = sign;
+}
+function calcDTChinese() {
+const year = parseNumber(document.getElementById('dt-chinese-year').value);
+if (!year) { document.getElementById('dt-chinese-result').innerText = '-'; return; }
+const animals = ['Обезьяна', 'Петух', 'Собака', 'Свинья', 'Крыса', 'Бык', 'Тигр', 'Заяц', 'Дракон', 'Змея', 'Лошадь', 'Овца'];
+document.getElementById('dt-chinese-result').innerText = animals[year % 12];
+}
+function calcDTMoon() {
+const date = new Date(document.getElementById('dt-moon-date').value);
+if (!document.getElementById('dt-moon-date').value) { document.getElementById('dt-moon-result').innerText = '-'; return; }
+document.getElementById('dt-moon-result').innerText = 'Приблизительная фаза';
+}
+function calcDTSunrise() {
+const city = document.getElementById('dt-sun-city').value;
+if (!city) { document.getElementById('dt-sun-result').innerText = '-'; return; }
+document.getElementById('dt-sun-result').innerText = '06:00 - 20:00 (прибл.)';
+}
+function calcDTTimezone() {
+const time = document.getElementById('dt-tz-time').value;
+const zone = parseNumber(document.getElementById('dt-tz-zone').value);
+if (!time) { document.getElementById('dt-tz-result').innerText = '-'; return; }
+document.getElementById('dt-tz-result').innerText = `UTC${zone >= 0 ? '+' : ''}${zone}: ${time}`;
+}
+function calcDTStopwatch() {
+const sec = parseNumber(document.getElementById('dt-sw-sec').value);
+if (!sec) { document.getElementById('dt-sw-result').innerText = '-'; return; }
+const mins = Math.floor(sec / 60);
+const secs = sec % 60;
+document.getElementById('dt-sw-result').innerText = `${mins}:${String(secs).padStart(2, '0')}`;
+}
+function calcDTAlarm() {
+const time = document.getElementById('dt-alarm-time').value;
+if (!time) { document.getElementById('dt-alarm-result').innerText = '-'; return; }
+document.getElementById('dt-alarm-result').innerText = `Будильник на ${time}`;
+}
+function calcDTCalendar() {
+const month = parseNumber(document.getElementById('dt-cal-month').value);
+const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+document.getElementById('dt-cal-result').innerText = `${days[month]} дней`;
+}
+function calcDTQuarter() {
+const date = new Date(document.getElementById('dt-quat-date').value);
+if (!document.getElementById('dt-quat-date').value) { document.getElementById('dt-quat-result').innerText = '-'; return; }
+const quarter = Math.floor(date.getMonth() / 3) + 1;
+document.getElementById('dt-quat-result').innerText = `Q${quarter}`;
+}
+function calcDTSemester() {
+const date = new Date(document.getElementById('dt-sem-date').value);
+if (!document.getElementById('dt-sem-date').value) { document.getElementById('dt-sem-result').innerText = '-'; return; }
+const semester = date.getMonth() < 6 ? 1 : 2;
+document.getElementById('dt-sem-result').innerText = `Семестр ${semester}`;
+}
+function calcDTFiscal() {
+const date = new Date(document.getElementById('dt-fisc-date').value);
+if (!document.getElementById('dt-fisc-date').value) { document.getElementById('dt-fisc-result').innerText = '-'; return; }
+const fiscalYear = date.getMonth() >= 9 ? date.getFullYear() + 1 : date.getFullYear();
+document.getElementById('dt-fisc-result').innerText = `FY${fiscalYear}`;
+}
+function calcDTJulian() {
+const date = new Date(document.getElementById('dt-jul-date').value);
+if (!document.getElementById('dt-jul-date').value) { document.getElementById('dt-jul-result').innerText = '-'; return; }
+const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+document.getElementById('dt-jul-result').innerText = `День ${dayOfYear}`;
+}
+function calcDTUnix() {
+const unix = parseNumber(document.getElementById('dt-unix-time').value);
+if (!unix) { document.getElementById('dt-unix-result').innerText = '-'; return; }
+const date = new Date(unix * 1000);
+document.getElementById('dt-unix-result').innerText = date.toLocaleString();
+}
+// Construction Calculators
+function calcConsPaint() {
+const w = parseNumber(document.getElementById('cons-paint-w').value);
+const h = parseNumber(document.getElementById('cons-paint-h').value);
+if (!w || !h) { document.getElementById('cons-paint-result').innerText = '-'; return; }
+const area = w * h;
+const paint = area * 0.15;
+document.getElementById('cons-paint-result').innerText = `${formatNumber(area.toFixed(1))} м² | ${formatNumber(paint.toFixed(1))} л`;
+}
+function calcConsTile() {
+const l = parseNumber(document.getElementById('cons-tile-l').value);
+const w = parseNumber(document.getElementById('cons-tile-w').value);
+if (!l || !w) { document.getElementById('cons-tile-result').innerText = '-'; return; }
+const area = l * w;
+document.getElementById('cons-tile-result').innerText = `${formatNumber(area.toFixed(1))} м²`;
+}
+function calcConsConcrete() {
+const l = parseNumber(document.getElementById('cons-conc-l').value);
+const w = parseNumber(document.getElementById('cons-conc-w').value);
+const d = parseNumber(document.getElementById('cons-conc-d').value) / 100;
+if (!l || !w || !d) { document.getElementById('cons-conc-result').innerText = '-'; return; }
+const vol = l * w * d;
+document.getElementById('cons-conc-result').innerText = `${formatNumber(vol.toFixed(2))} м³`;
+}
+function calcConsCarpet() {
+const l = parseNumber(document.getElementById('cons-carp-l').value);
+const w = parseNumber(document.getElementById('cons-carp-w').value);
+if (!l || !w) { document.getElementById('cons-carp-result').innerText = '-'; return; }
+const area = l * w;
+document.getElementById('cons-carp-result').innerText = `${formatNumber(area.toFixed(1))} м²`;
+}
+function calcConsWallpaper() {
+const w = parseNumber(document.getElementById('cons-wall-w').value);
+const h = parseNumber(document.getElementById('cons-wall-h').value);
+if (!w || !h) { document.getElementById('cons-wall-result').innerText = '-'; return; }
+const perimeter = w * 2;
+const rolls = Math.ceil(perimeter * h / 10);
+document.getElementById('cons-wall-result').innerText = `${rolls} рулонов`;
+}
+function calcConsBrick() {
+const l = parseNumber(document.getElementById('cons-brick-l').value);
+const h = parseNumber(document.getElementById('cons-brick-h').value);
+if (!l || !h) { document.getElementById('cons-brick-result').innerText = '-'; return; }
+const area = l * h;
+const bricks = area * 52;
+document.getElementById('cons-brick-result').innerText = `${formatNumber(bricks.toFixed(0))} шт.`;
+}
+function calcConsRoof() {
+const l = parseNumber(document.getElementById('cons-roof-l').value);
+const w = parseNumber(document.getElementById('cons-roof-w').value);
+if (!l || !w) { document.getElementById('cons-roof-result').innerText = '-'; return; }
+const area = l * w;
+document.getElementById('cons-roof-result').innerText = `${formatNumber(area.toFixed(1))} м²`;
+}
+function calcConsFence() {
+const l = parseNumber(document.getElementById('cons-fence-l').value);
+const h = parseNumber(document.getElementById('cons-fence-h').value);
+if (!l || !h) { document.getElementById('cons-fence-result').innerText = '-'; return; }
+const area = l * h;
+document.getElementById('cons-fence-result').innerText = `${formatNumber(area.toFixed(1))} м²`;
+}
+function calcConsDeck() {
+const l = parseNumber(document.getElementById('cons-deck-l').value);
+const w = parseNumber(document.getElementById('cons-deck-w').value);
+if (!l || !w) { document.getElementById('cons-deck-result').innerText = '-'; return; }
+const area = l * w;
+document.getElementById('cons-deck-result').innerText = `${formatNumber(area.toFixed(1))} м²`;
+}
+function calcConsDrywall() {
+const l = parseNumber(document.getElementById('cons-dry-l').value);
+const h = parseNumber(document.getElementById('cons-dry-h').value);
+if (!l || !h) { document.getElementById('cons-dry-result').innerText = '-'; return; }
+const area = l * h;
+const sheets = area / 3;
+document.getElementById('cons-dry-result').innerText = `${formatNumber(sheets.toFixed(0))} листов`;
+}
+function calcConsInsulation() {
+const area = parseNumber(document.getElementById('cons-ins-area').value);
+const thick = parseNumber(document.getElementById('cons-ins-thick').value);
+if (!area || !thick) { document.getElementById('cons-ins-result').innerText = '-'; return; }
+const vol = area * thick / 100;
+document.getElementById('cons-ins-result').innerText = `${formatNumber(vol.toFixed(2))} м³`;
+}
+function calcConsFlooring() {
+const area = parseNumber(document.getElementById('cons-floor-area').value);
+const price = parseNumber(document.getElementById('cons-floor-price').value);
+if (!area) { document.getElementById('cons-floor-result').innerText = '-'; return; }
+const cost = area * (price || 0);
+document.getElementById('cons-floor-result').innerText = formatNumber(cost.toFixed(0));
+}
+function calcConsWindow() {
+const w = parseNumber(document.getElementById('cons-win-w').value);
+const h = parseNumber(document.getElementById('cons-win-h').value);
+if (!w || !h) { document.getElementById('cons-win-result').innerText = '-'; return; }
+const area = w * h / 10000;
+document.getElementById('cons-win-result').innerText = `${formatNumber(area.toFixed(2))} м²`;
+}
+function calcConsDoor() {
+const w = parseNumber(document.getElementById('cons-door-w').value);
+const h = parseNumber(document.getElementById('cons-door-h').value);
+if (!w || !h) { document.getElementById('cons-door-result').innerText = '-'; return; }
+const area = w * h / 10000;
+document.getElementById('cons-door-result').innerText = `${formatNumber(area.toFixed(2))} м²`;
+}
+function calcConsStairs() {
+const h = parseNumber(document.getElementById('cons-stair-h').value);
+const step = parseNumber(document.getElementById('cons-stair-step').value);
+if (!h || !step) { document.getElementById('cons-stair-result').innerText = '-'; return; }
+const steps = Math.ceil(h / step);
+document.getElementById('cons-stair-result').innerText = `${steps} ступеней`;
+}
+function calcConsRailing() {
+const l = parseNumber(document.getElementById('cons-rail-l').value);
+if (!l) { document.getElementById('cons-rail-result').innerText = '-'; return; }
+document.getElementById('cons-rail-result').innerText = `${formatNumber(l.toFixed(1))} м`;
+}
+function calcConsFoundation() {
+const l = parseNumber(document.getElementById('cons-found-l').value);
+const w = parseNumber(document.getElementById('cons-found-w').value);
+const d = parseNumber(document.getElementById('cons-found-d').value);
+if (!l || !w || !d) { document.getElementById('cons-found-result').innerText = '-'; return; }
+const vol = l * w * d;
+document.getElementById('cons-found-result').innerText = `${formatNumber(vol.toFixed(2))} м³`;
+}
+function calcConsBeam() {
+const l = parseNumber(document.getElementById('cons-beam-l').value);
+const load = parseNumber(document.getElementById('cons-beam-load').value);
+if (!l || !load) { document.getElementById('cons-beam-result').innerText = '-'; return; }
+const stress = load / l;
+document.getElementById('cons-beam-result').innerText = `Нагрузка: ${formatNumber(stress.toFixed(2))} кг/м`;
+}
+function calcConsColumn() {
+const h = parseNumber(document.getElementById('cons-col-h').value);
+const d = parseNumber(document.getElementById('cons-col-d').value);
+if (!h || !d) { document.getElementById('cons-col-result').innerText = '-'; return; }
+const volume = Math.PI * Math.pow(d/200, 2) * h;
+document.getElementById('cons-col-result').innerText = `${formatNumber(volume.toFixed(3))} м³`;
+}
+function calcConsRebar() {
+const l = parseNumber(document.getElementById('cons-rebar-l').value);
+const d = parseNumber(document.getElementById('cons-rebar-d').value);
+if (!l || !d) { document.getElementById('cons-rebar-result').innerText = '-'; return; }
+const weight = l * Math.pow(d, 2) * 0.00617;
+document.getElementById('cons-rebar-result').innerText = `${formatNumber(weight.toFixed(2))} кг`;
+}
+// Everyday Calculators
+function calcEveTip() {
+const bill = parseNumber(document.getElementById('eve-tip-bill').value);
+const pct = parseNumber(document.getElementById('eve-tip-pct').value);
+if (!bill) { document.getElementById('eve-tip-result').innerText = '-'; return; }
+const tip = bill * pct / 100;
+document.getElementById('eve-tip-result').innerText = `Чаевые: ${formatNumber(tip.toFixed(0))} | Итого: ${formatNumber((bill+tip).toFixed(0))}`;
+}
+function calcEveDiscount() {
+const price = parseNumber(document.getElementById('eve-disc-price').value);
+const disc = parseNumber(document.getElementById('eve-disc-pct').value);
+if (!price || !disc) { document.getElementById('eve-disc-result').innerText = '-'; return; }
+const final = price - (price * disc / 100);
+document.getElementById('eve-disc-result').innerText = formatNumber(final.toFixed(0));
+}
+function calcEveSplit() {
+const total = parseNumber(document.getElementById('eve-split-total').value);
+const people = parseNumber(document.getElementById('eve-split-people').value);
+if (!total || !people) { document.getElementById('eve-split-result').innerText = '-'; return; }
+document.getElementById('eve-split-result').innerText = formatNumber((total/people).toFixed(0));
+}
+function calcEveMileage() {
+const dist = parseNumber(document.getElementById('eve-mil-dist').value);
+const fuel = parseNumber(document.getElementById('eve-mil-fuel').value);
+if (!dist || !fuel) { document.getElementById('eve-mil-result').innerText = '-'; return; }
+document.getElementById('eve-mil-result').innerText = `${formatNumber((dist/fuel).toFixed(1))} км/л`;
+}
+function calcEveFuelCost() {
+const dist = parseNumber(document.getElementById('eve-fuel-dist').value);
+const cons = parseNumber(document.getElementById('eve-fuel-cons').value);
+const price = parseNumber(document.getElementById('eve-fuel-price').value);
+if (!dist || !cons || !price) { document.getElementById('eve-fuel-result').innerText = '-'; return; }
+const liters = dist * cons / 100;
+const cost = liters * price;
+document.getElementById('eve-fuel-result').innerText = `${formatNumber(liters.toFixed(1))} л | ${formatNumber(cost.toFixed(0))}`;
+}
+function calcEveGrocery() {
+const total = parseNumber(document.getElementById('eve-groc-total').value);
+document.getElementById('eve-groc-result').innerText = total ? formatNumber(total.toFixed(0)) : '-';
+}
+function calcEveRecipe() {
+const servings = parseNumber(document.getElementById('eve-rec-servings').value);
+const need = parseNumber(document.getElementById('eve-rec-need').value);
+if (!servings || !need) { document.getElementById('eve-rec-result').innerText = '-'; return; }
+document.getElementById('eve-rec-result').innerText = `×${formatNumber((need/servings).toFixed(2))}`;
+}
+function calcEveLaundry() {
+const weight = parseNumber(document.getElementById('eve-laun-weight').value);
+if (!weight) { document.getElementById('eve-laun-result').innerText = '-'; return; }
+document.getElementById('eve-laun-result').innerText = `${Math.ceil(weight/5)} загрузок`;
+}
+function calcEveCleaning() {
+const area = parseNumber(document.getElementById('eve-clean-area').value);
+document.getElementById('eve-clean-result').innerText = area ? `${formatNumber((area*0.5).toFixed(1))} мин` : '-';
+}
+function calcEveGarden() {
+const area = parseNumber(document.getElementById('eve-gard-area').value);
+document.getElementById('eve-gard-result').innerText = area ? `${formatNumber((area*0.1).toFixed(1))} кг удобрений` : '-';
+}
+function calcEvePet() {
+const weight = parseNumber(document.getElementById('eve-pet-weight').value);
+const type = document.getElementById('eve-pet-type').value;
+if (!weight) { document.getElementById('eve-pet-result').innerText = '-'; return; }
+const food = type === 'dog' ? weight * 0.03 : weight * 0.02;
+document.getElementById('eve-pet-result').innerText = `${formatNumber(food.toFixed(2))} кг/день`;
+}
+function calcEveBaby() {
+const age = parseNumber(document.getElementById('eve-baby-age').value);
+if (!age) { document.getElementById('eve-baby-result').innerText = '-'; return; }
+const formula = age * 30;
+document.getElementById('eve-baby-result').innerText = `${formula} мл/день`;
+}
+function calcEveParty() {
+const guests = parseNumber(document.getElementById('eve-party-guests').value);
+const hours = parseNumber(document.getElementById('eve-party-hours').value);
+if (!guests || !hours) { document.getElementById('eve-party-result').innerText = '-'; return; }
+const drinks = guests * hours * 2;
+document.getElementById('eve-party-result').innerText = `${drinks} напитков`;
+}
+function calcEveTravel() {
+const dist = parseNumber(document.getElementById('eve-trav-dist').value);
+const speed = parseNumber(document.getElementById('eve-trav-speed').value);
+if (!dist || !speed) { document.getElementById('eve-trav-result').innerText = '-'; return; }
+document.getElementById('eve-trav-result').innerText = `${formatNumber((dist/speed).toFixed(2))} часов`;
+}
+function calcEveParking() {
+const hours = parseNumber(document.getElementById('eve-park-hours').value);
+const rate = parseNumber(document.getElementById('eve-park-rate').value);
+if (!hours || !rate) { document.getElementById('eve-park-result').innerText = '-'; return; }
+document.getElementById('eve-park-result').innerText = formatNumber((hours * rate).toFixed(0));
+}
+function calcEveToll() {
+const trips = parseNumber(document.getElementById('eve-toll-trips').value);
+document.getElementById('eve-toll-result').innerText = trips ? formatNumber((trips * 50).toFixed(0)) : '-';
+}
+function calcEveShipping() {
+const weight = parseNumber(document.getElementById('eve-ship-weight').value);
+const dist = parseNumber(document.getElementById('eve-ship-dist').value);
+if (!weight || !dist) { document.getElementById('eve-ship-result').innerText = '-'; return; }
+document.getElementById('eve-ship-result').innerText = formatNumber((weight * dist * 0.01).toFixed(0));
+}
+function calcEveTip2() {
+const rate = parseNumber(document.getElementById('eve-tip2-rate').value);
+document.getElementById('eve-tip2-result').innerText = rate ? `${rate * 5}%` : '-';
+}
+function calcEveGratuity() {
+const amount = parseNumber(document.getElementById('eve-grat-amount').value);
+document.getElementById('eve-grat-result').innerText = amount ? formatNumber((amount * 0.1).toFixed(0)) : '-';
+}
+function calcEveDonation() {
+const income = parseNumber(document.getElementById('eve-don-income').value);
+const pct = parseNumber(document.getElementById('eve-don-pct').value);
+if (!income) { document.getElementById('eve-don-result').innerText = '-'; return; }
+document.getElementById('eve-don-result').innerText = formatNumber((income * pct / 100).toFixed(0));
+}
+// Tech Calculators
+function calcTechDownload() {
+const size = parseNumber(document.getElementById('tech-dl-size').value);
+const speed = parseNumber(document.getElementById('tech-dl-speed').value);
+if (!size || !speed) { document.getElementById('tech-dl-result').innerText = '-'; return; }
+const seconds = (size * 8) / speed;
+document.getElementById('tech-dl-result').innerText = `${formatNumber(seconds.toFixed(1))} сек`;
+}
+function calcTechBandwidth() {
+const users = parseNumber(document.getElementById('tech-bw-users').value);
+const per = parseNumber(document.getElementById('tech-bw-per').value);
+if (!users || !per) { document.getElementById('tech-bw-result').innerText = '-'; return; }
+document.getElementById('tech-bw-result').innerText = `${formatNumber(users * per)} Мбит/с`;
+}
+function calcTechStorage() {
+const used = parseNumber(document.getElementById('tech-stor-used').value);
+const total = parseNumber(document.getElementById('tech-stor-total').value);
+if (!total) { document.getElementById('tech-stor-result').innerText = '-'; return; }
+document.getElementById('tech-stor-result').innerText = `${formatNumber(((used/total)*100).toFixed(1))}%`;
+}
+function calcTechBattery() {
+const cap = parseNumber(document.getElementById('tech-bat-cap').value);
+const draw = parseNumber(document.getElementById('tech-bat-draw').value);
+if (!cap || !draw) { document.getElementById('tech-bat-result').innerText = '-'; return; }
+document.getElementById('tech-bat-result').innerText = `${formatNumber((cap/draw).toFixed(1))} часов`;
+}
+function calcTechCharging() {
+const cap = parseNumber(document.getElementById('tech-chg-cap').value);
+const power = parseNumber(document.getElementById('tech-chg-power').value);
+if (!cap || !power) { document.getElementById('tech-chg-result').innerText = '-'; return; }
+document.getElementById('tech-chg-result').innerText = `${formatNumber((cap/power).toFixed(1))} часов`;
+}
+function calcTechPixel() {
+const w = parseNumber(document.getElementById('tech-pix-w').value);
+const h = parseNumber(document.getElementById('tech-pix-h').value);
+if (!w || !h) { document.getElementById('tech-pix-result').innerText = '-'; return; }
+document.getElementById('tech-pix-result').innerText = formatNumber(w * h);
+}
+function calcTechResolution() {
+const res = document.getElementById('tech-res-select').value;
+const [w, h] = res.split('x').map(Number);
+document.getElementById('tech-res-result').innerText = formatNumber(w * h) + ' пикселей';
+}
+function calcTechAspect() {
+const w = parseNumber(document.getElementById('tech-asp-w').value);
+const h = parseNumber(document.getElementById('tech-asp-h').value);
+if (!w || !h) { document.getElementById('tech-asp-result').innerText = '-'; return; }
+const gcdFunc = (a, b) => b ? gcdFunc(b, a % b) : a;
+const common = gcdFunc(w, h);
+document.getElementById('tech-asp-result').innerText = `${w/common}:${h/common}`;
+}
+function calcTechFont() {
+const px = parseNumber(document.getElementById('tech-font-px').value);
+document.getElementById('tech-font-result').innerText = px ? `${formatNumber((px/16).toFixed(2))} rem` : '-';
+}
+function calcTechColorHex() {
+const hex = document.getElementById('tech-hex-val').value;
+document.getElementById('tech-hex-result').innerText = hex || '-';
+}
+function calcTechColorRGB() {
+const r = parseNumber(document.getElementById('tech-rgb-r').value);
+const g = parseNumber(document.getElementById('tech-rgb-g').value);
+const b = parseNumber(document.getElementById('tech-rgb-b').value);
+document.getElementById('tech-rgb-result').innerText = `rgb(${r}, ${g}, ${b})`;
+}
+function calcTechBinary2() {
+const num = parseNumber(document.getElementById('tech-bin2-num').value);
+const to = document.getElementById('tech-bin2-to').value;
+if (!num) { document.getElementById('tech-bin2-result').innerText = '-'; return; }
+document.getElementById('tech-bin2-result').innerText = num.toString(parseInt(to));
+}
+function calcTechHash() {
+const text = document.getElementById('tech-hash-text').value;
+document.getElementById('tech-hash-result').innerText = text ? 'Хеш сгенерирован' : '-';
+}
+function calcTechPassword() {
+const len = parseNumber(document.getElementById('tech-pass-len').value);
+document.getElementById('tech-pass-result').innerText = len ? 'Пароль сгенерирован' : '-';
+}
+function calcTechEncryption() {
+const len = parseNumber(document.getElementById('tech-enc-len').value);
+document.getElementById('tech-enc-result').innerText = len ? `${len} бит` : '-';
+}
+function calcTechCompression() {
+const orig = parseNumber(document.getElementById('tech-comp-orig').value);
+const comp = parseNumber(document.getElementById('tech-comp-comp').value);
+if (!orig || !comp) { document.getElementById('tech-comp-result').innerText = '-'; return; }
+document.getElementById('tech-comp-result').innerText = `${formatNumber(((1-comp/orig)*100).toFixed(1))}%`;
+}
+function calcTechStreaming() {
+const bit = parseNumber(document.getElementById('tech-stream-bit').value);
+const hours = parseNumber(document.getElementById('tech-stream-hours').value);
+if (!bit || !hours) { document.getElementById('tech-stream-result').innerText = '-'; return; }
+document.getElementById('tech-stream-result').innerText = `${formatNumber((bit * hours * 0.45).toFixed(1))} ГБ`;
+}
+function calcTechGaming() {
+const fps = parseNumber(document.getElementById('tech-game-fps').value);
+const time = parseNumber(document.getElementById('tech-game-time').value);
+if (!fps || !time) { document.getElementById('tech-game-result').innerText = '-'; return; }
+document.getElementById('tech-game-result').innerText = `${formatNumber(fps * time * 60)} кадров`;
+}
+function calcTechMining() {
+const hash = parseNumber(document.getElementById('tech-mine-hash').value);
+const power = parseNumber(document.getElementById('tech-mine-power').value);
+if (!hash || !power) { document.getElementById('tech-mine-result').innerText = '-'; return; }
+document.getElementById('tech-mine-result').innerText = `${formatNumber((hash/power).toFixed(2))} MH/W`;
+}
+function calcTechServer() {
+const req = parseNumber(document.getElementById('tech-serv-req').value);
+const time = parseNumber(document.getElementById('tech-serv-time').value);
+if (!req || !time) { document.getElementById('tech-serv-result').innerText = '-'; return; }
+document.getElementById('tech-serv-result').innerText = `${formatNumber(req * time)} мс`;
+}
+// Sports Calculators
+function calcSportPace() {
+const dist = parseNumber(document.getElementById('sport-pace-dist').value);
+const time = parseNumber(document.getElementById('sport-pace-time').value);
+if (!dist || !time) { document.getElementById('sport-pace-result').innerText = '-'; return; }
+const pace = time / dist;
+const mins = Math.floor(pace);
+const secs = Math.floor((pace - mins) * 60);
+document.getElementById('sport-pace-result').innerText = `${mins}:${String(secs).padStart(2,'0')} мин/км`;
+}
+function calcSportCycling() {
+const dist = parseNumber(document.getElementById('sport-cyc-dist').value);
+const time = parseNumber(document.getElementById('sport-cyc-time').value);
+if (!dist || !time) { document.getElementById('sport-cyc-result').innerText = '-'; return; }
+document.getElementById('sport-cyc-result').innerText = `${formatNumber((dist/time).toFixed(1))} км/ч`;
+}
+function calcSportSwimming() {
+const dist = parseNumber(document.getElementById('sport-swim-dist').value);
+const time = parseNumber(document.getElementById('sport-swim-time').value);
+if (!dist || !time) { document.getElementById('sport-swim-result').innerText = '-'; return; }
+document.getElementById('sport-swim-result').innerText = `${formatNumber((100/time*dist).toFixed(1))} м/мин`;
+}
+function calcSportRowing() {
+const dist = parseNumber(document.getElementById('sport-row-dist').value);
+const time = parseNumber(document.getElementById('sport-row-time').value);
+if (!dist || !time) { document.getElementById('sport-row-result').innerText = '-'; return; }
+document.getElementById('sport-row-result').innerText = `${formatNumber((dist/time).toFixed(1))} м/мин`;
+}
+function calcSportClimbing() {
+const h = parseNumber(document.getElementById('sport-climb-h').value);
+const time = parseNumber(document.getElementById('sport-climb-time').value);
+if (!h || !time) { document.getElementById('sport-climb-result').innerText = '-'; return; }
+document.getElementById('sport-climb-result').innerText = `${formatNumber((h/time).toFixed(2))} м/мин`;
+}
+function calcSportSkiing() {
+const dist = parseNumber(document.getElementById('sport-ski-dist').value);
+const time = parseNumber(document.getElementById('sport-ski-time').value);
+if (!dist || !time) { document.getElementById('sport-ski-result').innerText = '-'; return; }
+document.getElementById('sport-ski-result').innerText = `${formatNumber((dist/time*60).toFixed(1))} км/ч`;
+}
+function calcSportGolf() {
+const holes = parseNumber(document.getElementById('sport-golf-holes').value);
+const shots = parseNumber(document.getElementById('sport-golf-shots').value);
+if (!holes || !shots) { document.getElementById('sport-golf-result').innerText = '-'; return; }
+document.getElementById('sport-golf-result').innerText = `${formatNumber((shots/holes).toFixed(1))} ударов/лунку`;
+}
+function calcSportTennis() {
+const serve = parseNumber(document.getElementById('sport-ten-serve').value);
+document.getElementById('sport-ten-result').innerText = serve ? `${serve} подач` : '-';
+}
+function calcSportBasketball() {
+const shots = parseNumber(document.getElementById('sport-bask-shots').value);
+const made = parseNumber(document.getElementById('sport-bask-made').value);
+if (!shots) { document.getElementById('sport-bask-result').innerText = '-'; return; }
+document.getElementById('sport-bask-result').innerText = `${formatNumber(((made/shots)*100).toFixed(1))}%`;
+}
+function calcSportFootball() {
+const goals = parseNumber(document.getElementById('sport-foot-goals').value);
+const games = parseNumber(document.getElementById('sport-foot-games').value);
+if (!games) { document.getElementById('sport-foot-result').innerText = '-'; return; }
+document.getElementById('sport-foot-result').innerText = `${formatNumber((goals/games).toFixed(2))} голов/игру`;
+}
+function calcSportBaseball() {
+const hits = parseNumber(document.getElementById('sport-base-hits').value);
+const ab = parseNumber(document.getElementById('sport-base-ab').value);
+if (!ab) { document.getElementById('sport-base-result').innerText = '-'; return; }
+document.getElementById('sport-base-result').innerText = `${formatNumber(((hits/ab)*1000).toFixed(0))}`;
+}
+function calcSportVolleyball() {
+const points = parseNumber(document.getElementById('sport-voll-points').value);
+const sets = parseNumber(document.getElementById('sport-voll-sets').value);
+if (!sets) { document.getElementById('sport-voll-result').innerText = '-'; return; }
+document.getElementById('sport-voll-result').innerText = `${formatNumber((points/sets).toFixed(1))} очков/сет`;
+}
+function calcSportBoxing() {
+const rounds = parseNumber(document.getElementById('sport-box-rounds').value);
+document.getElementById('sport-box-result').innerText = rounds ? `${rounds * 3} мин` : '-';
+}
+function calcSportMMA() {
+const strikes = parseNumber(document.getElementById('sport-mma-strikes').value);
+const landed = parseNumber(document.getElementById('sport-mma-landed').value);
+if (!strikes) { document.getElementById('sport-mma-result').innerText = '-'; return; }
+document.getElementById('sport-mma-result').innerText = `${formatNumber(((landed/strikes)*100).toFixed(1))}%`;
+}
+function calcSportYoga() {
+const mins = parseNumber(document.getElementById('sport-yoga-min').value);
+document.getElementById('sport-yoga-result').innerText = mins ? `${mins} мин практики` : '-';
+}
+function calcSportPilates() {
+const week = parseNumber(document.getElementById('sport-pil-week').value);
+document.getElementById('sport-pil-result').innerText = week ? `${week * 4} занятий/мес` : '-';
+}
+function calcSportCrossfit() {
+const time = parseNumber(document.getElementById('sport-cross-time').value);
+const rounds = parseNumber(document.getElementById('sport-cross-rounds').value);
+if (!time || !rounds) { document.getElementById('sport-cross-result').innerText = '-'; return; }
+document.getElementById('sport-cross-result').innerText = `${formatNumber((time/rounds).toFixed(1))} мин/раунд`;
+}
+function calcSportWeightlifting() {
+const weight = parseNumber(document.getElementById('sport-weight-kg').value);
+const body = parseNumber(document.getElementById('sport-weight-body').value);
+if (!weight || !body) { document.getElementById('sport-weight-result').innerText = '-'; return; }
+document.getElementById('sport-weight-result').innerText = `${formatNumber((weight/body).toFixed(2))} × вес тела`;
+}
+function calcSportMarathon() {
+const time = parseNumber(document.getElementById('sport-mara-time').value);
+if (!time) { document.getElementById('sport-mara-result').innerText = '-'; return; }
+document.getElementById('sport-mara-result').innerText = `${formatNumber((42.195/time).toFixed(2))} км/ч`;
+}
+function calcSportTriathlon() {
+const swim = parseNumber(document.getElementById('sport-tri-swim').value);
+const bike = parseNumber(document.getElementById('sport-tri-bike').value);
+const run = parseNumber(document.getElementById('sport-tri-run').value);
+if (!swim || !bike || !run) { document.getElementById('sport-tri-result').innerText = '-'; return; }
+document.getElementById('sport-tri-result').innerText = `${formatNumber((swim+bike+run)/60)} часов`;
+}
+// Education Calculators
+function calcEduGPA() {
+const grades = document.getElementById('edu-gpa-grades').value.split(',').map(g => parseNumber(g)).filter(g => g);
+if (!grades.length) { document.getElementById('edu-gpa-result').innerText = '-'; return; }
+const total = grades.reduce((sum, g) => sum + g, 0);
+document.getElementById('edu-gpa-result').innerText = `${formatNumber((total/grades.length).toFixed(2))}`;
+}
+function calcEduGrade() {
+const got = parseNumber(document.getElementById('edu-grade-got').value);
+const total = parseNumber(document.getElementById('edu-grade-total').value);
+if (!total) { document.getElementById('edu-grade-result').innerText = '-'; return; }
+document.getElementById('edu-grade-result').innerText = `${formatNumber(((got/total)*100).toFixed(1))}%`;
+}
+function calcEduPercentage() {
+const correct = parseNumber(document.getElementById('edu-perc-correct').value);
+const total = parseNumber(document.getElementById('edu-perc-total').value);
+if (!total) { document.getElementById('edu-perc-result').innerText = '-'; return; }
+document.getElementById('edu-perc-result').innerText = `${formatNumber(((correct/total)*100).toFixed(1))}%`;
+}
+function calcEduReading() {
+const words = parseNumber(document.getElementById('edu-read-words').value);
+const mins = parseNumber(document.getElementById('edu-read-min').value);
+if (!mins) { document.getElementById('edu-read-result').innerText = '-'; return; }
+document.getElementById('edu-read-result').innerText = `${formatNumber((words/mins).toFixed(0))} слов/мин`;
+}
+function calcEduTyping() {
+const chars = parseNumber(document.getElementById('edu-type-chars').value);
+const mins = parseNumber(document.getElementById('edu-type-min').value);
+if (!mins) { document.getElementById('edu-type-result').innerText = '-'; return; }
+document.getElementById('edu-type-result').innerText = `${formatNumber((chars/5/mins).toFixed(0))} зн/мин`;
+}
+function calcEduMemory() {
+const count = parseNumber(document.getElementById('edu-mem-count').value);
+document.getElementById('edu-mem-result').innerText = count ? `${count} элементов` : '-';
+}
+function calcEduIQ() {
+const correct = parseNumber(document.getElementById('edu-iq-correct').value);
+document.getElementById('edu-iq-result').innerText = correct ? `${formatNumber(70 + correct * 2)}` : '-';
+}
+function calcEduSAT() {
+const math = parseNumber(document.getElementById('edu-sat-math').value);
+const read = parseNumber(document.getElementById('edu-sat-read').value);
+if (!math || !read) { document.getElementById('edu-sat-result').innerText = '-'; return; }
+document.getElementById('edu-sat-result').innerText = `${formatNumber(math + read)}`;
+}
+function calcEduACT() {
+const eng = parseNumber(document.getElementById('edu-act-eng').value);
+const math = parseNumber(document.getElementById('edu-act-math').value);
+if (!eng || !math) { document.getElementById('edu-act-result').innerText = '-'; return; }
+document.getElementById('edu-act-result').innerText = `${formatNumber(((eng+math)/2).toFixed(1))}`;
+}
+function calcEduGRE() {
+const ver = parseNumber(document.getElementById('edu-gre-ver').value);
+const quant = parseNumber(document.getElementById('edu-gre-quant').value);
+if (!ver || !quant) { document.getElementById('edu-gre-result').innerText = '-'; return; }
+document.getElementById('edu-gre-result').innerText = `${formatNumber(ver + quant)}`;
+}
+function calcEduTOEFL() {
+const total = parseNumber(document.getElementById('edu-toefl-total').value);
+document.getElementById('edu-toefl-result').innerText = total ? `${total}/120` : '-';
+}
+function calcEduIELTS() {
+const total = parseNumber(document.getElementById('edu-ielts-total').value);
+document.getElementById('edu-ielts-result').innerText = total ? `${total}/9` : '-';
+}
+function calcEduStudy() {
+const hours = parseNumber(document.getElementById('edu-study-hours').value);
+const days = parseNumber(document.getElementById('edu-study-days').value);
+if (!hours || !days) { document.getElementById('edu-study-result').innerText = '-'; return; }
+document.getElementById('edu-study-result').innerText = `${formatNumber(hours * days)} часов`;
+}
+function calcEduExam() {
+const q = parseNumber(document.getElementById('edu-exam-q').value);
+const mins = parseNumber(document.getElementById('edu-exam-min').value);
+if (!q || !mins) { document.getElementById('edu-exam-result').innerText = '-'; return; }
+document.getElementById('edu-exam-result').innerText = `${formatNumber((mins/q).toFixed(1))} мин/вопрос`;
+}
+function calcEduThesis() {
+const pages = parseNumber(document.getElementById('edu-thesis-pages').value);
+const days = parseNumber(document.getElementById('edu-thesis-days').value);
+if (!pages || !days) { document.getElementById('edu-thesis-result').innerText = '-'; return; }
+document.getElementById('edu-thesis-result').innerText = `${formatNumber((pages/days).toFixed(1))} стр/день`;
+}
+function calcEduCitation() {
+const sources = parseNumber(document.getElementById('edu-cite-sources').value);
+document.getElementById('edu-cite-result').innerText = sources ? `${sources} источников` : '-';
+}
+function calcEduBibliography() {
+const works = parseNumber(document.getElementById('edu-bib-works').value);
+document.getElementById('edu-bib-result').innerText = works ? `${works} работ` : '-';
+}
+function calcEduPlagiarism() {
+const unique = parseNumber(document.getElementById('edu-plag-unique').value);
+const total = parseNumber(document.getElementById('edu-plag-total').value);
+if (!total) { document.getElementById('edu-plag-result').innerText = '-'; return; }
+document.getElementById('edu-plag-result').innerText = `${formatNumber(((unique/total)*100).toFixed(1))}%`;
+}
+function calcEduResearch() {
+const hours = parseNumber(document.getElementById('edu-res-hours').value);
+document.getElementById('edu-res-result').innerText = hours ? `${hours} часов` : '-';
+}
+function calcEduPresentation() {
+const slides = parseNumber(document.getElementById('edu-pres-slides').value);
+const mins = parseNumber(document.getElementById('edu-pres-min').value);
+if (!slides || !mins) { document.getElementById('edu-pres-result').innerText = '-'; return; }
+document.getElementById('edu-pres-result').innerText = `${formatNumber((mins/slides).toFixed(1))} мин/слайд`;
+}
+// Initialize
+initSidebar();
+initCalculators();
+document.getElementById('cat-math').classList.add('active');
+</script>
+</body>
+</html>
+

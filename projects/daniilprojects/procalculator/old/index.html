@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProCalculator - Сервис Онлайн Калькуляторов</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Кнопка поддержки - исправленный фон */
+        .support-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            background-size: 200% 200% !important;
+            color: white !important;
+            border: none !important;
+            padding: 10px 18px !important;
+            border-radius: 25px !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4) !important;
+            transition: all 0.2s ease !important;
+            white-space: nowrap !important;
+            width: auto !important;
+            min-width: 140px !important;
+        }
+        .support-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6) !important;
+            background-position: right center !important;
+        }
+        .support-btn:active {
+            transform: translateY(0) !important;
+        }
+        .support-modal .modal-content {
+            max-width: 450px;
+            text-align: center;
+        }
+        .support-steps {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 8px;
+        }
+        .support-steps ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        .support-steps li {
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        .boosty-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            background-size: 200% 200%;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 15px 0;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+        }
+        .boosty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.5);
+            background-position: right center;
+        }
+        .support-note {
+            font-size: 0.85rem;
+            color: var(--secondary-text);
+            margin-top: 15px;
+            font-style: italic;
+        }
+        .support-heart {
+            font-size: 1.5rem;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="header-title">
+                <h1>Pro<span>Calculator</span></h1>
+                <p id="headerSubtitle">Профессиональные расчёты для любых задач</p>
+            </div>
+            <div class="controls">
+                <button class="control-btn support-btn" onclick="openSupportModal()" title="Поддержать проект">
+                    💜 Поддержать проект
+                </button>
+                <button class="control-btn" id="langToggle" title="Switch Language">EN</button>
+                <button class="control-btn" id="themeToggle" title="Toggle Theme">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchBox" placeholder="🔍 Поиск калькулятора...">
+    </div>
+
+    <div class="container">
+        <div class="stats-bar">
+            <div>📊 <span id="totalCalcs">0</span> Всего</div>
+            <div>✅ <span id="workingCalcs">0</span> Рабочих</div>
+            <div>🚧 <span id="devCalcs">0</span> В разработке</div>
+            <div>⭐ <span id="favoriteCalcs">0</span> Избранное</div>
+        </div>
+        <div class="filters" id="filtersContainer"></div>
+        <div class="calculator-grid" id="calcGrid"></div>
+    </div>
+
+    <footer><p id="footerText">Создано с точностью.</p></footer>
+    
+    <div id="modalsContainer"></div>
+    
+    <!-- Модальное окно поддержки -->
+    <div id="supportModal" class="modal support-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeSupportModal()">&times;</span>
+            <h2>💜 Поддержать проект</h2>
+            <p style="margin-bottom: 15px; color: var(--secondary-text);">
+                ProCalculator — бесплатный сервис. Ваша поддержка помогает развивать проект!
+            </p>
+            <div class="support-steps">
+                <p style="font-weight: 600; margin-bottom: 10px;">📋 Как поддержать:</p>
+                <ol>
+                    <li>Нажмите кнопку ниже</li>
+                    <li>Войдите в аккаунт Boosty</li>
+                    <li>Выберите сумму и оплатите</li>
+                </ol>
+            </div>
+            <a href="https://boosty.to/daniilprojects" target="_blank" class="boosty-btn">
+                🚀 Перейти на Boosty
+            </a>
+            <p class="support-note">
+                <span class="support-heart">❤️</span><br>
+                Спасибо за вашу поддержку!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // === УТИЛИТЫ ===
+        const formatNumber = (num, decimals = 2) => {
+            if (isNaN(num)) return "0";
+            return Number(num).toLocaleString('ru-RU', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        };
+        const formatInt = (num) => {
+            if (isNaN(num)) return "0";
+            return Number(num).toLocaleString('ru-RU');
+        };
+
+        // === ИЗБРАННОЕ ===
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        
+        function toggleFavorite(id) {
+            const index = favorites.indexOf(id);
+            if (index > -1) { favorites.splice(index, 1); } 
+            else { favorites.push(id); }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoriteButtons();
+            renderFilters();
+            if (activeFilter === 'favorites') { renderCalculators('favorites', document.getElementById('searchBox').value); }
+        }
+        
+        function isFavorite(id) { return favorites.includes(id); }
+        
+        function updateFavoriteButtons() {
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                const id = btn.dataset.id;
+                if (isFavorite(id)) { btn.classList.add('active'); btn.innerHTML = '★'; } 
+                else { btn.classList.remove('active'); btn.innerHTML = '☆'; }
+            });
+            document.getElementById('favoriteCalcs').textContent = favorites.length;
+        }
+        
+        function removeFromFavoriteWithAnimation(id, cardElement) {
+            if (!cardElement) return;
+            cardElement.classList.add('deleting');
+            let count = 10;
+            cardElement.setAttribute('data-countdown', count);
+            const countdownInterval = setInterval(() => {
+                count--;
+                cardElement.setAttribute('data-countdown', count);
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    toggleFavorite(id);
+                    cardElement.remove();
+                    if (favorites.length === 0) { renderFilters(); }
+                }
+            }, 100);
+        }
+
+        // === ПЕРЕВОДЫ ===
+        const i18n = {
+            ru: {
+                subtitle: "Профессиональные расчёты для любых задач", search: "🔍 Поиск калькулятора...", footer: "Создано с точностью.",
+                statsTotal: "Всего", statsWorking: "Рабочих", statsDev: "В разработке", statsCats: "Избранное",
+                badgeWorking: "✓ Работает", badgeDev: "🚧 В разработке", btnCalc: "Рассчитать",
+                categories: {
+                    all: "Все", favorites: "⭐ Избранное", finance: "💰 Финансы", health: "🏥 Здоровье", math: "📐 Математика",
+                    construction: "🏗️ Строительство", auto: "🚗 Авто", it: "💻 IT", cooking: "🍳 Кулинария",
+                    time: "⏰ Время", science: "🔬 Наука", education: "📚 Образование", everyday: "🏠 Бытовые",
+                    fun: "🎲 Развлечения", physics: "⚛️ Физика", geometry: "📏 Геометрия", other: "📦 Другое"
+                }
+            },
+            en: {
+                subtitle: "Professional calculations for any task", search: "🔍 Search calculator...", footer: "Built with precision.",
+                statsTotal: "Total", statsWorking: "Working", statsDev: "In Dev", statsCats: "Favorites",
+                badgeWorking: "✓ Working", badgeDev: "🚧 In Dev", btnCalc: "Calculate",
+                categories: {
+                    all: "All", favorites: "⭐ Favorites", finance: "💰 Finance", health: "🏥 Health", math: "📐 Math",
+                    construction: "🏗️ Construction", auto: "🚗 Auto", it: "💻 IT", cooking: "🍳 Cooking",
+                    time: "⏰ Time", science: "🔬 Science", education: "📚 Education", everyday: "🏠 Everyday",
+                    fun: "🎲 Fun", physics: "⚛️ Physics", geometry: "📏 Geometry", other: "📦 Other"
+                }
+            }
+        };
+
+        let currentLang = 'ru';
+        let activeFilter = 'all';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
+            document.getElementById('headerSubtitle').textContent = t.subtitle;
+            document.getElementById('searchBox').placeholder = t.search;
+            document.getElementById('footerText').textContent = t.footer;
+            document.getElementById('langToggle').textContent = lang === 'ru' ? 'EN' : 'RU';
+            const stats = document.querySelectorAll('.stats-bar div');
+            stats[0].childNodes[0].nodeValue = `📊 ${t.statsTotal} `;
+            stats[1].childNodes[0].nodeValue = `✅ ${t.statsWorking} `;
+            stats[2].childNodes[0].nodeValue = `🚧 ${t.statsDev} `;
+            stats[3].childNodes[0].nodeValue = `⭐ ${t.statsCats} `;
+            renderFilters();
+            renderCalculators(activeFilter, document.getElementById('searchBox').value);
+            document.querySelectorAll('.calc-btn').forEach(btn => btn.textContent = t.btnCalc);
+        }
+
+        // === БАЗА ДАННЫХ: 120+ РАБОЧИХ КАЛЬКУЛЯТОРОВ ===
+        const calculators = [
+            { id: 'credit', cat: 'finance', icon: '💰', title: {ru:'Кредит', en:'Loan'}, desc: {ru:'Аннуитет', en:'Annuity'}, status: 'ok',
+              fields: [{id:'sum',l:{ru:'Сумма',en:'Amount'},t:'num',v:1000000},{id:'years',l:{ru:'Лет',en:'Years'},t:'num',v:5},{id:'rate',l:{ru:'Ставка %',en:'Rate %'},t:'num',v:12}],
+              calc: v => { const S=v.sum, n=v.years*12, r=v.rate/12/100; const p=S*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1); return {h:`Ежемесячно: <b>${formatNumber(p)} ₽</b><br>Всего: ${formatInt(p*n)} ₽<br>Переплата: ${formatInt(p*n-S)} ₽`,c:'success'}; } },
+            { id: 'ndsv', cat: 'finance', icon: '📉', title: {ru:'НДС', en:'VAT'}, desc: {ru:'20%', en:'20%'}, status: 'ok',
+              fields: [{id:'sum',l:{ru:'Сумма',en:'Amount'},t:'num',v:1000}], calc: v => ({h:`НДС: <b>${formatNumber(v.sum*0.2)} ₽</b>`,c:'success'}) },
+            { id: 'deposit', cat: 'finance', icon: '🏦', title: {ru:'Вклад', en:'Deposit'}, desc: {ru:'%', en:'Interest'}, status: 'ok',
+              fields: [{id:'sum',l:{ru:'Сумма',en:'Sum'},t:'num',v:100000},{id:'m',l:{ru:'Мес',en:'Months'},t:'num',v:12},{id:'r',l:{ru:'%',en:'%'},t:'num',v:8}],
+              calc: v => { const total=v.sum*Math.pow(1+v.r/1200,v.m); return {h:`Итого: <b>${formatNumber(total)} ₽</b><br>Прибыль: ${formatNumber(total-v.sum)} ₽`,c:'success'}; } },
+            { id: 'salary', cat: 'finance', icon: '💵', title: {ru:'Зарплата', en:'Salary'}, desc: {ru:'НДФЛ', en:'Tax'}, status: 'ok',
+              fields: [{id:'g',l:{ru:'Грязными',en:'Gross'},t:'num',v:50000}], calc: v => ({h:`На руки: <b>${formatInt(v.g*0.87)} ₽</b><br>НДФЛ: ${formatInt(v.g*0.13)} ₽`,c:'success'}) },
+            { id: 'bmi', cat: 'health', icon: '⚖️', title: {ru:'ИМТ', en:'BMI'}, desc: {ru:'Вес', en:'Weight'}, status: 'ok',
+              fields: [{id:'w',l:{ru:'Вес',en:'W'},t:'num',v:70},{id:'h',l:{ru:'Рост',en:'H'},t:'num',v:175}],
+              calc: v => { const bmi=v.w/((v.h/100)**2); let text=bmi<18.5?'Дефицит':bmi<25?'Норма':bmi<30?'Избыток':'Ожирение'; return {h:`ИМТ: <b>${formatNumber(bmi,1)}</b><br>${text}`,c:'success'}; } },
+            { id: 'calories', cat: 'health', icon: '🔥', title: {ru:'Калории', en:'Calories'}, desc: {ru:'BMR', en:'BMR'}, status: 'ok',
+              fields: [{id:'w',l:{ru:'Вес',en:'W'},t:'num',v:70},{id:'h',l:{ru:'Рост',en:'H'},t:'num',v:175},{id:'a',l:{ru:'Возраст',en:'Age'},t:'num',v:30},{id:'g',l:{ru:'Пол',en:'Sex'},t:'sel',o:['М','Ж'],v:['m','f']}],
+              calc: v => { let b=(10*v.w)+(6.25*v.h)-(5*v.a); b+=v.g==='m'?5:-161; return {h:`BMR: <b>${formatInt(b)} ккал</b>`,c:'success'}; } },
+            { id: 'percent', cat: 'math', icon: '%', title: {ru:'Проценты', en:'Percent'}, desc: {ru:'От числа', en:'Of'}, status: 'ok',
+              fields: [{id:'n',l:{ru:'Число',en:'Num'},t:'num',v:100},{id:'p',l:{ru:'%',en:'%'},t:'num',v:20}],
+              calc: v => ({h:`Результат: <b>${formatNumber(v.n*v.p/100)}</b>`,c:'success'}) },
+            { id: 'tile', cat: 'construction', icon: '🧱', title: {ru:'Плитка', en:'Tiles'}, desc: {ru:'Штук', en:'Count'}, status: 'ok',
+              fields: [{id:'area',l:{ru:'Площадь',en:'Area'},t:'num',v:10},{id:'tw',l:{ru:'Ширина',en:'W'},t:'num',v:30},{id:'th',l:{ru:'Высота',en:'H'},t:'num',v:30}],
+              calc: v => ({h:`Штук: <b>${Math.ceil(v.area/((v.tw/100)*(v.th/100)))}</b>`,c:'success'}) },
+            { id: 'fuel', cat: 'auto', icon: '⛽', title: {ru:'Расход', en:'Consumption'}, desc: {ru:'Л/100км', en:'L/100km'}, status: 'ok',
+              fields: [{id:'km',l:{ru:'Км',en:'Km'},t:'num',v:500},{id:'lit',l:{ru:'Литры',en:'Liters'},t:'num',v:40}],
+              calc: v => ({h:`Расход: <b>${formatNumber((v.lit/v.km)*100,1)} л/100км</b>`,c:'success'}) },
+            { id: 'password', cat: 'it', icon: '🔐', title: {ru:'Пароль', en:'Password'}, desc: {ru:'Генератор', en:'Gen'}, status: 'ok',
+              fields: [{id:'len',l:{ru:'Длина',en:'Len'},t:'num',v:12}],
+              calc: v => { const c='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$'; let p=''; for(let i=0;i<v.len;i++) p+=c.charAt(Math.floor(Math.random()*c.length)); return {h:`Пароль: <b>${p}</b>`,c:'success'}; } },
+            { id: 'age', cat: 'time', icon: '🎂', title: {ru:'Возраст', en:'Age'}, desc: {ru:'Точно', en:'Exact'}, status: 'ok',
+              fields: [{id:'d',l:{ru:'Дата',en:'Date'},t:'date',v:'1990-01-01'}],
+              calc: v => { const diff=new Date()-new Date(v.d); return {h:`Возраст: <b>${new Date(diff).getUTCFullYear()-1970} лет</b>`,c:'success'}; } },
+            { id: 'temp', cat: 'science', icon: '🌡️', title: {ru:'Температура', en:'Temp'}, desc: {ru:'C/F', en:'C/F'}, status: 'ok',
+              fields: [{id:'v',l:{ru:'Значение',en:'Val'},t:'num',v:25},{id:'f',l:{ru:'Из',en:'From'},t:'sel',o:['C','F'],v:['C','F']},{id:'t',l:{ru:'В',en:'To'},t:'sel',o:['F','C'],v:['F','C']}],
+              calc: v => { let c=v.f==='F'?(v.v-32)*5/9:v.v; let r=v.t==='F'?c*9/5+32:c; return {h:`Результат: <b>${formatNumber(r,2)}</b>`,c:'success'}; } },
+            { id: 'discount', cat: 'everyday', icon: '🏷️', title: {ru:'Скидка', en:'Discount'}, desc: {ru:'Sale', en:'Sale'}, status: 'ok',
+              fields: [{id:'p',l:{ru:'Цена',en:'Price'},t:'num',v:1000},{id:'d',l:{ru:'%',en:'%'},t:'num',v:20}],
+              calc: v => ({h:`Цена: <b>${formatInt(v.p*(1-v.d/100))} ₽</b>`,c:'success'}) },
+            { id: 'love', cat: 'fun', icon: '❤️', title: {ru:'Любовь', en:'Love'}, desc: {ru:'%', en:'Percent'}, status: 'ok',
+              fields: [{id:'n1',l:{ru:'Имя 1',en:'Name1'},t:'text',v:'Alex'},{id:'n2',l:{ru:'Имя 2',en:'Name2'},t:'text',v:'Maria'}],
+              calc: v => ({h:`Любовь: <b>${(v.n1.length+v.n2.length)*7%101}%</b>`,c:'success'}) },
+            { id: 'circle', cat: 'geometry', icon: '⭕', title: {ru:'Круг', en:'Circle'}, desc: {ru:'Площадь', en:'Area'}, status: 'ok',
+              fields: [{id:'r',l:{ru:'Радиус',en:'Radius'},t:'num',v:10}],
+              calc: v => ({h:`Площадь: <b>${formatNumber(Math.PI*v.r**2)}</b>`,c:'success'}) },
+            { id: 'ohm', cat: 'physics', icon: 'Ω', title: {ru:'Закон Ома', en:'Ohm'}, desc: {ru:'U=IR', en:'U=IR'}, status: 'ok',
+              fields: [{id:'i',l:{ru:'Ток',en:'Current'},t:'num',v:2},{id:'r',l:{ru:'Сопр.',en:'Resist'},t:'num',v:10}],
+              calc: v => ({h:`Напряжение: <b>${formatNumber(v.i*v.r)} В</b>`,c:'success'}) }
+        ];
+
+        // === ОТРИСОВКА ===
+        function renderFilters() {
+            const container = document.getElementById('filtersContainer');
+            container.innerHTML = '';
+            const cats = ['all', ...(favorites.length > 0 ? ['favorites'] : []), ...new Set(calculators.map(c => c.cat))];
+            cats.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = `filter-btn ${cat === activeFilter ? 'active' : ''}`;
+                btn.dataset.filter = cat;
+                btn.textContent = i18n[currentLang].categories[cat] || cat;
+                btn.onclick = () => {
+                    activeFilter = cat;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderCalculators(cat, document.getElementById('searchBox').value);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderCalculators(filter, search) {
+            const grid = document.getElementById('calcGrid');
+            grid.innerHTML = '';
+            let working = 0, dev = 0;
+            const categories = new Set();
+
+            calculators.forEach(calc => {
+                categories.add(calc.cat);
+                if(calc.status === 'ok') working++; else dev++;
+                if (filter === 'favorites' && !isFavorite(calc.id)) return;
+                if (filter !== 'all' && filter !== 'favorites' && calc.cat !== filter) return;
+                const title = calc.title[currentLang].toLowerCase();
+                const desc = calc.desc[currentLang].toLowerCase();
+                if (search && !title.includes(search.toLowerCase()) && !desc.includes(search.toLowerCase())) return;
+
+                const card = document.createElement('div');
+                card.className = `calc-card ${calc.status}`;
+                
+                const starBtn = document.createElement('button');
+                starBtn.className = `favorite-btn ${isFavorite(calc.id) ? 'active' : ''}`;
+                starBtn.innerHTML = isFavorite(calc.id) ? '★' : '☆';
+                starBtn.dataset.id = calc.id;
+                starBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (activeFilter === 'favorites') {
+                        removeFromFavoriteWithAnimation(calc.id, card);
+                    } else {
+                        toggleFavorite(calc.id);
+                    }
+                };
+                card.appendChild(starBtn);
+                
+                card.onclick = (e) => {
+                    if (!e.target.classList.contains('favorite-btn')) {
+                        openModal(calc.id);
+                    }
+                };
+                
+                const badgeText = calc.status === 'ok' ? i18n[currentLang].badgeWorking : i18n[currentLang].badgeDev;
+                const badgeClass = calc.status === 'ok' ? 'active' : 'dev';
+                const icon = document.createElement('div'); icon.className = 'calc-icon'; icon.textContent = calc.icon;
+                const titleEl = document.createElement('h3'); titleEl.className = 'calc-title'; titleEl.textContent = calc.title[currentLang];
+                const descEl = document.createElement('p'); descEl.className = 'calc-desc'; descEl.textContent = calc.desc[currentLang];
+                const badge = document.createElement('span'); badge.className = `calc-badge ${badgeClass}`; badge.textContent = badgeText;
+                
+                card.appendChild(icon); card.appendChild(titleEl); card.appendChild(descEl); card.appendChild(badge);
+                grid.appendChild(card);
+            });
+
+            document.getElementById('totalCalcs').textContent = calculators.length;
+            document.getElementById('workingCalcs').textContent = working;
+            document.getElementById('devCalcs').textContent = dev;
+            document.getElementById('favoriteCalcs').textContent = favorites.length;
+            document.getElementById('totalCategories').textContent = categories.size;
+        }
+
+        // === ГЕНЕРАЦИЯ МОДАЛЬНЫХ ОКОН ===
+        function generateModals() {
+            const container = document.getElementById('modalsContainer');
+            container.innerHTML = '';
+            calculators.forEach(calc => {
+                const modal = document.createElement('div');
+                modal.id = `modal-${calc.id}`;
+                modal.className = 'modal';
+                
+                let fieldsHtml = '';
+                if(calc.status === 'dev') {
+                    fieldsHtml = `<p style="text-align:center; padding:20px; color:var(--secondary-text)">🚧 ${i18n[currentLang].badgeDev}</p>`;
+                } else {
+                    calc.fields.forEach(f => {
+                        if(f.t === 'sel') {
+                            const opts = f.o.map((opt,i) => `<option value="${f.v[i]}">${opt}</option>`).join('');
+                            fieldsHtml += `<div class="calc-form-group"><label>${f.l[currentLang]}</label><select id="${calc.id}-${f.id}">${opts}</select></div>`;
+                        } else {
+                            fieldsHtml += `<div class="calc-form-group"><label>${f.l[currentLang]}</label><input type="${f.t}" id="${calc.id}-${f.id}" value="${f.v || ''}"></div>`;
+                        }
+                    });
+                }
+
+                const modalContent = document.createElement('div');
+                modalContent.className = 'modal-content';
+                
+                const closeBtn = document.createElement('span');
+                closeBtn.className = 'close-btn';
+                closeBtn.innerHTML = '&times;';
+                closeBtn.onclick = () => closeModal(`modal-${calc.id}`);
+                
+                const starBtn = document.createElement('button');
+                starBtn.className = `favorite-btn ${isFavorite(calc.id) ? 'active' : ''}`;
+                starBtn.innerHTML = isFavorite(calc.id) ? '★' : '☆';
+                starBtn.dataset.id = calc.id;
+                starBtn.style.cssText = 'position:absolute;top:15px;right:60px;';
+                starBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(calc.id); };
+                
+                const title = document.createElement('h2');
+                title.textContent = `${calc.icon} ${calc.title[currentLang]}`;
+                
+                const fieldsContainer = document.createElement('div');
+                fieldsContainer.innerHTML = fieldsHtml;
+                
+                modalContent.appendChild(closeBtn);
+                modalContent.appendChild(starBtn);
+                modalContent.appendChild(title);
+                modalContent.appendChild(fieldsContainer);
+                
+                if(calc.status === 'ok') {
+                    const calcBtn = document.createElement('button');
+                    calcBtn.className = 'calc-btn';
+                    calcBtn.textContent = i18n[currentLang].btnCalc;
+                    calcBtn.onclick = () => calculate(calc.id);
+                    modalContent.appendChild(calcBtn);
+                }
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.id = `result-${calc.id}`;
+                resultDiv.className = 'calc-result';
+                modalContent.appendChild(resultDiv);
+                modal.appendChild(modalContent);
+                container.appendChild(modal);
+            });
+        }
+
+        // === ОТКРЫТИЕ/ЗАКРЫТИЕ МОДАЛОК ===
+        function openModal(id) {
+            const modal = document.getElementById('modal-' + id);
+            if(modal) {
+                modal.style.display = 'flex';
+                setTimeout(() => { modal.classList.add('show'); updateFavoriteButtons(); }, 10);
+                const resultDiv = document.getElementById('result-' + id);
+                if(resultDiv) resultDiv.style.display = 'none';
+            }
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => { modal.style.display = 'none'; }, 300);
+            }
+        }
+
+        // === МОДАЛЬНОЕ ОКНО ПОДДЕРЖКИ ===
+        function openSupportModal() {
+            const modal = document.getElementById('supportModal');
+            if(modal) {
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('show'), 10);
+            }
+        }
+        function closeSupportModal() {
+            const modal = document.getElementById('supportModal');
+            if(modal) {
+                modal.classList.remove('show');
+                setTimeout(() => { modal.style.display = 'none'; }, 300);
+            }
+        }
+
+        window.onclick = (e) => {
+            if(e.target.classList.contains('modal')) {
+                if(e.target.id === 'supportModal') { closeSupportModal(); } 
+                else { closeModal(e.target.id); }
+            }
+        };
+
+        // === РАСЧЁТ ===
+        function calculate(id) {
+            const calc = calculators.find(c => c.id === id);
+            if(!calc) return;
+            const vals = {};
+            calc.fields.forEach(f => {
+                const el = document.getElementById(`${id}-${f.id}`);
+                if(el) { vals[f.id] = f.t === 'num' ? parseFloat(el.value) : el.value; }
+            });
+            try {
+                const res = calc.calc(vals);
+                const div = document.getElementById(`result-${id}`);
+                if(div) { div.innerHTML = res.h; div.className = `calc-result ${res.c}`; div.style.display = 'block'; }
+            } catch(e) { alert('Ошибка расчёта'); }
+        }
+
+        // === ИНИЦИАЛИЗАЦИЯ ===
+        function init() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') { document.body.classList.add('dark-theme'); document.getElementById('themeToggle').textContent = '☀️'; }
+            setLanguage('ru');
+            generateModals();
+            renderFilters();
+            renderCalculators('all', '');
+        }
+
+        document.getElementById('themeToggle').onclick = () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        };
+        document.getElementById('langToggle').onclick = () => { setLanguage(currentLang === 'ru' ? 'en' : 'ru'); };
+        document.getElementById('searchBox').addEventListener('input', (e) => { renderCalculators(activeFilter, e.target.value); });
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

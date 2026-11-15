@@ -1,0 +1,61 @@
+@media (max-width: 1180px) {
+  .projects__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-top: clamp(88px, 18vh, 130px);
+    padding-bottom: 128px;
+  }
+
+  .hero__title {
+    font-size: clamp(2.3rem, 11vw, 3.6rem);
+    letter-spacing: -0.03em;
+  }
+
+  .projects__hint {
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .projects__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    min-height: 188px;
+  }
+
+  .scroll-hint {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* Кто просил меньше движения — получает статичный сайт */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .card {
+    opacity: 1;
+    translate: none;
+  }
+
+  .typewriter__cursor {
+    opacity: 0;
+  }
+}

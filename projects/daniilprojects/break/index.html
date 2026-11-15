@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колода перерыва</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --bg-secondary: #ffffff;
+            --text: #2c2c2c;
+            --text-secondary: #6b6b6b;
+            --card-bg: #ffffff;
+            --card-border: #e0d6cc;
+            --card-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            --card-shadow-hover: 0 30px 80px rgba(0,0,0,0.12);
+            --accent: #d4a574;
+            --accent-hover: #c49564;
+            --deck-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            --toggle-bg: #e0d6cc;
+            --toggle-knob: #ffffff;
+            --card-back-1: #d4a574;
+            --card-back-2: #c49564;
+            --tag-bg: rgba(212, 165, 116, 0.15);
+            --tag-text: #b8864e;
+            --reset-btn: rgba(212, 165, 116, 0.12);
+            --reset-btn-hover: rgba(212, 165, 116, 0.2);
+            --reset-text: #b8864e;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1a1a;
+            --bg-secondary: #242424;
+            --text: #e8e0d8;
+            --text-secondary: #8a8a8a;
+            --card-bg: #2a2a2a;
+            --card-border: #3a3a3a;
+            --card-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            --card-shadow-hover: 0 30px 80px rgba(0,0,0,0.4);
+            --accent: #d4a574;
+            --accent-hover: #dbb088;
+            --deck-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            --toggle-bg: #3a3a3a;
+            --toggle-knob: #e8e0d8;
+            --card-back-1: #3a3a3a;
+            --card-back-2: #4a4a4a;
+            --tag-bg: rgba(212, 165, 116, 0.12);
+            --tag-text: #d4a574;
+            --reset-btn: rgba(212, 165, 116, 0.08);
+            --reset-btn-hover: rgba(212, 165, 116, 0.16);
+            --reset-text: #d4a574;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.5s ease, color 0.5s ease;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: var(--text);
+            transition: color 0.5s ease;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            width: 56px;
+            height: 30px;
+            background: var(--toggle-bg);
+            border-radius: 15px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.4s ease;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: var(--toggle-knob);
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.4s cubic-bezier(0.68, -0.15, 0.27, 1.15), background 0.5s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        [data-theme="dark"] .theme-toggle::after {
+            transform: translateX(26px);
+        }
+
+        .theme-toggle .sun, .theme-toggle .moon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            transition: opacity 0.3s ease;
+        }
+
+        .theme-toggle .sun {
+            left: 8px;
+            opacity: 1;
+        }
+
+        .theme-toggle .moon {
+            right: 8px;
+            opacity: 0.5;
+        }
+
+        [data-theme="dark"] .theme-toggle .sun {
+            opacity: 0.5;
+        }
+
+        [data-theme="dark"] .theme-toggle .moon {
+            opacity: 1;
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .deck-area {
+            position: relative;
+            width: 220px;
+            height: 310px;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .deck-stack {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .deck-card {
+            position: absolute;
+            width: 200px;
+            height: 290px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--card-back-1), var(--card-back-2));
+            border: 2px solid var(--card-border);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--deck-shadow);
+        }
+
+        .deck-card::before {
+            content: '';
+            width: 140px;
+            height: 200px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .deck-card:nth-child(1) { top: 0; left: 0; }
+        .deck-card:nth-child(2) { top: -6px; left: -4px; }
+        .deck-card:nth-child(3) { top: -12px; left: 4px; }
+        .deck-card:nth-child(4) { top: -18px; left: -2px; }
+
+        .deck-area:hover .deck-card:nth-child(1) {
+            transform: translateY(-8px) rotate(1deg);
+        }
+
+        .deck-area:hover .deck-card:nth-child(2) {
+            transform: translateY(-14px) rotate(-0.5deg);
+        }
+
+        .deck-area:hover .deck-card:nth-child(3) {
+            transform: translateY(-20px) rotate(0.8deg);
+        }
+
+        .deck-area:hover .deck-card:nth-child(4) {
+            transform: translateY(-26px) rotate(-0.3deg);
+        }
+
+        .deck-card.drawn {
+            animation: drawCard 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        @keyframes drawCard {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.05) rotate(2deg) translateY(-30px); opacity: 1; }
+            100% { transform: scale(0.8) rotate(5deg) translateY(-80px); opacity: 0; }
+        }
+
+        .hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+            transition: color 0.5s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .card-reveal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .card-reveal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .card-reveal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        [data-theme="dark"] .card-reveal-overlay {
+            background: rgba(0,0,0,0.5);
+        }
+
+        .revealed-card {
+            position: relative;
+            width: 300px;
+            max-width: 85vw;
+            min-height: 400px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 32px;
+            box-shadow: var(--card-shadow-hover);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transform: scale(0.8) rotateY(90deg);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid var(--card-border);
+        }
+
+        .card-reveal.active .revealed-card {
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .card-number {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .card-icon {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .card-text {
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.4;
+            letter-spacing: -0.3px;
+        }
+
+        .card-tag {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            letter-spacing: 0.5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 32px;
+            background: var(--card-border);
+        }
+
+        .reset-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: var(--reset-btn);
+            color: var(--reset-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .reset-btn:hover {
+            background: var(--reset-btn-hover);
+            transform: rotate(-45deg) scale(1.1);
+        }
+
+        .reset-btn:active {
+            transform: rotate(-45deg) scale(0.95);
+        }
+
+        .reset-tooltip {
+            position: fixed;
+            bottom: 82px;
+            right: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            opacity: 0;
+            transform: translateY(4px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover + .reset-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .history {
+            position: fixed;
+            bottom: 80px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 90vw;
+        }
+
+        .history-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.2;
+            transition: all 0.3s ease;
+        }
+
+        .history-dot.used {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 480px) {
+            .revealed-card {
+                padding: 32px 24px;
+                min-height: 360px;
+            }
+            .card-text {
+                font-size: 19px;
+            }
+            .deck-area {
+                width: 180px;
+                height: 260px;
+            }
+            .deck-card {
+                width: 165px;
+                height: 240px;
+            }
+            .deck-card::before {
+                width: 115px;
+                height: 165px;
+            }
+            .header {
+                padding: 20px 20px;
+            }
+            .stats {
+                bottom: 16px;
+                gap: 20px;
+            }
+            .reset-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 44px;
+                height: 44px;
+            }
+            .reset-tooltip {
+                bottom: 72px;
+                right: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">перерыв<span>.</span></div>
+        <div class="header-right">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Переключить тему">
+                <span class="sun">☀️</span>
+                <span class="moon">🌙</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="deck-area" onclick="drawCard()">
+            <div class="deck-stack">
+                <div class="deck-card" id="dc1"></div>
+                <div class="deck-card" id="dc2"></div>
+                <div class="deck-card" id="dc3"></div>
+                <div class="deck-card" id="dc4"></div>
+            </div>
+        </div>
+        <p class="hint" id="hint">нажмите на колоду, чтобы вытянуть карту</p>
+    </div>
+
+    <div class="card-reveal" id="cardReveal">
+        <div class="card-reveal-overlay" onclick="closeCard()"></div>
+        <div class="revealed-card">
+            <div class="card-number" id="cardNumber">КАРТА #1</div>
+            <div class="card-icon" id="cardIcon">🪟</div>
+            <div class="card-text" id="cardText">Встань и посмотри в окно 30 секунд</div>
+            <div class="card-tag" id="cardTag">отдых глаз</div>
+            <div class="card-actions">
+                <button class="btn btn-secondary" onclick="closeCard()">закрыть</button>
+                <button class="btn btn-primary" onclick="drawCard()">ещё карту</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history" id="history"></div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="drawnCount">0</div>
+            <div class="stat-label">вытянуто</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+            <div class="stat-value" id="remainingCount">50</div>
+            <div class="stat-label">осталось</div>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetDeck()" aria-label="Сбросить колоду">↻</button>
+    <div class="reset-tooltip">сбросить колоду</div>
+
+    <script>
+        const cards = [
+            { text: "Встань и посмотри в окно 30 секунд", icon: "🪟", tag: "отдых глаз" },
+            { text: "Выпей стакан воды", icon: "💧", tag: "гидратация" },
+            { text: "Отожмись 10 раз", icon: "💪", tag: "разминка" },
+            { text: "Сделай 5 глубоких вдохов", icon: "🌬️", tag: "дыхание" },
+            { text: "Потянись к потолку 10 секунд", icon: "🙆", tag: "растяжка" },
+            { text: "Пройдись по комнате 2 минуты", icon: "🚶", tag: "движение" },
+            { text: "Закрой глаза и помолчи минуту", icon: "🧘", tag: "медитация" },
+            { text: "Сделай 15 приседаний", icon: "🦵", tag: "разминка" },
+            { text: "Помассируй виски круговыми движениями", icon: "🤲", tag: "самомассаж" },
+            { text: "Напиши 3 вещи, за которые благодарен", icon: "📝", tag: "благодарность" },
+            { text: "Сделай 20 прыжков на месте", icon: "🤸", tag: "кардио" },
+            { text: "Позвони другу на 2 минуты", icon: "📞", tag: "общение" },
+            { text: "Послушай одну любимую песню", icon: "🎵", tag: "настроение" },
+            { text: "Съешь фрукт или орехи", icon: "🍎", tag: "перекус" },
+            { text: "Сделай планку 30 секунд", icon: "🏋️", tag: "сила" },
+            { text: "Помой посуду или протри стол", icon: "🧽", tag: "порядок" },
+            { text: "Полей цветы", icon: "🌿", tag: "забота" },
+            { text: "Сделай 10 наклонов вперёд", icon: "🔃", tag: "растяжка" },
+            { text: "Нарисуй что-нибудь за 3 минуты", icon: "🎨", tag: "творчество" },
+            { text: "Прочитай страницу книги", icon: "📖", tag: "чтение" },
+            { text: "Сделай самомассаж шеи", icon: "💆", tag: "самомассаж" },
+            { text: "Посмотри на небо 1 минуту", icon: "☁️", tag: "осознанность" },
+            { text: "Сделай 5 берёзок (или попытайся)", icon: "🧍‍♂️", tag: "разминка" },
+            { text: "Напиши SMS близкому человеку", icon: "💬", tag: "общение" },
+            { text: "Сделай 20 махов руками", icon: "🔄", tag: "разминка" },
+            { text: "Почисти зубы", icon: "🪥", tag: "гигиена" },
+            { text: "Сделай 10 отжиманий от стены", icon: "🧱", tag: "разминка" },
+            { text: "Завари чай и пей его осознанно", icon: "🍵", tag: "осознанность" },
+            { text: "Потанцуй под любую музыку 1 минуту", icon: "💃", tag: "настроение" },
+            { text: "Сделай 5 кругов головой в каждую сторону", icon: "🔵", tag: "разминка" },
+            { text: "Открой окно и подыши свежим воздухом", icon: "🌤️", tag: "дыхание" },
+            { text: "Скажи себе 3 комплимента", icon: "💖", tag: "самооценка" },
+            { text: "Сделай 15 подъёмов на носки", icon: "🦶", tag: "разминка" },
+            { text: "Разомни кисти рук 30 секунд", icon: "🤌", tag: "разминка" },
+            { text: "Посмотри на старые фотографии", icon: "📷", tag: "воспоминания" },
+            { text: "Сделай уборку 5 минут", icon: "🧹", tag: "порядок" },
+            { text: "Запиши одну цель на сегодня", icon: "🎯", tag: "планирование" },
+            { text: "Сделай растяжку для спины 1 минуту", icon: "🧎", tag: "растяжка" },
+            { text: "Погладь кота или собаку", icon: "🐾", tag: "забота" },
+            { text: "Съешь дольку шоколада медленно", icon: "🍫", tag: "удовольствие" },
+            { text: "Сделай 30 секунд «велосипед» лёжа", icon: "🚲", tag: "пресс" },
+            { text: "Позвони родителям", icon: "👨‍👩‍👧", tag: "общение" },
+            { text: "Сделай массаж ступней мячиком", icon: "⚽", tag: "самомассаж" },
+            { text: "Посмейся — включи смешное видео", icon: "😂", tag: "настроение" },
+            { text: "Сделай 10 выпадов на каждую ногу", icon: "🦵", tag: "разминка" },
+            { text: "Протри экраны гаджетов", icon: "📱", tag: "порядок" },
+            { text: "Сделай дыхательное упражнение 4-7-8", icon: "🌊", tag: "дыхание" },
+            { text: "Напиши список из 5 песен для настроения", icon: "🎶", tag: "творчество" },
+            { text: "Выйди на балкон или крыльцо на 2 минуты", icon: "🌇", tag: "свежий воздух" },
+            { text: "Скажи «нет» одной ненужной задаче", icon: "✋", tag: "границы" }
+        ];
+
+        let usedIndices = new Set();
+        let drawnCount = 0;
+        let currentShuffle = [];
+        let currentIndex = 0;
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function initDeck() {
+            currentShuffle = shuffle([...Array(cards.length).keys()]);
+            currentIndex = 0;
+        }
+
+        function resetDeck() {
+            usedIndices = new Set();
+            drawnCount = 0;
+            initDeck();
+            updateStats();
+            updateHistory();
+            document.getElementById('hint').textContent = 'колода сброшена — нажмите на колоду';
+            closeCard();
+        }
+
+        function drawCard() {
+            // Если все карты вытянуты — сброс и вытягивание первой
+            if (currentIndex >= currentShuffle.length) {
+                resetDeck();
+            }
+
+            const cardIdx = currentShuffle[currentIndex];
+            currentIndex++;
+
+            const card = cards[cardIdx];
+            usedIndices.add(cardIdx);
+            drawnCount++;
+
+            const deckCards = document.querySelectorAll('.deck-card');
+            const topCard = deckCards[0];
+
+            topCard.classList.add('drawn');
+
+            setTimeout(() => {
+                topCard.classList.remove('drawn');
+                revealCard(card, drawnCount);
+                updateStats();
+                updateHistory();
+            }, 500);
+
+            document.getElementById('hint').textContent = 'вытянута карта #' + drawnCount;
+        }
+
+        function revealCard(card, number) {
+            document.getElementById('cardNumber').textContent = 'КАРТА #' + number;
+            document.getElementById('cardIcon').textContent = card.icon;
+            document.getElementById('cardText').textContent = card.text;
+            document.getElementById('cardTag').textContent = card.tag;
+
+            const reveal = document.getElementById('cardReveal');
+            reveal.classList.add('active');
+        }
+
+        function closeCard() {
+            const reveal = document.getElementById('cardReveal');
+            reveal.classList.remove('active');
+        }
+
+        function updateStats() {
+            document.getElementById('drawnCount').textContent = drawnCount;
+            document.getElementById('remainingCount').textContent = cards.length - usedIndices.size;
+        }
+
+        function updateHistory() {
+            const container = document.getElementById('history');
+            container.innerHTML = '';
+            for (let i = 0; i < 50; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'history-dot' + (usedIndices.has(i) ? ' used' : '');
+                container.appendChild(dot);
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+        }
+
+        function initHistory() {
+            const container = document.getElementById('history');
+            for (let i = 0; i < 50; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'history-dot';
+                container.appendChild(dot);
+            }
+        }
+
+        initDeck();
+        initHistory();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeCard();
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                const reveal = document.getElementById('cardReveal');
+                if (reveal.classList.contains('active')) {
+                    closeCard();
+                } else {
+                    drawCard();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

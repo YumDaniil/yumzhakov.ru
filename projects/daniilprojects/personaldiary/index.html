@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный дневник</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+        
+        :root {
+            --page-bg-light: #faf5e9;
+            --page-bg-dark: #111827;
+            --page-line-light: rgba(148, 163, 184, 0.6);
+            --page-line-dark: rgba(55, 65, 81, 0.9);
+        }
+
+        body[data-theme='light'] { background: radial-gradient(circle at top, #e5f0ff 0, #f9fafb 45%, #e5e7eb 100%); color: #020617; }
+        body[data-theme='dark'] { background: radial-gradient(circle at top, #020617 0, #020617 40%, #020617 100%); color: #e5e7eb; }
+
+        .book-shadow { box-shadow: 0 40px 90px rgba(15, 23, 42, 0.65); }
+        
+        /* Panel Animations */
+        .side-panel { transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.3s ease; transform-origin: left center; }
+        .side-panel.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+        .side-panel.closed { transform: translateX(-140%); opacity: 0; pointer-events: none; }
+        
+        .arrow-tab { transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease; }
+        .arrow-tab.open { transform: translateX(4px) scale(1.02); box-shadow: 0 10px 25px rgba(15,23,42,.4); }
+        .arrow-icon { transition: transform .35s ease; display: inline-block; }
+        .arrow-tab.open .arrow-icon { transform: translateX(2px) rotate(180deg); }
+
+        .textarea-reset { background: transparent; resize: none; outline: none; border: none; width: 100%; height: 100%; }
+        
+        .fade-in { animation: fadeIn .4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        .flip-overlay { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+        .flip-next { animation: pageFlipNext .55s ease-in-out forwards; }
+        .flip-prev { animation: pageFlipPrev .55s ease-in-out forwards; }
+        
+        @keyframes pageFlipNext { 0% { opacity:1; transform:perspective(1200px) rotateY(0deg); } 50% { opacity:.6; transform:perspective(1200px) rotateY(-30deg); } 100% { opacity:0; transform:perspective(1200px) rotateY(-90deg); } }
+        @keyframes pageFlipPrev { 0% { opacity:1; transform:perspective(1200px) rotateY(0deg); } 50% { opacity:.6; transform:perspective(1200px) rotateY(30deg); } 100% { opacity:0; transform:perspective(1200px) rotateY(90deg); } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body data-theme="light" class="h-screen overflow-hidden flex items-center justify-center p-4 md:p-8 font-sans selection:bg-emerald-500/30">
+
+    <div id="app" class="w-full max-w-6xl flex flex-col gap-4 h-full relative z-10"></div>
+
+    <script>
+        // ─── State & Config ────────────────────────────────────────────────────
+        const STORAGE_KEY = 'diary-html-v1';
+        
+        const defaultSettings = {
+            theme: 'light', lang: 'ru', pages: 5, currentPage: 1,
+            fontSize: 'medium', lineHeight: 1.5, fontWeight: 'normal', fontStyle: 'normal', textAlign: 'left',
+            pageTheme: 'classic', pageBg: 'lined', margin: 32
+        };
+
+        const defaultDiary = { id: 1, createdAt: new Date().toISOString(), name: 'Дневник 1', pagesText: {}, pinned: false };
+
+        let state = loadStorage();
+
+        let uiState = {
+            stylesOpen: false,
+            settingsOpen: false,
+            historyOpen: false,
+            coverOpen: true,
+            selectMode: false,
+            selectedIds: new Set(),
+            renameId: null,
+            renameInput: '',
+            flipCls: ''
+        };
+
+        // ─── i18n ──────────────────────────────────────────────────────────────
+        const TEXTS = {
+            ru: {
+                status: 'Личный оффлайн‑дневник', lang: 'язык', theme: 'тема',
+                panelStyles: 'Стили текста', fontSize: 'Размер', lineHeight: 'Интервал',
+                weight: 'Начертание', wNormal: 'Обычный', wBold: 'Жирный', italic: 'Курсив',
+                align: 'Выравнивание', aLeft: 'Лево', aCenter: 'Центр', aRight: 'Право', aJustify: 'Шир.',
+                preset: 'Быстрые стили', pDiary: 'Дневник', pPoetry: 'Стихи', pCode: 'Заметки',
+                panelSettings: 'Настройки', themePage: 'Тема страницы', tClassic: 'Классика', tNight: 'Ночь', tSepia: 'Сепия',
+                bgPage: 'Фон', bgLined: 'Линейка', bgGrid: 'Клетка', bgBlank: 'Пустой',
+                margin: 'Поля', nav: 'Страница', pagesCount: 'Кол-во стр.',
+                storage: 'Управление', btnNew: 'Новый дневник', hintStorage: 'Создаёт новый, текущий сохраняется.',
+                coverDiary: 'Личный дневник', coverTitle: 'Твои мысли на бумаге',
+                coverHint1: 'Переключайся между страницами.', coverHint2: 'Все записи локально.',
+                navPrev: 'Назад', navNext: 'Вперед', navPage: 'Страница',
+                confirmNew: 'Создать новый дневник? Текущий будет сохранён.',
+                history: 'История', historyEmpty: 'История пуста', diaryLabel: 'Дневник',
+                rename: 'Переим.', pin: 'Закр.', unpin: 'Откр.', delete: 'Удал.', deleteAll: 'Удалить всё',
+                deleteSelected: 'Удалить выбранные', selectMode: 'Выбрать', cancelSelect: 'Отмена',
+                close: 'Закрыть', moveToTop: 'Вверх', moveToBottom: 'Вниз',
+                current: 'Текущий', createdAt: 'Создан', entries: 'записей',
+                confirmDeleteAll: 'Удалить ВСЕ дневники?', confirmDeleteCurrent: 'Удалить текущий дневник?'
+            },
+            en: {
+                status: 'Personal offline diary', lang: 'language', theme: 'theme',
+                panelStyles: 'Text styles', fontSize: 'Size', lineHeight: 'Line height',
+                weight: 'Weight', wNormal: 'Normal', wBold: 'Bold', italic: 'Italic',
+                align: 'Align', aLeft: 'Left', aCenter: 'Center', aRight: 'Right', aJustify: 'Just.',
+                preset: 'Quick styles', pDiary: 'Diary', pPoetry: 'Poetry', pCode: 'Notes',
+                panelSettings: 'Settings', themePage: 'Page theme', tClassic: 'Classic', tNight: 'Night', tSepia: 'Sepia',
+                bgPage: 'Background', bgLined: 'Lined', bgGrid: 'Grid', bgBlank: 'Blank',
+                margin: 'Margins', nav: 'Page', pagesCount: 'Page count',
+                storage: 'Manage', btnNew: 'New diary', hintStorage: 'Creates new, current is saved.',
+                coverDiary: 'Personal diary', coverTitle: 'Your thoughts on paper',
+                coverHint1: 'Switch between pages.', coverHint2: 'All entries are local.',
+                navPrev: 'Back', navNext: 'Next', navPage: 'Page',
+                confirmNew: 'Create new diary? Current will be saved.',
+                history: 'History', historyEmpty: 'History is empty', diaryLabel: 'Diary',
+                rename: 'Rename', pin: 'Pin', unpin: 'Unpin', delete: 'Del.', deleteAll: 'Delete all',
+                deleteSelected: 'Delete selected', selectMode: 'Select', cancelSelect: 'Cancel',
+                close: 'Close', moveToTop: 'Up', moveToBottom: 'Down',
+                current: 'Current', createdAt: 'Created', entries: 'entries',
+                confirmDeleteAll: 'Delete ALL diaries?', confirmDeleteCurrent: 'Delete current diary?'
+            }
+        };
+
+        const T = (key) => TEXTS[state.settings.lang][key] || key;
+
+        // ─── Logic ─────────────────────────────────────────────────────────────
+        function loadStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.diaries && parsed.diaries.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return { diaries: [{...defaultDiary}], currentId: 1, settings: {...defaultSettings} };
+        }
+
+        function saveStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getCurrentDiary() {
+            return state.diaries.find(d => d.id === state.currentId) || state.diaries[0];
+        }
+
+        function saveCurrentDiaryText() {
+            const textarea = document.getElementById('diary-textarea');
+            if (textarea) {
+                const val = textarea.value;
+                const page = state.settings.currentPage;
+                const diary = getCurrentDiary();
+                if (diary) {
+                    diary.pagesText[page] = val;
+                }
+            }
+        }
+
+        function switchPage(offset) {
+            saveCurrentDiaryText();
+            const newPage = state.settings.currentPage + offset;
+            if (newPage >= 1 && newPage <= state.settings.pages) {
+                state.settings.currentPage = newPage;
+                uiState.flipCls = offset > 0 ? 'flip-next' : 'flip-prev';
+                setTimeout(() => { uiState.flipCls = ''; }, 600);
+                render();
+            }
+        }
+
+        function handleNewDiary() {
+            saveCurrentDiaryText();
+            const current = getCurrentDiary();
+            const hasContent = Object.values(current.pagesText).some(t => t && t.trim());
+            if (hasContent && !confirm(T('confirmNew'))) return;
+
+            const newId = Math.max(0, ...state.diaries.map(d => d.id)) + 1;
+            state.diaries.unshift({
+                id: newId, createdAt: new Date().toISOString(), name: `${T('diaryLabel')} ${newId}`, pagesText: {}, pinned: false
+            });
+            state.currentId = newId;
+            state.settings.currentPage = 1;
+            saveStorage();
+            render();
+        }
+
+        function deleteDiaries(ids) {
+            if (ids.length === 0) return;
+            if (ids.includes(state.currentId)) {
+                if (!confirm(T('confirmDeleteCurrent'))) return;
+            }
+
+            state.diaries = state.diaries.filter(d => !ids.includes(d.id));
+            if (state.diaries.length === 0) {
+                const newId = Math.max(0, ...ids) + 1;
+                state.diaries = [{ id: newId, createdAt: new Date().toISOString(), name: `${T('diaryLabel')} ${newId}`, pagesText: {}, pinned: false }];
+                state.currentId = newId;
+            } else if (ids.includes(state.currentId)) {
+                state.currentId = state.diaries[0].id;
+            }
+
+            uiState.selectedIds = new Set();
+            uiState.selectMode = false;
+            saveStorage();
+            renderHistoryModal();
+        }
+
+        function togglePin(id) {
+            const d = state.diaries.find(x => x.id === id);
+            if (d) d.pinned = !d.pinned;
+            saveStorage();
+            renderHistoryModal();
+        }
+
+        function moveDiary(id, dir) {
+            const idx = state.diaries.findIndex(d => d.id === id);
+            if (idx < 0) return;
+            const arr = state.diaries;
+            const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+            if (swapIdx >= 0 && swapIdx < arr.length) {
+                [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
+                saveStorage();
+                renderHistoryModal();
+            }
+        }
+
+        function startRename(id) {
+            uiState.renameId = id;
+            const d = state.diaries.find(x => x.id === id);
+            uiState.renameInput = d ? d.name : '';
+            renderHistoryModal();
+            const input = document.getElementById('rename-input');
+            if (input) input.focus();
+        }
+
+        function saveRename(id) {
+            const val = uiState.renameInput.trim();
+            const d = state.diaries.find(x => x.id === id);
+            if (d) d.name = val || d.name;
+            uiState.renameId = null;
+            uiState.renameInput = '';
+            saveStorage();
+            renderHistoryModal();
+        }
+
+        function toggleSelect(id) {
+            if (uiState.selectedIds.has(id)) uiState.selectedIds.delete(id);
+            else uiState.selectedIds.add(id);
+            renderHistoryModal();
+        }
+
+        function openHistory() {
+            uiState.historyOpen = true;
+            renderHistoryModal();
+        }
+
+        function closeOverlays() {
+            uiState.stylesOpen = false;
+            uiState.settingsOpen = false;
+            if (uiState.historyOpen) {
+                uiState.historyOpen = false;
+                const modal = document.getElementById('history-modal');
+                if (modal) modal.remove();
+            }
+            render();
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            const diary = getCurrentDiary();
+            const text = diary.pagesText[state.settings.currentPage] || '';
+            
+            // Theme
+            document.body.setAttribute('data-theme', state.settings.theme);
+
+            // Styles calculation
+            const fontSize = state.settings.fontSize === 'small' ? '0.9rem' : state.settings.fontSize === 'large' ? '1.1rem' : '1rem';
+            const inkColor = state.settings.pageTheme === 'night' ? '#e5e7eb' : state.settings.pageTheme === 'sepia' ? '#3b2a14' : (state.settings.theme === 'dark' ? '#e5e7eb' : '#111827');
+            
+            let bgStyle = '';
+            if (state.settings.pageTheme === 'night') bgStyle = '#0f172a';
+            else if (state.settings.pageTheme === 'sepia') bgStyle = '#f5ead0';
+            else bgStyle = state.settings.theme === 'dark' ? '#111827' : '#faf5e9';
+
+            let bgImage = '';
+            if (state.settings.pageBg === 'lined') {
+                const lineC = state.settings.pageTheme === 'night' ? 'rgba(55,65,81,0.9)' : state.settings.pageTheme === 'sepia' ? 'rgba(180,150,100,0.5)' : 'rgba(148,163,184,0.6)';
+                bgImage = `repeating-linear-gradient(to bottom, ${bgStyle} 0px, ${bgStyle} 28px, ${lineC} 29px, ${bgStyle} 30px)`;
+            } else if (state.settings.pageBg === 'grid') {
+                const gridC = state.settings.pageTheme === 'night' ? 'rgba(55,65,81,0.7)' : state.settings.pageTheme === 'sepia' ? 'rgba(180,150,100,0.38)' : 'rgba(148,163,184,0.45)';
+                bgImage = `linear-gradient(${gridC} 1px, transparent 1px), linear-gradient(90deg, ${gridC} 1px, transparent 1px)`;
+            }
+
+            const filter = state.settings.pageTheme === 'night' ? 'saturate(0.6) contrast(1.05)' : state.settings.pageTheme === 'sepia' ? 'sepia(0.3)' : 'none';
+
+            const pad = `${state.settings.margin * 0.5}px ${state.settings.margin}px ${state.settings.margin * 0.7}px ${state.settings.margin}px`;
+            const totalEntries = Object.keys(diary.pagesText).length;
+
+            app.innerHTML = `
+                <!-- Header -->
+                <header class="flex items-center justify-between mb-2 shrink-0 cursor-pointer select-none z-20 relative" onclick="closeOverlays()">
+                    <span class="inline-flex items-center justify-center rounded-full border border-slate-300/60 bg-white/70 px-3 py-1 text-xs md:text-sm font-medium shadow-sm backdrop-blur hover:bg-white transition">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 inline-block"></span>
+                        ${T('status')} #${state.currentId}
+                    </span>
+                    <div class="flex items-center gap-2 md:gap-3">
+                        <button onclick="toggleLang()" class="px-3 py-1.5 text-xs md:text-sm rounded-full border border-slate-300/70 bg-white/70 shadow-sm backdrop-blur hover:bg-slate-100 transition flex items-center gap-1">
+                            <span class="font-semibold">${state.settings.lang === 'ru' ? 'RU' : 'EN'}</span>
+                            <span class="text-[10px] text-slate-500">${T('lang')}</span>
+                        </button>
+                        <button onclick="toggleTheme()" class="px-3 py-1.5 text-xs md:text-sm rounded-full border border-slate-300/70 bg-white/70 shadow-sm backdrop-blur hover:bg-slate-100 transition flex items-center gap-1">
+                            <span>${state.settings.theme === 'light' ? '☀️' : '🌙'}</span>
+                            <span class="text-[10px] text-slate-500">${T('theme')}</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Main -->
+                <main class="relative flex-1 flex items-center justify-center" onclick="closeOverlays()">
+                    
+                    <!-- Side Tabs -->
+                    <div class="absolute left-0 md:-left-8 inset-y-0 flex flex-col items-start justify-center gap-4 z-20" onclick="event.stopPropagation()">
+                        <button onclick="togglePanel('styles')" class="arrow-tab relative flex items-center justify-center rounded-r-xl bg-slate-900 text-slate-100 w-11 h-16 md:w-12 md:h-20 shadow-lg border border-slate-800/70 hover:bg-slate-800 cursor-pointer ${uiState.stylesOpen ? 'open' : ''}">
+                            <span class="arrow-icon text-lg">➤</span>
+                            <span class="absolute -right-1 -top-1 w-2 h-2 rounded-full bg-emerald-400 shadow-md"></span>
+                        </button>
+                        <button onclick="togglePanel('settings')" class="arrow-tab relative flex items-center justify-center rounded-r-xl bg-slate-900 text-slate-100 w-11 h-16 md:w-12 md:h-20 shadow-lg border border-slate-800/70 hover:bg-slate-800 cursor-pointer ${uiState.settingsOpen ? 'open' : ''}">
+                            <span class="arrow-icon text-lg">⚙</span>
+                        </button>
+                    </div>
+
+                    <!-- Side Panels -->
+                    <div class="pointer-events-none absolute left-10 md:left-14 inset-y-0 flex items-center z-30 h-full" onclick="event.stopPropagation()">
+                        
+                        <!-- Styles Panel -->
+                        <section class="side-panel pointer-events-auto w-56 md:w-64 max-h-[80%] rounded-2xl border border-slate-800/60 bg-slate-950/95 shadow-2xl backdrop-blur text-slate-100 p-3 md:p-4 text-xs md:text-sm overflow-y-auto ${uiState.stylesOpen ? 'open fade-in' : 'closed'}">
+                            <h2 class="font-semibold text-sm md:text-base mb-2">${T('panelStyles')}</h2>
+                            <div class="space-y-3 pr-1">
+                                <!-- Font Size -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('fontSize')}</p>
+                                    <div class="flex items-center gap-2">
+                                        ${['small', 'medium', 'large'].map(sz => `<button onclick="updateSetting('fontSize','${sz}')" class="px-2 py-1 rounded border ${state.settings.fontSize === sz ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition">${sz === 'small' ? 'A-' : sz === 'medium' ? 'A' : 'A+'}</button>`).join('')}
+                                    </div>
+                                </div>
+                                <!-- Line Height -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('lineHeight')}: <span class="text-emerald-400">${state.settings.lineHeight.toFixed(2)}</span></p>
+                                    <input type="range" min="1.2" max="2" step="0.05" value="${state.settings.lineHeight}" oninput="updateSetting('lineHeight', parseFloat(this.value))" class="w-full accent-emerald-400 cursor-pointer">
+                                </div>
+                                <!-- Weight -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('weight')}</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button onclick="updateSetting('fontWeight','normal')" class="px-2 py-1 rounded border ${state.settings.fontWeight === 'normal' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition">${T('wNormal')}</button>
+                                        <button onclick="updateSetting('fontWeight','bold')" class="px-2 py-1 rounded border ${state.settings.fontWeight === 'bold' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition font-bold">${T('wBold')}</button>
+                                        <button onclick="updateSetting('fontStyle', state.settings.fontStyle === 'italic' ? 'normal' : 'italic')" class="px-2 py-1 rounded border ${state.settings.fontStyle === 'italic' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition italic">${T('italic')}</button>
+                                    </div>
+                                </div>
+                                <!-- Align -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('align')}</p>
+                                    <div class="grid grid-cols-4 gap-1.5">
+                                        ${['left', 'center', 'right', 'justify'].map(a => `<button onclick="updateSetting('textAlign','${a}')" class="px-1 py-1 rounded border ${state.settings.textAlign === a ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition">${T('a' + a.charAt(0).toUpperCase() + a.slice(1))}</button>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Settings Panel -->
+                        <section class="side-panel pointer-events-auto w-56 md:w-64 max-h-[80%] rounded-2xl border border-slate-800/60 bg-slate-950/95 shadow-2xl backdrop-blur text-slate-100 p-3 md:p-4 text-xs md:text-sm overflow-y-auto ml-3 ${uiState.settingsOpen ? 'open fade-in' : 'closed'}">
+                            <h2 class="font-semibold text-sm md:text-base mb-2">${T('panelSettings')}</h2>
+                            <div class="space-y-3 pr-1">
+                                <!-- Theme -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('themePage')}</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${['classic', 'night', 'sepia'].map(t => `<button onclick="updateSetting('pageTheme','${t}')" class="px-2 py-1 rounded border ${state.settings.pageTheme === t ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition">${T('t' + t.charAt(0).toUpperCase() + t.slice(1))}</button>`).join('')}
+                                    </div>
+                                </div>
+                                <!-- Background -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('bgPage')}</p>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button onclick="updateSetting('pageBg','lined')" class="px-2 py-1 rounded border ${state.settings.pageBg === 'lined' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition flex items-center gap-1">
+                                            <span class="w-3 h-3 bg-current opacity-80 border-b border-current"></span>${T('bgLined')}
+                                        </button>
+                                        <button onclick="updateSetting('pageBg','grid')" class="px-2 py-1 rounded border ${state.settings.pageBg === 'grid' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition flex items-center gap-1">
+                                            <span class="w-3 h-3 border border-current opacity-80"></span>${T('bgGrid')}
+                                        </button>
+                                        <button onclick="updateSetting('pageBg','blank')" class="px-2 py-1 rounded border ${state.settings.pageBg === 'blank' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-[11px] cursor-pointer'} transition">${T('bgBlank')}</button>
+                                    </div>
+                                </div>
+                                <!-- Margin -->
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-wide text-slate-400 mb-1">${T('margin')}: <span class="text-emerald-400">${state.settings.margin}px</span></p>
+                                    <input type="range" min="16" max="64" value="${state.settings.margin}" oninput="updateSetting('margin', parseInt(this.value))" class="w-full accent-emerald-400 cursor-pointer">
+                                </div>
+                                
+                                <!-- History & Storage -->
+                                <div class="pt-2 border-t border-slate-700 space-y-2">
+                                    <button onclick="openHistory()" class="w-full px-2 py-1.5 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer transition flex items-center justify-center gap-1.5">
+                                        📚 ${T('history')} <span class="px-1.5 py-0.5 rounded-full bg-slate-700 text-[10px]">${state.diaries.length}</span>
+                                    </button>
+                                    <button onclick="handleNewDiary()" class="w-full px-2 py-1 rounded border border-emerald-500/80 text-emerald-100 bg-emerald-500/10 hover:bg-emerald-500/30 text-[11px] cursor-pointer transition">${T('btnNew')}</button>
+                                    <p class="text-[10px] text-slate-500">${T('hintStorage')}</p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Book -->
+                    <section class="relative w-full max-w-4xl aspect-[16/10] md:aspect-[16/9] mx-auto" onclick="event.stopPropagation()">
+                        <div class="absolute inset-0 rounded-[32px] md:rounded-[40px] bg-[radial-gradient(circle_at_20%_0,#e5e7eb_0,#94a3b8_25%,#020617_100%)] opacity-60 blur-3xl pointer-events-none"></div>
+                        <div class="relative h-full w-full rounded-[28px] md:rounded-[36px] bg-slate-900/80 border border-slate-900/90 overflow-hidden book-shadow flex">
+                            
+                            <!-- Toggle Cover Button -->
+                            <button onclick="toggleCover()" class="absolute top-1/2 -translate-y-1/2 z-30 w-5 h-8 bg-slate-800 hover:bg-slate-700 text-slate-400 flex items-center justify-center rounded-sm border border-slate-700 transition shadow-md" title="Toggle Cover">
+                                ${uiState.coverOpen ? '◁' : '▷'}
+                            </button>
+
+                            <!-- Left Cover -->
+                            <div class="hidden md:flex flex-col bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border-r border-slate-800/60 relative overflow-hidden transition-all duration-300 ${uiState.coverOpen ? 'w-1/3 opacity-100' : 'w-0 opacity-0 border-none'}">
+                                <div class="absolute inset-0 flex flex-col justify-between px-6 py-6 transition-opacity duration-300 ${uiState.coverOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}">
+                                    <div class="space-y-2">
+                                        <p class="text-[11px] uppercase tracking-[0.2em] text-slate-500">${T('coverDiary')} #${state.currentId}</p>
+                                        <h1 class="text-xl font-semibold text-slate-50">${T('coverTitle')}</h1>
+                                    </div>
+                                    <div class="space-y-1 text-[11px] text-slate-500">
+                                        <p>${T('coverHint1')}</p>
+                                        <p>${T('coverHint2')}</p>
+                                        ${totalEntries > 0 ? `<p class="text-emerald-400">${totalEntries} ${T('entries')}</p>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Page -->
+                            <div class="flex-1 relative flex items-center justify-center px-2 md:px-6 bg-slate-900/20">
+                                <div class="relative w-full h-[88%] md:h-[86%] max-w-[620px] rounded-[24px] md:rounded-[28px] border border-slate-900/40 shadow-[0_24px_60px_rgba(15,23,42,0.6)] overflow-hidden flex" style="background: ${bgStyle}; background-image: ${bgImage}; background-size: 28px 28px; filter: ${filter};">
+                                    <div class="relative w-full h-full flex flex-col" style="padding: ${pad};">
+                                        <div class="flex items-center justify-between pb-1 text-[11px]" style="color: ${inkColor}; opacity: 0.55;">
+                                            <span>${new Date().toLocaleDateString(state.settings.lang === 'ru' ? 'ru-RU' : 'en-GB', {day:'2-digit', month:'2-digit', year:'numeric'})}</span>
+                                            <span>${T('navPage')} ${state.settings.currentPage}</span>
+                                        </div>
+                                        <textarea id="diary-textarea" class="textarea-reset" spellcheck="false" style="font-size:${fontSize}; line-height:${state.settings.lineHeight}; font-weight:${state.settings.fontWeight}; font-style:${state.settings.fontStyle}; text-align:${state.settings.textAlign}; color:${inkColor}; font-family: 'Merriweather', serif;" oninput="handleTextChange(this)">${text}</textarea>
+                                    </div>
+                                    ${uiState.flipCls ? `<div class="flip-overlay ${uiState.flipCls}" style="background: ${bgStyle};"></div>` : ''}
+                                </div>
+
+                                <!-- Bottom Nav -->
+                                <div class="absolute -bottom-2 inset-x-0 flex items-center justify-center gap-6 text-xs md:text-sm">
+                                    <button onclick="switchPage(-1)" class="px-2.5 py-1.5 rounded-full border border-slate-400/60 bg-white/60 text-slate-700 shadow-sm hover:bg-white/90 transition flex items-center gap-1 disabled:opacity-40 cursor-pointer select-none" ${state.settings.currentPage <= 1 ? 'disabled' : ''}>
+                                        <span>⟨</span> <span>${T('navPrev')}</span>
+                                    </button>
+                                    <div class="px-3 py-1.5 rounded-full border border-slate-400/60 bg-white/70 text-[11px] md:text-xs text-slate-600 shadow-sm select-none">
+                                        ${T('navPage')} <span class="font-semibold text-slate-900">${state.settings.currentPage}</span> / ${state.settings.pages}
+                                    </div>
+                                    <button onclick="switchPage(1)" class="px-2.5 py-1.5 rounded-full border border-slate-400/60 bg-white/60 text-slate-700 shadow-sm hover:bg-white/90 transition flex items-center gap-1 disabled:opacity-40 cursor-pointer select-none" ${state.settings.currentPage >= state.settings.pages ? 'disabled' : ''}>
+                                        <span>${T('navNext')}</span> <span>⟩</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            `;
+            
+            // Attach listeners for page change buttons state
+        }
+
+        function toggleLang() {
+            state.settings.lang = state.settings.lang === 'ru' ? 'en' : 'ru';
+            saveStorage();
+            render();
+        }
+
+        function toggleTheme() {
+            state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+            saveStorage();
+            render();
+        }
+
+        function togglePanel(panel) {
+            if (panel === 'styles') {
+                uiState.stylesOpen = !uiState.stylesOpen;
+                uiState.settingsOpen = false;
+            } else {
+                uiState.settingsOpen = !uiState.settingsOpen;
+                uiState.stylesOpen = false;
+            }
+            render();
+        }
+
+        function toggleCover() {
+            uiState.coverOpen = !uiState.coverOpen;
+            render();
+        }
+
+        function updateSetting(key, val) {
+            state.settings[key] = val;
+            saveStorage();
+            render();
+        }
+
+        function handleTextChange(el) {
+            const val = el.value;
+            const diary = getCurrentDiary();
+            if (diary) {
+                diary.pagesText[state.settings.currentPage] = val;
+            }
+            // Debounce save? For now, save on every input is fine for local storage speed, but let's limit if needed. 
+            // Actually save on input is safe for localStorage.
+            saveStorage(); 
+        }
+
+        // ─── History Modal ─────────────────────────────────────────────────────
+        function renderHistoryModal() {
+            const existing = document.getElementById('history-modal');
+            if (existing) existing.remove();
+            if (!uiState.historyOpen) return;
+
+            const sortedDiaries = [...state.diaries].sort((a, b) => {
+                if (a.pinned && !b.pinned) return -1;
+                if (!a.pinned && b.pinned) return 1;
+                return b.id - a.id;
+            });
+
+            const modal = document.createElement('div');
+            modal.id = 'history-modal';
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 fade-in';
+            modal.innerHTML = `
+                <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeOverlays()"></div>
+                <div class="relative w-full max-w-2xl max-h-[85vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden flex flex-col text-slate-200" onclick="event.stopPropagation()">
+                    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700 bg-slate-800/50">
+                        <h2 class="text-lg font-semibold text-white">${T('history')}</h2>
+                        <div class="flex items-center gap-2">
+                            ${sortedDiaries.length > 0 ? `<button onclick="toggleSelectMode()" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 cursor-pointer transition">${uiState.selectMode ? T('cancelSelect') : T('selectMode')}</button>` : ''}
+                            <button onclick="closeOverlays()" class="px-3 py-1.5 rounded-full border border-slate-600 bg-slate-600 hover:bg-slate-500 text-xs text-slate-200 cursor-pointer transition">✕ ${T('close')}</button>
+                        </div>
+                    </div>
+                    
+                    ${uiState.selectMode && uiState.selectedIds.size > 0 ? `
+                        <div class="px-5 py-2 border-b border-slate-700 bg-slate-800/50 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-300">${uiState.selectedIds.size} selected</span>
+                            <button onclick="deleteSelected()" class="px-2 py-1 rounded border border-rose-700 bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-[11px] cursor-pointer transition">${T('deleteSelected')}</button>
+                        </div>
+                    ` : ''}
+
+                    ${sortedDiaries.length > 0 && !uiState.selectMode ? `
+                        <div class="px-5 py-2 border-b border-slate-700 bg-slate-800/30 flex items-center justify-end">
+                            <button onclick="deleteAll()" class="px-2 py-1 rounded border border-rose-700 bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-[11px] cursor-pointer transition">${T('deleteAll')}</button>
+                        </div>
+                    ` : ''}
+
+                    <div class="flex-1 overflow-y-auto p-4">
+                        ${sortedDiaries.length === 0 ? `<p class="text-center text-slate-500 py-12">${T('historyEmpty')}</p>` : ''}
+                        <div class="space-y-2">
+                            ${sortedDiaries.map((d, idx) => `
+                                <div class="rounded-xl border p-3 transition-all ${d.id === state.currentId ? 'border-emerald-500/50 bg-emerald-500/10' : d.pinned ? 'border-amber-500/50 bg-amber-500/5' : uiState.selectedIds.has(d.id) ? 'border-blue-400 bg-blue-500/10' : 'border-slate-700 bg-slate-800/60'}">
+                                    <div class="flex items-start gap-2">
+                                        ${uiState.selectMode ? `
+                                            <input type="checkbox" ${uiState.selectedIds.has(d.id) ? 'checked' : ''} onchange="toggleSelect(${d.id})" class="mt-1.5 accent-blue-400 w-4 h-4 cursor-pointer bg-slate-700 border-slate-500 rounded">
+                                        ` : ''}
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                ${d.pinned ? '<span class="text-amber-400 text-xs">📌</span>' : ''}
+                                                ${d.id === state.currentId ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] border border-emerald-500/30">'+T('current')+'</span>' : ''}
+                                                ${uiState.renameId === d.id ? 
+                                                    `<input id="rename-input" type="text" value="${uiState.renameInput}" oninput="uiState.renameInput=this.value" onblur="saveRename(${d.id})" onkeydown="if(event.key==='Enter')saveRename(${d.id});if(event.key==='Escape'){uiState.renameId=null;renderHistoryModal();}" class="bg-slate-700 border border-slate-500 rounded px-1.5 py-0.5 text-xs text-slate-100 outline-none w-40">` :
+                                                    `<span class="text-sm font-medium text-slate-100 truncate cursor-pointer" onclick="openDiary(${d.id})">${d.name}</span>`
+                                                }
+                                                <span class="text-[10px] text-slate-500">#${d.id}</span>
+                                            </div>
+                                            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400 mb-2">
+                                                <span>${T('createdAt')}: ${new Date(d.createdAt).toLocaleDateString()}</span>
+                                                <span>${Object.keys(d.pagesText).length} ${T('entries')}</span>
+                                            </div>
+                                            ${!uiState.selectMode ? `
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    ${d.id !== state.currentId ? `<button onclick="openDiary(${d.id})" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] cursor-pointer transition">${T('read')}</button>` : ''}
+                                                    <button onclick="startRename(${d.id})" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] cursor-pointer transition">✎ ${T('rename')}</button>
+                                                    <button onclick="togglePin(${d.id})" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] cursor-pointer transition">${d.pinned ? '↑ '+T('unpin') : '📌 '+T('pin')}</button>
+                                                    <button onclick="moveDiary(${d.id},'up')" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] cursor-pointer transition">▲</button>
+                                                    <button onclick="moveDiary(${d.id},'down')" class="px-2 py-1 rounded border border-slate-600 bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] cursor-pointer transition">▼</button>
+                                                    <button onclick="deleteSingle(${d.id})" class="px-2 py-1 rounded border border-rose-700 bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-[11px] cursor-pointer transition">🗑 ${T('delete')}</button>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function toggleSelectMode() {
+            uiState.selectMode = !uiState.selectMode;
+            uiState.selectedIds = new Set();
+            renderHistoryModal();
+        }
+
+        function openDiary(id) {
+            saveCurrentDiaryText();
+            state.currentId = id;
+            state.settings.currentPage = 1;
+            uiState.historyOpen = false;
+            saveStorage();
+            render();
+        }
+
+        function deleteSingle(id) {
+            deleteDiaries([id]);
+        }
+
+        function deleteSelected() {
+            deleteDiaries(Array.from(uiState.selectedIds));
+        }
+
+        function deleteAll() {
+            if (confirm(T('confirmDeleteAll'))) {
+                deleteDiaries(state.diaries.map(d => d.id));
+            }
+        }
+
+        // Init
+        render();
+
+    </script>
+</body>
+</html>
+

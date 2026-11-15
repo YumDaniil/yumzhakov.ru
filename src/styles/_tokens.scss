@@ -1,0 +1,16 @@
+:root {
+  --bg: #04050a;
+  --bg-soft: #080a14;
+  --ink: #f2f5ff;
+  --muted: #9aa4bf;
+  --dim: #6d7793;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --glow: #7c8cff;
+  --glow-2: #48d6ff;
+  --card-bg: linear-gradient(158deg, rgba(20, 24, 42, 0.86), rgba(8, 10, 18, 0.74));
+  --radius: 18px;
+  --font: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}

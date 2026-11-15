@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Текстовый комбайн · DaniilProjects</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f6f9fc 0%, #edf2f7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    .tool-card {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 36px;
+      box-shadow: 0 20px 40px -8px rgba(0, 20, 30, 0.12), 0 8px 16px -6px rgba(0, 0, 0, 0.05);
+      padding: 2rem 2rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #1a2e3b;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: #1e3b4a;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      opacity: 0.7;
+    }
+
+    .subhead {
+      color: #45616e;
+      margin-bottom: 1.8rem;
+      font-weight: 400;
+      font-size: 1rem;
+      border-left: 4px solid #5f9db2;
+      padding-left: 1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 0.8rem; }
+      .tool-card { padding: 1.5rem; }
+      .workspace { grid-template-columns: 1fr; gap: 1.2rem; }
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .panel-header label {
+      font-weight: 600;
+      color: #1a3a47;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .stats-badge {
+      background: #eef4f8;
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      color: #2e586e;
+    }
+
+    textarea {
+      width: 100%;
+      height: 260px;
+      padding: 1rem 1.2rem;
+      font-family: 'SF Mono', 'Menlo', 'Monaco', 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      background: #ffffff;
+      border: 1.5px solid #d9e4ec;
+      border-radius: 22px;
+      resize: vertical;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s;
+      color: #162b36;
+    }
+
+    textarea:focus {
+      border-color: #5f9db2;
+      box-shadow: 0 0 0 4px rgba(95, 157, 178, 0.15);
+    }
+
+    .toolbar-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.8rem;
+      margin: 1.2rem 0 0.8rem;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #cbdae3;
+      padding: 0.45rem 1rem;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e3b4a;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+      background: rgba(255,255,255,0.7);
+    }
+
+    .btn:hover {
+      background: #ffffff;
+      border-color: #8db3c7;
+      box-shadow: 0 6px 10px -4px rgba(33, 67, 83, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: #1e3b4a;
+      border-color: #1e3b4a;
+      color: white;
+    }
+    .btn.primary:hover {
+      background: #2b5367;
+    }
+
+    .btn-group-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #45616e;
+      margin-right: 0.2rem;
+      align-self: center;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+      justify-content: flex-end;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.8rem;
+      margin-top: 0.4rem;
+      padding: 0.5rem 0 0;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .stat-label {
+      color: #4a6e7e;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: #0f2c38;
+      background: #e1ecf2;
+      padding: 0.15rem 0.6rem;
+      border-radius: 40px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    hr {
+      border: none;
+      border-top: 1.5px solid #d2e0e9;
+      margin: 1rem 0 0.2rem;
+      opacity: 0.6;
+    }
+
+    .footer-note {
+      margin-top: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .support-links {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .support-links .btn {
+      text-decoration: none;
+      background: rgba(255,255,240,0.7);
+      border-color: #bdd3df;
+    }
+
+    .copyright {
+      font-size: 0.8rem;
+      color: #557887;
+    }
+  </style>
+</head>
+<body>
+<div class="tool-card">
+  <h1>
+    📝 TextMaster
+    <span class="badge">DaniilProjects</span>
+  </h1>
+  <div class="subhead">всё, что нужно для работы с текстом · без регистрации и рекламы</div>
+
+  <div class="workspace">
+    <!-- Левая панель: ввод -->
+    <div class="panel">
+      <div class="panel-header">
+        <label>✎ Исходный текст</label>
+        <span class="stats-badge" id="inputStatsPreview">0 слов</span>
+      </div>
+      <textarea id="inputText" placeholder="Вставьте или наберите текст...">Привет! Это демо-текст.</textarea>
+      
+      <div class="toolbar-grid">
+        <span class="btn-group-title">регистр</span>
+        <button class="btn" data-action="uppercase">ВЕРХНИЙ</button>
+        <button class="btn" data-action="lowercase">нижний</button>
+        <button class="btn" data-action="sentence">Предложения</button>
+        <button class="btn" data-action="capitalize">Каждое Слово</button>
+        <button class="btn" data-action="camelcase">camelCase</button>
+        <button class="btn" data-action="snakecase">snake_case</button>
+        <button class="btn" data-action="kebabcase">kebab-case</button>
+      </div>
+
+      <div class="toolbar-grid">
+        <span class="btn-group-title">очистка</span>
+        <button class="btn" data-action="trimLines">Убрать лишние пробелы</button>
+        <button class="btn" data-action="removeEmptyLines">Удалить пустые строки</button>
+        <button class="btn" data-action="removeExtraSpaces">Сжать пробелы (1 пробел)</button>
+      </div>
+
+      <div class="toolbar-grid">
+        <span class="btn-group-title">сортировка</span>
+        <button class="btn" data-action="sortAsc">Сортировать A → Я</button>
+        <button class="btn" data-action="sortDesc">Сортировать Я → А</button>
+        <button class="btn" data-action="reverseText">Перевернуть текст</button>
+        <button class="btn" data-action="reverseLines">Обратный порядок строк</button>
+      </div>
+    </div>
+
+    <!-- Правая панель: результат -->
+    <div class="panel">
+      <div class="panel-header">
+        <label>✓ Результат</label>
+        <span class="stats-badge" id="outputStatsPreview">0 слов</span>
+      </div>
+      <textarea id="outputText" placeholder="Результат появится здесь..." readonly></textarea>
+      
+      <!-- Блок детальной статистики -->
+      <div class="stat-row" id="detailedStats">
+        <div class="stat-item"><span class="stat-label">Символов:</span> <span class="stat-value" id="charCount">0</span></div>
+        <div class="stat-item"><span class="stat-label">Без пробелов:</span> <span class="stat-value" id="charNoSpaces">0</span></div>
+        <div class="stat-item"><span class="stat-label">Слов:</span> <span class="stat-value" id="wordCount">0</span></div>
+        <div class="stat-item"><span class="stat-label">Строк:</span> <span class="stat-value" id="lineCount">0</span></div>
+        <div class="stat-item"><span class="stat-label">⌛ чтение:</span> <span class="stat-value" id="readTime">~0с</span></div>
+      </div>
+
+      <hr>
+
+      <div class="action-bar">
+        <button class="btn" id="copyResultBtn" title="Копировать результат">📋 Копировать</button>
+        <button class="btn" id="clearAllBtn">🗑️ Очистить всё</button>
+        <button class="btn primary" id="applyToInputBtn">← Применить к исходному</button>
+      </div>
+      <div style="font-size:0.75rem; margin-top:8px; opacity:0.7; text-align:right;">
+        Клик по любой кнопке сразу обновляет результат
+      </div>
+    </div>
+  </div>
+
+  <!-- Футер с кнопками поддержки и ссылкой -->
+  <div class="footer-note">
+    <div class="copyright">
+      © <a href="https://daniilprojects.ru" target="_blank" style="color:#1e3b4a; text-decoration:none; font-weight:500;">DaniilProjects</a> · полезные инструменты бесплатно
+    </div>
+    <div class="support-links">
+      <a href="https://daniilprojects.ru" class="btn" target="_blank">🧪 Лаборатория</a>
+      <a href="https://boosty.to/daniilprojects" class="btn" target="_blank">💜 Поддержать на Boosty</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const inputArea = document.getElementById('inputText');
+    const outputArea = document.getElementById('outputText');
+
+    // Элементы статистики
+    const charCountSpan = document.getElementById('charCount');
+    const charNoSpacesSpan = document.getElementById('charNoSpaces');
+    const wordCountSpan = document.getElementById('wordCount');
+    const lineCountSpan = document.getElementById('lineCount');
+    const readTimeSpan = document.getElementById('readTime');
+    const inputStatsPreview = document.getElementById('inputStatsPreview');
+    const outputStatsPreview = document.getElementById('outputStatsPreview');
+
+    function getTextStats(text) {
+      const chars = text.length;
+      const charsNoSpaces = text.replace(/\s/g, '').length;
+      const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      const lines = text === '' ? 0 : text.split(/\n/).length;
+      const minutes = words / 200;
+      let readTimeStr = '';
+      if (minutes < 0.05) readTimeStr = 'менее 3 сек';
+      else if (minutes < 1) readTimeStr = Math.round(minutes * 60) + ' сек';
+      else {
+        const mins = Math.floor(minutes);
+        const secs = Math.round((minutes - mins) * 60);
+        readTimeStr = mins + ' мин' + (secs > 0 ? ' ' + secs + 'с' : '');
+      }
+      return { chars, charsNoSpaces, words, lines, readTimeStr };
+    }
+
+    function updateAllStats() {
+      const inputText = inputArea.value;
+      const outputText = outputArea.value;
+
+      const inputStats = getTextStats(inputText);
+      const outputStats = getTextStats(outputText);
+
+      charCountSpan.textContent = outputStats.chars;
+      charNoSpacesSpan.textContent = outputStats.charsNoSpaces;
+      wordCountSpan.textContent = outputStats.words;
+      lineCountSpan.textContent = outputStats.lines;
+      readTimeSpan.textContent = outputStats.readTimeStr;
+
+      inputStatsPreview.textContent = inputStats.words + ' сл.';
+      outputStatsPreview.textContent = outputStats.words + ' сл.';
+    }
+
+    function applyTransform(action) {
+      let text = inputArea.value;
+
+      switch (action) {
+        case 'uppercase': text = text.toUpperCase(); break;
+        case 'lowercase': text = text.toLowerCase(); break;
+        case 'sentence':
+          text = text.replace(/(^\s*|[.!?]\s+)([a-zа-яё])/gi, (m, p1, p2) => p1 + p2.toUpperCase());
+          break;
+        case 'capitalize':
+          text = text.replace(/\b\w/g, c => c.toUpperCase());
+          break;
+        case 'camelcase':
+          let words = text.trim().split(/[\s-_]+/);
+          if (words.length) {
+            words = words.map((w, i) => i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+            text = words.join('');
+          } else text = '';
+          break;
+        case 'snakecase':
+          text = text.trim().toLowerCase().replace(/[\s-]+/g, '_').replace(/[^\w_]/g, '');
+          break;
+        case 'kebabcase':
+          text = text.trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w-]/g, '');
+          break;
+        case 'trimLines':
+          text = text.split('\n').map(line => line.trim()).join('\n');
+          break;
+        case 'removeEmptyLines':
+          text = text.split('\n').filter(line => line.trim() !== '').join('\n');
+          break;
+        case 'removeExtraSpaces':
+          text = text.replace(/[ \t]+/g, ' ');
+          break;
+        case 'sortAsc':
+          text = text.split('\n').sort((a, b) => a.localeCompare(b, 'ru')).join('\n');
+          break;
+        case 'sortDesc':
+          text = text.split('\n').sort((a, b) => b.localeCompare(a, 'ru')).join('\n');
+          break;
+        case 'reverseText':
+          text = text.split('').reverse().join('');
+          break;
+        case 'reverseLines':
+          text = text.split('\n').reverse().join('\n');
+          break;
+        default: break;
+      }
+
+      outputArea.value = text;
+      updateAllStats();
+    }
+
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        applyTransform(btn.getAttribute('data-action'));
+      });
+    });
+
+    document.getElementById('copyResultBtn').addEventListener('click', async () => {
+      const out = outputArea.value;
+      if (!out) return;
+      try {
+        await navigator.clipboard.writeText(out);
+        const btn = document.getElementById('copyResultBtn');
+        const original = btn.textContent;
+        btn.textContent = '✓ Скопировано!';
+        setTimeout(() => btn.textContent = original, 1500);
+      } catch (err) {
+        alert('Не удалось скопировать. Выделите текст вручную.');
+      }
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      inputArea.value = '';
+      outputArea.value = '';
+      updateAllStats();
+    });
+
+    document.getElementById('applyToInputBtn').addEventListener('click', () => {
+      inputArea.value = outputArea.value;
+      updateAllStats();
+    });
+
+    inputArea.addEventListener('input', updateAllStats);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      outputArea.value = inputArea.value;
+      updateAllStats();
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "yumzhakov-ru",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Личный сайт yumzhakov.ru — космическая витрина проектов",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/inline-assets.mjs",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "sass": "^1.77.8",
+    "vite": "^5.4.8"
+  }
+}

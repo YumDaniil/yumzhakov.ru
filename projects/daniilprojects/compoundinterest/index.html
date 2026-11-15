@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Калькулятор сложного процента | daniilprojects</title>
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fb;
+            color: #1a1f2c;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .calculator-card {
+            max-width: 640px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 36px;
+            box-shadow: 0 25px 40px -12px rgba(0, 10, 30, 0.08), 0 8px 18px -6px rgba(0, 0, 0, 0.02);
+            padding: 2.4rem 2.2rem 2.2rem;
+            border: 1px solid rgba(220, 230, 245, 0.6);
+        }
+
+        h1 {
+            font-weight: 650;
+            font-size: 2.1rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 2rem;
+            color: #0b1a2a;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #526477;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1.5px solid #dfe6f0;
+            transition: border 0.2s, box-shadow 0.2s;
+            padding: 0 0.25rem 0 1.2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #3f8cff;
+            box-shadow: 0 0 0 4px rgba(63, 140, 255, 0.12);
+            background: #ffffff;
+        }
+
+        .input-wrapper input, 
+        .input-wrapper select {
+            width: 100%;
+            padding: 1rem 0.5rem 1rem 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #121826;
+        }
+
+        .input-wrapper select {
+            cursor: pointer;
+            padding-right: 1.8rem;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%234a5c72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.6rem center;
+            background-size: 1.2rem;
+        }
+
+        .input-suffix {
+            color: #6f7e93;
+            font-weight: 500;
+            padding-right: 1rem;
+            font-size: 1rem;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .result-area {
+            background: linear-gradient(145deg, #f0f5ff 0%, #e8f0fe 100%);
+            border-radius: 28px;
+            padding: 1.6rem 1.8rem 1.4rem;
+            margin: 2.2rem 0 1rem;
+            text-align: center;
+            border: 1px solid rgba(99, 143, 255, 0.18);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 12px -6px rgba(58, 123, 213, 0.08);
+        }
+
+        .result-area:hover {
+            background: #e3edff;
+            border-color: rgba(63, 140, 255, 0.3);
+            box-shadow: 0 10px 20px -10px rgba(58, 123, 213, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .result-area:active {
+            transform: scale(0.99) translateY(0);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e3b6b;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .graph-indicator {
+            font-size: 1.3rem;
+            opacity: 0.8;
+        }
+
+        .result-value {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #09203f;
+            margin: 0.3rem 0 0.2rem;
+            word-break: break-word;
+            letter-spacing: -0.01em;
+        }
+
+        .profit-row {
+            display: flex;
+            justify-content: center;
+            gap: 2.2rem;
+            font-size: 1rem;
+            color: #20487a;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .profit-badge {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        /* Анимированная стрелка */
+        .graph-hint {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+        }
+
+        .bounce-arrow {
+            font-size: 2rem;
+            line-height: 1;
+            color: #3f8cff;
+            opacity: 0.7;
+            animation: bounce 2.2s infinite ease-in-out;
+            transition: opacity 0.2s;
+            filter: drop-shadow(0 4px 6px rgba(63, 140, 255, 0.2));
+        }
+
+        .graph-hint:hover .bounce-arrow {
+            opacity: 1;
+            animation: bounce 1.2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(7px); }
+        }
+
+        /* График — красивая обводка и тень */
+        .graph-container {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.05), opacity 0.35s ease, margin 0.3s;
+            background: #ffffff;
+            border-radius: 28px;
+            margin-top: 0;
+            border: 1.5px solid transparent;
+            box-shadow: none;
+        }
+
+        .graph-container.show {
+            max-height: 420px;
+            opacity: 1;
+            margin-top: 1.4rem;
+            margin-bottom: 2rem;
+            border-color: #d9e5fc;
+            box-shadow: 0 18px 30px -12px rgba(30, 60, 130, 0.12), 0 4px 10px -4px rgba(0,0,0,0.02);
+        }
+
+        .graph-wrapper {
+            padding: 1.2rem 1rem 1rem;
+            height: 300px;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 16px;
+        }
+
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.4rem 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #153e6e;
+        }
+
+        .close-graph {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #7089ad;
+            padding: 0 0.2rem;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .close-graph:hover {
+            color: #0f2b4f;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            margin-top: 0.8rem;
+        }
+
+        .btn {
+            flex: 1 1 180px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            background: none;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #13294b;
+            color: white;
+            box-shadow: 0 8px 16px -6px rgba(15, 40, 80, 0.2);
+            border: 1.5px solid #13294b;
+        }
+
+        .btn-primary:hover {
+            background: #1e3b63;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 22px -10px #0f2b4f;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #bcc9de;
+            color: #13294b;
+        }
+
+        .btn-outline:hover {
+            background: #ecf3ff;
+            border-color: #7f9bc2;
+            transform: translateY(-2px);
+        }
+
+        .support-section {
+            margin-top: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .support-title {
+            font-size: 0.8rem;
+            color: #6a7e9c;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .support-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .support-btn {
+            background: #ffffff;
+            border: 1.5px solid #d6e2f5;
+            color: #13294b;
+            padding: 0.9rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .support-btn:hover {
+            background: #13294b;
+            border-color: #13294b;
+            color: white;
+            box-shadow: 0 12px 18px -10px #0f2b4f;
+        }
+
+        .support-btn i {
+            font-style: normal;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 0.8rem; }
+            .calculator-card { padding: 1.8rem 1.2rem; }
+            h1 { font-size: 1.9rem; }
+            .result-value { font-size: 2.6rem; }
+            .profit-row { flex-direction: column; gap: 0.3rem; }
+            .action-buttons .btn { flex: 1 1 100%; }
+            .support-btn { width: 100%; justify-content: center; }
+            .graph-wrapper { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-card">
+        <h1>Сложный процент</h1>
+
+        <!-- Поля ввода -->
+        <div class="input-group">
+            <label>Начальная сумма (₽)</label>
+            <div class="input-wrapper">
+                <input type="number" id="principal" min="0" step="1000" placeholder="Например: 100000">
+                <span class="input-suffix">₽</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Годовая ставка (%)</label>
+            <div class="input-wrapper">
+                <input type="number" id="rate" min="0" step="0.1" placeholder="Например: 7.5">
+                <span class="input-suffix">%</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Срок (лет)</label>
+            <div class="input-wrapper">
+                <input type="number" id="years" min="0" step="1" placeholder="Например: 5">
+                <span class="input-suffix">лет</span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Периодичность начисления</label>
+            <div class="input-wrapper">
+                <select id="compoundFrequency">
+                    <option value="1">Ежегодно (1 раз в год)</option>
+                    <option value="2">Раз в полгода (2)</option>
+                    <option value="4" selected>Ежеквартально (4)</option>
+                    <option value="12">Ежемесячно (12)</option>
+                    <option value="365">Ежедневно (365)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="calculateBtn">Рассчитать</button>
+            <button class="btn btn-outline" id="resetBtn">Очистить</button>
+        </div>
+
+        <!-- Итоговый блок -->
+        <div class="result-area" id="resultBlock">
+            <div class="result-label">
+                <span>Итоговая сумма</span>
+                <span class="graph-indicator">📊</span>
+            </div>
+            <div class="result-value" id="finalAmount">—</div>
+            <div class="profit-row">
+                <span>📈 Прибыль: <strong id="profitAmount">—</strong></span>
+                <span class="profit-badge" id="totalPercent">—</span>
+            </div>
+        </div>
+
+        <!-- Анимированная подсказка -->
+        <div class="graph-hint" id="graphHint">
+            <span class="bounce-arrow">↓</span>
+        </div>
+
+        <!-- Контейнер графика -->
+        <div class="graph-container" id="graphContainer">
+            <div class="graph-header">
+                <span>✨ Динамика капитала</span>
+                <button class="close-graph" id="closeGraphBtn" aria-label="Закрыть">×</button>
+            </div>
+            <div class="graph-wrapper">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Поддержка -->
+        <div class="support-section">
+            <div class="support-title">поддержать проект</div>
+            <div class="support-links">
+                <a href="https://boosty.to/daniilprojects" target="_blank" rel="noopener noreferrer" class="support-btn">
+                    <i>🚀</i> Boosty
+                </a>
+                <a href="https://daniilprojects.ru" target="_blank" rel="noopener noreferrer" class="support-btn">
+                    <i>🧪</i> Лаборатория daniilprojects
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const principalInput = document.getElementById('principal');
+            const rateInput = document.getElementById('rate');
+            const yearsInput = document.getElementById('years');
+            const frequencySelect = document.getElementById('compoundFrequency');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            const finalAmountSpan = document.getElementById('finalAmount');
+            const profitAmountSpan = document.getElementById('profitAmount');
+            const totalPercentSpan = document.getElementById('totalPercent');
+            
+            const resultBlock = document.getElementById('resultBlock');
+            const graphHint = document.getElementById('graphHint');
+            const graphContainer = document.getElementById('graphContainer');
+            const closeGraphBtn = document.getElementById('closeGraphBtn');
+            
+            let chartInstance = null;
+            const canvas = document.getElementById('growthChart');
+            const ctx = canvas.getContext('2d');
+
+            let currentData = { years: 0, principal: 0, annualRate: 0, n: 4 };
+
+            function formatRub(value) {
+                return Math.round(value).toLocaleString('ru-RU') + ' ₽';
+            }
+
+            function calculateCompound() {
+                let p = parseFloat(principalInput.value);
+                let r = parseFloat(rateInput.value);
+                let t = parseFloat(yearsInput.value);
+                let n = parseFloat(frequencySelect.value);
+
+                if (isNaN(p) || p < 0) p = 0;
+                if (isNaN(r) || r < 0) r = 0;
+                if (isNaN(t) || t < 0) t = 0;
+                if (isNaN(n) || n <= 0) n = 4;
+
+                const rate = r / 100;
+                let final = p * Math.pow(1 + rate / n, n * t);
+                if (!isFinite(final)) final = 0;
+
+                const profit = final - p;
+                let percent = 0;
+                if (p > 0) percent = (profit / p) * 100;
+
+                finalAmountSpan.textContent = (p === 0 && t === 0) ? '—' : formatRub(final);
+                profitAmountSpan.textContent = formatRub(profit);
+                totalPercentSpan.textContent = p === 0 ? '—' : `${percent >= 0 ? '+' : ''}${percent.toFixed(1)}%`;
+
+                currentData = { principal: p, annualRate: r, years: t, n };
+
+                if (graphContainer.classList.contains('show')) {
+                    renderChart();
+                }
+            }
+
+            function generateChartData() {
+                const { principal, annualRate, years, n } = currentData;
+                const r = annualRate / 100;
+                const labels = [], values = [];
+                
+                if (years <= 0 || principal <= 0) {
+                    return { labels: ['Введите данные'], values: [0] };
+                }
+
+                const maxYears = Math.min(years, 30);
+                for (let i = 0; i <= maxYears; i++) {
+                    labels.push(i === 0 ? 'Старт' : `${i} г.`);
+                    values.push(principal * Math.pow(1 + r / n, n * i));
+                }
+                return { labels, values };
+            }
+
+            function renderChart() {
+                const { labels, values } = generateChartData();
+                if (chartInstance) chartInstance.destroy();
+
+                // Красивый градиент для заливки
+                const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+                gradient.addColorStop(0, 'rgba(63, 140, 255, 0.28)');
+                gradient.addColorStop(0.5, 'rgba(99, 162, 255, 0.1)');
+                gradient.addColorStop(1, 'rgba(220, 235, 255, 0.02)');
+
+                if (values.length === 0 || (currentData.principal === 0 && currentData.years === 0)) {
+                    chartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Введите данные'],
+                            datasets: [{
+                                data: [0],
+                                borderColor: '#3f8cff',
+                                backgroundColor: gradient,
+                                tension: 0.35,
+                                fill: true
+                            }]
+                        },
+                        options: { plugins: { tooltip: { enabled: false } } }
+                    });
+                    return;
+                }
+
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Капитал',
+                            data: values,
+                            borderColor: '#1e3a6b',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#3f8cff',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 3,
+                            pointRadius: 6,
+                            pointHoverRadius: 9,
+                            tension: 0.35,
+                            fill: true,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 900, easing: 'easeOutQuart' },
+                        plugins: {
+                            tooltip: {
+                                callbacks: { label: (ctx) => ` ${formatRub(ctx.raw)}` },
+                                backgroundColor: '#0f2b4f',
+                                titleColor: '#eef3fc',
+                                bodyColor: '#d0def0',
+                                padding: 10,
+                                cornerRadius: 12,
+                            },
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { callback: (v) => v.toLocaleString('ru-RU') + ' ₽' },
+                                grid: { color: '#e2eaf3', lineWidth: 0.8 },
+                            },
+                            x: { grid: { display: false } }
+                        },
+                        elements: { line: { borderJoinStyle: 'round' } }
+                    }
+                });
+            }
+
+            function toggleGraph(show) {
+                if (show) {
+                    graphContainer.classList.add('show');
+                    renderChart();
+                } else {
+                    graphContainer.classList.remove('show');
+                }
+            }
+
+            function openGraphHandler(e) {
+                if (e.target.closest('.close-graph')) return;
+                toggleGraph(true);
+            }
+
+            resultBlock.addEventListener('click', openGraphHandler);
+            graphHint.addEventListener('click', openGraphHandler);
+            closeGraphBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleGraph(false); });
+
+            calculateBtn.addEventListener('click', (e) => { e.preventDefault(); calculateCompound(); });
+            resetBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                principalInput.value = rateInput.value = yearsInput.value = '';
+                frequencySelect.value = '4';
+                finalAmountSpan.textContent = profitAmountSpan.textContent = totalPercentSpan.textContent = '—';
+                currentData = { principal: 0, annualRate: 0, years: 0, n: 4 };
+                if (graphContainer.classList.contains('show')) renderChart();
+            });
+
+            [principalInput, rateInput, yearsInput].forEach(i => {
+                i.addEventListener('keypress', e => { if(e.key==='Enter') { e.preventDefault(); calculateCompound(); }});
+                i.addEventListener('input', function() { if (this.value < 0) this.value = 0; });
+            });
+        })();
+    </script>
+</body>
+</html>

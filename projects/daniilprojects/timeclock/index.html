@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Часы · Секундомер · Таймер</title>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-inter@5.0.0/latin.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0e0e10; --surface: #1a1a1f; --surface-hover: #222228;
+            --border: #2a2a32; --text-primary: #f0f0f5; --text-secondary: #8888a0;
+            --accent: #7c6ef0; --accent-glow: rgba(124, 110, 240, 0.25);
+            --danger: #e05565; --success: #50c878; --radius: 12px; --time-size: 72px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg); color: var(--text-primary);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        /* Fullscreen mode - hide tabs and date, center clock */
+        body.clean-mode .tabs,
+        body.clean-mode .date-display,
+        body.clean-mode .controls,
+        body.clean-mode .laps,
+        body.clean-mode #timer-setup {
+            display: none !important;
+        }
+
+        body.clean-mode .app {
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        body.clean-mode .panel.active {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        body.clean-mode .time-display,
+        body.clean-mode .chrono-display {
+            font-size: min(22vw, 180px);
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+        }
+
+        body.clean-mode .chrono-display .ms {
+            font-size: 0.5em;
+        }
+
+        .global-controls {
+            position: fixed; top: 20px; right: 20px; z-index: 99999;
+            display: flex; gap: 6px; background: rgba(26, 26, 31, 0.92);
+            padding: 6px; border-radius: 10px; border: 1px solid var(--border);
+            backdrop-filter: blur(12px); transition: all 0.3s ease;
+        }
+
+        body.clean-mode .global-controls {
+            transform: scale(0.85);
+        }
+
+        .ctrl-btn-sm {
+            width: 36px; height: 36px; border-radius: 8px; border: none;
+            background: transparent; color: var(--text-secondary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;
+        }
+        .ctrl-btn-sm:hover { background: var(--surface-hover); color: var(--text-primary); }
+        .icon-sm { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .app { width: 100%; max-width: 460px; padding: 70px 24px 24px; }
+        .tabs { display: flex; background: var(--surface); border-radius: var(--radius); padding: 4px; margin-bottom: 48px; border: 1px solid var(--border); }
+        .tab-btn {
+            flex: 1; padding: 10px 0; border: none; background: transparent;
+            color: var(--text-secondary); font-family: inherit; font-size: 14px; font-weight: 500;
+            cursor: pointer; border-radius: 8px; transition: all 0.25s ease;
+        }
+        .tab-btn:hover { color: var(--text-primary); }
+        .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 16px var(--accent-glow); }
+
+        .panel { display: none; flex-direction: column; align-items: center; animation: fadeSlide 0.35s ease; }
+        .panel.active { display: flex; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        .time-display { font-size: var(--time-size); font-weight: 300; letter-spacing: -2px; line-height: 1; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+        .time-display .seconds-part { font-size: 0.5em; color: var(--text-secondary); vertical-align: top; margin-left: 4px; }
+        .date-display { font-size: 16px; color: var(--text-secondary); font-weight: 400; transition: opacity 0.3s ease; }
+        .chrono-display { font-size: var(--time-size); font-weight: 300; letter-spacing: -2px; font-variant-numeric: tabular-nums; margin-bottom: 40px; }
+        .chrono-display .ms { font-size: 0.5em; color: var(--text-secondary); }
+
+        .controls { display: flex; gap: 16px; margin-top: 12px; }
+        .ctrl-btn {
+            width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--border);
+            background: var(--surface); color: var(--text-primary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;
+        }
+        .ctrl-btn:hover { background: var(--surface-hover); border-color: var(--text-secondary); }
+        .ctrl-btn.primary { width: 72px; height: 72px; border: none; background: var(--accent); box-shadow: 0 4px 24px var(--accent-glow); }
+        .ctrl-btn.primary:hover { transform: scale(1.05); box-shadow: 0 6px 32px var(--accent-glow); }
+        .ctrl-btn.primary.danger { background: var(--danger); box-shadow: 0 4px 24px rgba(224, 85, 101, 0.3); }
+        .ctrl-btn .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .ctrl-btn.primary .icon { width: 28px; height: 28px; }
+
+        .timer-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 40px; }
+        .timer-input-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .timer-input-group label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .timer-input {
+            width: 80px; padding: 12px 8px; text-align: center; font-size: 32px; font-family: inherit;
+            font-weight: 300; background: var(--surface); border: 2px solid var(--border);
+            border-radius: var(--radius); color: var(--text-primary); outline: none; transition: border-color 0.2s;
+        }
+        .timer-input:focus { border-color: var(--accent); }
+        .timer-input::-webkit-inner-spin-button, .timer-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+        .timer-separator { font-size: 32px; color: var(--text-secondary); margin-top: 16px; }
+
+        .presets { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center; }
+        .preset-btn { padding: 6px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); font-family: inherit; font-size: 13px; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+        .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .laps { width: 100%; max-height: 200px; overflow-y: auto; margin-top: 24px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+        .laps::-webkit-scrollbar { width: 4px; } .laps::-webkit-scrollbar-track { background: transparent; } .laps::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .lap-item { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 14px; font-variant-numeric: tabular-nums; animation: fadeSlide 0.25s ease; }
+        .lap-item:first-child { color: var(--accent); }
+        .lap-num { color: var(--text-secondary); } .lap-time { font-weight: 500; } .lap-diff { color: var(--text-secondary); font-size: 12px; }
+
+        .timer-finished .chrono-display { animation: pulse 1s ease infinite; color: var(--danger); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        @media (max-width: 480px) { :root { --time-size: 56px; } .app { padding: 60px 16px 16px; } .global-controls { top: 12px; right: 12px; } }
+    </style>
+</head>
+<body>
+    <div class="global-controls" id="global-controls">
+        <button class="ctrl-btn-sm" id="size-minus" title="Уменьшить"><svg class="icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button class="ctrl-btn-sm" id="btn-clean" title="Чистый режим"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+        <button class="ctrl-btn-sm" id="size-plus" title="Увеличить"><svg class="icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    </div>
+
+    <div class="app">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="clock">Часы</button>
+            <button class="tab-btn" data-tab="stopwatch">Секундомер</button>
+            <button class="tab-btn" data-tab="timer">Таймер</button>
+        </div>
+
+        <div class="panel active" id="panel-clock">
+            <div class="time-display" id="clock-time">00:00<span class="seconds-part">00</span></div>
+            <div class="date-display" id="clock-date"></div>
+        </div>
+
+        <div class="panel" id="panel-stopwatch">
+            <div class="chrono-display" id="sw-display">00:00<span class="ms">.00</span></div>
+            <div class="controls">
+                <button class="ctrl-btn" id="sw-lap" title="Круг"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                <button class="ctrl-btn primary" id="sw-toggle" title="Старт"><svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>
+                <button class="ctrl-btn" id="sw-reset" title="Сброс"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            </div>
+            <div class="laps" id="sw-laps"></div>
+        </div>
+
+        <div class="panel" id="panel-timer">
+            <div id="timer-setup">
+                <div class="presets">
+                    <button class="preset-btn" data-min="1">1 мин</button>
+                    <button class="preset-btn" data-min="3">3 мин</button>
+                    <button class="preset-btn" data-min="5">5 мин</button>
+                    <button class="preset-btn" data-min="10">10 мин</button>
+                    <button class="preset-btn" data-min="15">15 мин</button>
+                    <button class="preset-btn" data-min="30">30 мин</button>
+                </div>
+                <div class="timer-input-row">
+                    <div class="timer-input-group"><label>Часы</label><input type="number" class="timer-input" id="timer-h" value="0" min="0" max="99"></div>
+                    <span class="timer-separator">:</span>
+                    <div class="timer-input-group"><label>Минуты</label><input type="number" class="timer-input" id="timer-m" value="5" min="0" max="59"></div>
+                    <span class="timer-separator">:</span>
+                    <div class="timer-input-group"><label>Секунды</label><input type="number" class="timer-input" id="timer-s" value="0" min="0" max="59"></div>
+                </div>
+            </div>
+            <div class="chrono-display" id="timer-display" style="display:none;">00:00<span class="ms">.00</span></div>
+            <div class="controls">
+                <button class="ctrl-btn" id="tm-toggle" title="Старт"><svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></button>
+                <button class="ctrl-btn" id="tm-reset" title="Сброс"><svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        let currentTimeSize = 72;
+        document.getElementById('size-minus').addEventListener('click', () => { if (currentTimeSize > 32) { currentTimeSize -= 8; updateTimeSize(); } });
+        document.getElementById('size-plus').addEventListener('click', () => { if (currentTimeSize < 160) { currentTimeSize += 8; updateTimeSize(); } });
+        function updateTimeSize() { document.documentElement.style.setProperty('--time-size', currentTimeSize + 'px'); }
+
+        // ===== Clean / Fullscreen Mode =====
+        const btnClean = document.getElementById('btn-clean');
+        const iconClean = '<svg class="icon-sm" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+        const iconCleanExit = '<svg class="icon-sm" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>';
+
+        btnClean.addEventListener('click', () => {
+            document.body.classList.toggle('clean-mode');
+            btnClean.innerHTML = document.body.classList.contains('clean-mode') ? iconCleanExit : iconClean;
+        });
+
+        // ===== CLOCK =====
+        const clockTime = document.getElementById('clock-time');
+        const clockDate = document.getElementById('clock-date');
+        const monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        const dayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            clockTime.innerHTML = h + ':' + m + '<span class="seconds-part">' + s + '</span>';
+            clockDate.textContent = dayNames[now.getDay()] + ', ' + now.getDate() + ' ' + monthNames[now.getMonth()] + ' ' + now.getFullYear();
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ===== STOPWATCH =====
+        const swDisplay = document.getElementById('sw-display');
+        const swToggle = document.getElementById('sw-toggle');
+        const swLap = document.getElementById('sw-lap');
+        const swReset = document.getElementById('sw-reset');
+        const swLapsEl = document.getElementById('sw-laps');
+        var swRunning = false, swStart = 0, swElapsed = 0, swFrame = null, laps = [];
+
+        function fmtTime(ms) {
+            var sec = Math.floor(ms / 1000);
+            var m = String(Math.floor(sec / 60)).padStart(2, '0');
+            var s = String(sec % 60).padStart(2, '0');
+            var cs = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+            return m + ':' + s + '<span class="ms">.' + cs + '</span>';
+        }
+        function fmtPlain(ms) {
+            var sec = Math.floor(ms / 1000);
+            var m = String(Math.floor(sec / 60)).padStart(2, '0');
+            var s = String(sec % 60).padStart(2, '0');
+            var cs = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+            return m + ':' + s + '.' + cs;
+        }
+        function swUpdate() {
+            swDisplay.innerHTML = fmtTime(swElapsed + (performance.now() - swStart));
+            if (swRunning) swFrame = requestAnimationFrame(swUpdate);
+        }
+        function getElapsed() { return swRunning ? swElapsed + (performance.now() - swStart) : swElapsed; }
+
+        swToggle.addEventListener('click', function() {
+            if (swRunning) {
+                swElapsed += performance.now() - swStart; swRunning = false; cancelAnimationFrame(swFrame);
+                swToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>';
+                swToggle.classList.remove('danger');
+            } else {
+                swStart = performance.now(); swRunning = true;
+                swFrame = requestAnimationFrame(swUpdate);
+                swToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+                swToggle.classList.add('danger');
+            }
+        });
+        swLap.addEventListener('click', function() {
+            if (!swRunning && swElapsed === 0) return;
+            var elapsed = getElapsed(); var prev = laps.length ? laps[laps.length - 1].total : 0;
+            laps.push({ total: elapsed, diff: elapsed - prev }); renderLaps();
+        });
+        function renderLaps() {
+            swLapsEl.innerHTML = '';
+            for (var i = laps.length - 1; i >= 0; i--) {
+                var div = document.createElement('div'); div.className = 'lap-item';
+                var lap = laps[i];
+                div.innerHTML = '<span class="lap-num">Круг ' + (i + 1) + '</span><span class="lap-time">' + fmtPlain(lap.total) + '</span><span class="lap-diff">+' + fmtPlain(lap.diff) + '</span>';
+                swLapsEl.appendChild(div);
+            }
+        }
+        swReset.addEventListener('click', function() {
+            swRunning = false; cancelAnimationFrame(swFrame); swElapsed = 0; laps = [];
+            swDisplay.innerHTML = '00:00<span class="ms">.00</span>';
+            swToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>';
+            swToggle.classList.remove('danger'); swLapsEl.innerHTML = '';
+        });
+
+        // ===== TIMER =====
+        var tH = document.getElementById('timer-h'), tM = document.getElementById('timer-m'), tS = document.getElementById('timer-s');
+        var tSetup = document.getElementById('timer-setup'), tDisplay = document.getElementById('timer-display');
+        var tToggle = document.getElementById('tm-toggle'), tReset = document.getElementById('tm-reset'), panelT = document.getElementById('panel-timer');
+        var tRunning = false, tRemaining = 0, tEnd = 0, tFrame = null, tFinished = false, audioCtx = null;
+
+        function tUpdate() {
+            if (!tRunning) return;
+            tRemaining = Math.max(0, tEnd - performance.now());
+            tDisplay.innerHTML = fmtTime(tRemaining);
+            if (tRemaining > 0) tFrame = requestAnimationFrame(tUpdate); else tFinish();
+        }
+        function tFinish() {
+            tRunning = false; tFinished = true; panelT.classList.add('timer-finished');
+            tDisplay.innerHTML = '00:00<span class="ms">.00</span>'; tPlayBeep();
+            tToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>';
+        }
+        function tPlayBeep() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            for (var i = 0; i < 3; i++) {
+                var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.frequency.value = 880; o.type = 'sine'; g.gain.value = 0.3;
+                o.start(audioCtx.currentTime + i * 0.4); o.stop(audioCtx.currentTime + i * 0.4 + 0.2);
+            }
+        }
+        tToggle.addEventListener('click', function() {
+            if (tFinished) { tResetFn(); return; }
+            if (tRunning) {
+                tRemaining = Math.max(0, tEnd - performance.now()); tRunning = false; cancelAnimationFrame(tFrame);
+                tToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>';
+            } else {
+                if (tRemaining <= 0) {
+                    var total = ((parseInt(tH.value) || 0) * 3600 + (parseInt(tM.value) || 0) * 60 + (parseInt(tS.value) || 0)) * 1000;
+                    if (total <= 0) return; tRemaining = total;
+                }
+                tSetup.style.display = 'none'; tDisplay.style.display = 'block';
+                tEnd = performance.now() + tRemaining; tRunning = true; tFinished = false;
+                panelT.classList.remove('timer-finished'); tFrame = requestAnimationFrame(tUpdate);
+                tToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+            }
+        });
+        function tResetFn() {
+            tRunning = false; tFinished = false; tRemaining = 0; cancelAnimationFrame(tFrame);
+            panelT.classList.remove('timer-finished'); tSetup.style.display = 'block'; tDisplay.style.display = 'none';
+            tToggle.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>';
+        }
+        tReset.addEventListener('click', tResetFn);
+        document.querySelectorAll('.preset-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() { tH.value = 0; tM.value = parseInt(btn.dataset.min); tS.value = 0; });
+        });
+        [tH, tM, tS].forEach(function(inp) {
+            inp.addEventListener('input', function() {
+                var v = parseInt(inp.value) || 0;
+                if (v < 0) v = 0; if (v > parseInt(inp.max)) v = parseInt(inp.max);
+                inp.value = v;
+            });
+        });
+    </script>
+</body>
+</html>
+

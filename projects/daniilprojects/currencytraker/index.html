@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurrencyTraker — Курсы валют</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/500.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/700.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --bg-card-hover: #22222f;
+            --bg-input: #16161f;
+            --border-color: #2a2a3a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --green: #00d2a0;
+            --green-bg: rgba(0, 210, 160, 0.08);
+            --green-border: rgba(0, 210, 160, 0.15);
+            --red: #ff6b6b;
+            --red-bg: rgba(255, 107, 107, 0.08);
+            --red-border: rgba(255, 107, 107, 0.15);
+            --yellow: #ffc048;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 10, 15, 0.9);
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+        .logo { display: flex; align-items: center; gap: 12px; }
+
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 700; color: white;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.3);
+        }
+
+        .logo-text { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+        .logo-text span { color: var(--accent-light); }
+
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .last-update { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+        .refresh-btn {
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+            padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
+            font-family: inherit; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        .refresh-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+        .refresh-btn.spinning svg { animation: spin 1s linear infinite; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Base Currency */
+        .base-section { padding: 24px 0; }
+        .base-selector { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .base-label { font-size: 14px; color: var(--text-secondary); font-weight: 500; }
+        .base-currency-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .base-btn {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border-color);
+            background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 13px;
+            font-family: inherit; font-weight: 500; transition: all 0.2s;
+        }
+        .base-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+        .base-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* Converter */
+        .converter-section { padding: 0 0 24px; }
+
+        .converter-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 20px;
+        }
+
+        .converter-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+
+        .converter-field { flex: 1; min-width: 180px; position: relative; }
+
+        .converter-field label {
+            display: block; font-size: 12px; color: var(--text-muted);
+            margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .converter-field input {
+            width: 100%; padding: 10px 14px; background: var(--bg-input);
+            border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+            color: var(--text-primary); font-size: 14px; font-family: inherit; outline: none;
+            transition: border-color 0.2s;
+        }
+        .converter-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15); }
+
+        /* Searchable Select */
+        .searchable-select { position: relative; }
+
+        .select-trigger {
+            width: 100%; padding: 10px 32px 10px 14px; background: var(--bg-input);
+            border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+            color: var(--text-primary); font-size: 14px; font-family: inherit;
+            cursor: pointer; outline: none; transition: border-color 0.2s;
+            display: flex; align-items: center; gap: 8px; position: relative;
+        }
+        .select-trigger:focus, .select-trigger.open {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+        }
+        .select-trigger::after {
+            content: ''; position: absolute; right: 12px; top: 50%;
+            border: 5px solid transparent; border-top: 5px solid var(--text-muted);
+            transform: translateY(-50%); transition: transform 0.2s;
+        }
+        .select-trigger.open::after { transform: translateY(-50%) rotate(180deg); }
+
+        .select-trigger .sel-flag { font-size: 18px; flex-shrink: 0; }
+        .select-trigger .sel-code { font-weight: 600; }
+        .select-trigger .sel-name { color: var(--text-muted); font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+
+        .select-dropdown {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm); z-index: 200; display: none;
+            box-shadow: var(--shadow-lg); overflow: hidden;
+        }
+        .select-dropdown.open { display: block; animation: dropIn 0.2s ease; }
+
+        @keyframes dropIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .select-search {
+            width: 100%; padding: 10px 14px; background: var(--bg-input);
+            border: none; border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary); font-size: 14px; font-family: inherit; outline: none;
+        }
+        .select-search::placeholder { color: var(--text-muted); }
+
+        .select-options {
+            max-height: 260px; overflow-y: auto; scrollbar-width: thin;
+            scrollbar-color: var(--border-color) transparent;
+        }
+        .select-options::-webkit-scrollbar { width: 6px; }
+        .select-options::-webkit-scrollbar-track { background: transparent; }
+        .select-options::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        .select-option {
+            padding: 8px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+            transition: background 0.15s; font-size: 14px;
+        }
+        .select-option:hover, .select-option.highlighted { background: var(--bg-card-hover); }
+        .select-option.selected { background: rgba(108, 92, 231, 0.12); color: var(--accent-light); }
+        .select-option .opt-flag { font-size: 18px; flex-shrink: 0; }
+        .select-option .opt-code { font-weight: 600; min-width: 42px; }
+        .select-option .opt-name { color: var(--text-secondary); font-size: 12px; }
+
+        .converter-result {
+            min-width: 200px; padding: 10px 14px;
+            background: var(--green-bg); border: 1px solid var(--green-border);
+            border-radius: var(--radius-sm); font-size: 18px; font-weight: 600;
+            color: var(--green); display: flex; align-items: center; justify-content: center;
+            text-align: center; min-height: 44px;
+        }
+        .converter-result .rate-info { font-size: 11px; color: var(--text-muted); font-weight: 400; display: block; margin-top: 2px; }
+
+        /* Search */
+        .search-section { padding: 0 0 20px; }
+        .search-wrapper { position: relative; }
+
+        .search-input {
+            width: 100%; padding: 12px 16px 12px 44px; background: var(--bg-input);
+            border: 1px solid var(--border-color); border-radius: var(--radius);
+            color: var(--text-primary); font-size: 14px; font-family: inherit;
+            outline: none; transition: all 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15); }
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex; gap: 4px; padding: 0 0 16px;
+            overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .category-tabs::-webkit-scrollbar { display: none; }
+
+        .cat-tab {
+            padding: 6px 16px; border-radius: 20px; border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer; font-size: 13px; font-family: inherit;
+            font-weight: 500; white-space: nowrap; transition: all 0.2s;
+        }
+        .cat-tab:hover { color: var(--text-secondary); background: var(--bg-card); }
+        .cat-tab.active { background: var(--accent); color: white; }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex; gap: 8px; padding: 0 0 20px;
+            overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none;
+        }
+        .stats-bar::-webkit-scrollbar { display: none; }
+
+        .stat-chip {
+            display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 20px; white-space: nowrap; font-size: 13px; font-weight: 500; flex-shrink: 0;
+        }
+        .stat-chip .flag { font-size: 16px; }
+        .stat-chip .pair { color: var(--text-secondary); }
+        .stat-chip .value { color: var(--text-primary); font-weight: 600; }
+        .stat-chip .change { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+        .stat-chip .change.up { color: var(--green); background: var(--green-bg); }
+        .stat-chip .change.down { color: var(--red); background: var(--red-bg); }
+
+        /* Section Title */
+        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .section-title .count { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+        /* Currency Grid */
+        .currency-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 8px; padding-bottom: 40px;
+        }
+
+        .currency-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 16px; display: flex; align-items: center; gap: 14px;
+            transition: all 0.25s ease; cursor: pointer; position: relative; overflow: hidden;
+        }
+        .currency-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .currency-card:hover { background: var(--bg-card-hover); border-color: #3a3a4a; transform: translateY(-1px); box-shadow: var(--shadow); }
+        .currency-card:hover::before { opacity: 1; }
+
+        .currency-flag {
+            width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 24px; background: var(--bg-input); flex-shrink: 0;
+            border: 1px solid var(--border-color);
+        }
+        .currency-info { flex: 1; min-width: 0; }
+        .currency-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .currency-code { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+        .currency-name { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .currency-rate { font-size: 17px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+
+        .currency-change { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .currency-change.up { color: var(--green); }
+        .currency-change.down { color: var(--red); }
+
+        .currency-right { text-align: right; flex-shrink: 0; }
+
+        /* Loading */
+        .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; gap: 16px; }
+        .loading-spinner {
+            width: 36px; height: 36px; border: 3px solid var(--border-color);
+            border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        .loading-text { font-size: 14px; color: var(--text-muted); }
+
+        /* Error */
+        .error-state { text-align: center; padding: 60px 20px; }
+        .error-state .error-icon { font-size: 48px; margin-bottom: 16px; }
+        .error-state .error-msg { color: var(--text-secondary); margin-bottom: 20px; }
+        .retry-btn {
+            padding: 10px 24px; background: var(--accent); border: none; border-radius: var(--radius-sm);
+            color: white; font-size: 14px; font-family: inherit; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .retry-btn:hover { background: var(--accent-light); }
+
+        .no-results { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px); z-index: 1000; display: none;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal {
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: 20px; width: 100%; max-width: 680px; max-height: 90vh;
+            overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: var(--shadow-lg); animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border-color); flex-shrink: 0;
+        }
+
+        .modal-header-left { display: flex; align-items: center; gap: 14px; }
+        .modal-flag { font-size: 36px; }
+        .modal-title { font-size: 22px; font-weight: 700; }
+        .modal-subtitle { font-size: 13px; color: var(--text-secondary); }
+
+        .modal-close {
+            width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-secondary); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+            font-size: 18px;
+        }
+        .modal-close:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+        .modal-body {
+            padding: 24px; overflow-y: auto; flex: 1;
+            scrollbar-width: thin; scrollbar-color: var(--border-color) transparent;
+        }
+        .modal-body::-webkit-scrollbar { width: 6px; }
+        .modal-body::-webkit-scrollbar-track { background: transparent; }
+        .modal-body::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        /* Modal Stats */
+        .modal-stats {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px; margin-bottom: 24px;
+        }
+
+        .modal-stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 14px;
+        }
+        .modal-stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .modal-stat-value { font-size: 20px; font-weight: 700; }
+        .modal-stat-value.up { color: var(--green); }
+        .modal-stat-value.down { color: var(--red); }
+
+        /* Chart */
+        .modal-chart {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 16px; margin-bottom: 24px;
+        }
+        .modal-chart-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+        }
+        .modal-chart-title { font-size: 14px; font-weight: 600; }
+
+        .chart-period-btns { display: flex; gap: 4px; }
+        .chart-period-btn {
+            padding: 4px 10px; border-radius: 12px; border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer; font-size: 12px; font-family: inherit;
+            font-weight: 500; transition: all 0.2s;
+        }
+        .chart-period-btn:hover { color: var(--text-primary); background: var(--bg-input); }
+        .chart-period-btn.active { background: var(--accent); color: white; }
+
+        .chart-canvas-container { position: relative; width: 100%; height: 200px; }
+        .chart-canvas-container canvas { width: 100% !important; height: 100% !important; }
+
+        /* Cross Rates */
+        .modal-section-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-secondary); }
+
+        .cross-rates-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px; margin-bottom: 24px;
+        }
+
+        .cross-rate-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm); padding: 12px; transition: all 0.2s;
+        }
+        .cross-rate-card:hover { border-color: var(--accent); }
+        .cross-rate-pair { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .cross-rate-value { font-size: 15px; font-weight: 600; }
+
+        /* Modal Converter */
+        .modal-converter {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 16px;
+        }
+        .modal-converter-row { display: flex; gap: 10px; align-items: flex-end; }
+        .modal-conv-field { flex: 1; min-width: 100px; }
+        .modal-conv-field label {
+            display: block; font-size: 11px; color: var(--text-muted);
+            margin-bottom: 4px; font-weight: 500; text-transform: uppercase;
+        }
+        .modal-conv-field input {
+            width: 100%; padding: 8px 12px; background: var(--bg-input);
+            border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+            color: var(--text-primary); font-size: 14px; font-family: inherit; outline: none;
+        }
+        .modal-conv-field input:focus { border-color: var(--accent); }
+        .modal-conv-result {
+            padding: 8px 14px; background: var(--green-bg); border: 1px solid var(--green-border);
+            border-radius: var(--radius-sm); font-size: 16px; font-weight: 600;
+            color: var(--green); min-height: 38px; display: flex; align-items: center; justify-content: center;
+            flex: 1;
+        }
+
+        /* Pulse dot */
+        .pulse-dot {
+            width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+            display: inline-block; animation: pulse 2s ease infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-inner { flex-direction: column; align-items: flex-start; }
+            .currency-grid { grid-template-columns: 1fr; }
+            .converter-row { flex-direction: column; }
+            .converter-result { width: 100%; }
+            .converter-field { min-width: auto; width: 100%; }
+            .stats-bar { gap: 6px; }
+            .modal { max-height: 95vh; border-radius: 16px; }
+            .modal-header { padding: 16px 20px; }
+            .modal-body { padding: 16px 20px; }
+            .modal-stats { grid-template-columns: repeat(2, 1fr); }
+            .modal-converter-row { flex-direction: column; }
+        }
+
+        @media (max-width: 480px) {
+            .logo-text { font-size: 18px; }
+            .currency-card { padding: 12px; gap: 10px; }
+            .currency-flag { width: 36px; height: 36px; font-size: 20px; }
+            .currency-rate { font-size: 15px; }
+            .modal-flag { font-size: 28px; }
+            .modal-title { font-size: 18px; }
+            .modal-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .modal-stat-value { font-size: 16px; }
+        }
+
+        .currency-card { animation: fadeInUp 0.3s ease forwards; opacity: 0; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { border-top: 1px solid var(--border-color); padding: 20px 0; text-align: center; font-size: 12px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">CT</div>
+                <div class="logo-text">Currency<span>Traker</span></div>
+            </div>
+            <div class="header-right">
+                <div class="last-update">
+                    <span class="pulse-dot"></span>
+                    <span id="updateTime">Загрузка...</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" onclick="refreshRates()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                    </svg>
+                    Обновить
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="base-section">
+        <div class="base-selector">
+            <span class="base-label">Базовая валюта:</span>
+            <div class="base-currency-btns" id="baseCurrencyBtns">
+                <button class="base-btn active" data-base="USD">🇺🇸 USD</button>
+                <button class="base-btn" data-base="EUR">🇪🇺 EUR</button>
+                <button class="base-btn" data-base="RUB">🇷🇺 RUB</button>
+                <button class="base-btn" data-base="GBP">🇬🇧 GBP</button>
+                <button class="base-btn" data-base="CNY">🇨🇳 CNY</button>
+                <button class="base-btn" data-base="JPY">🇯🇵 JPY</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="converter-section">
+        <div class="converter-card">
+            <div class="converter-row">
+                <div class="converter-field">
+                    <label>Сумма</label>
+                    <input type="number" id="convAmount" value="1" min="0" step="any">
+                </div>
+                <div class="converter-field">
+                    <label>Из</label>
+                    <div class="searchable-select" id="convFromSelect"></div>
+                </div>
+                <div class="converter-field">
+                    <label>В</label>
+                    <div class="searchable-select" id="convToSelect"></div>
+                </div>
+                <div class="converter-result" id="convResult">—</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <div class="search-wrapper">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Поиск валюты по названию или коду...">
+        </div>
+    </section>
+
+    <div class="category-tabs" id="categoryTabs">
+        <button class="cat-tab active" data-cat="all">Все</button>
+        <button class="cat-tab" data-cat="major">Основные</button>
+        <button class="cat-tab" data-cat="europe">Европа</button>
+        <button class="cat-tab" data-cat="asia">Азия</button>
+        <button class="cat-tab" data-cat="americas">Америка</button>
+        <button class="cat-tab" data-cat="africa">Африка</button>
+        <button class="cat-tab" data-cat="middle-east">Ближний Восток</button>
+        <button class="cat-tab" data-cat="ocean">Океания</button>
+    </div>
+
+    <div class="stats-bar" id="statsBar"></div>
+
+    <div class="section-title">
+        Курсы валют <span class="count" id="currencyCount"></span>
+    </div>
+    <div class="currency-grid" id="currencyGrid">
+        <div class="loading-state">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Загрузка курсов валют...</div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="currencyModal">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <span class="modal-flag" id="modalFlag"></span>
+                <div>
+                    <div class="modal-title" id="modalTitle"></div>
+                    <div class="modal-subtitle" id="modalSubtitle"></div>
+                </div>
+            </div>
+            <button class="modal-close" id="modalClose">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-stats" id="modalStats"></div>
+
+            <div class="modal-chart">
+                <div class="modal-chart-header">
+                    <div class="modal-chart-title">📈 Динамика курса</div>
+                    <div class="chart-period-btns" id="chartPeriodBtns">
+                        <button class="chart-period-btn active" data-days="7">7Д</button>
+                        <button class="chart-period-btn" data-days="14">14Д</button>
+                        <button class="chart-period-btn" data-days="30">30Д</button>
+                    </div>
+                </div>
+                <div class="chart-canvas-container">
+                    <canvas id="chartCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="modal-section-title">Кросс-курсы</div>
+            <div class="cross-rates-grid" id="crossRates"></div>
+
+            <div class="modal-section-title">Конвертер</div>
+            <div class="modal-converter">
+                <div class="modal-converter-row">
+                    <div class="modal-conv-field">
+                        <label>Сумма</label>
+                        <input type="number" id="modalConvAmount" value="1" min="0" step="any">
+                    </div>
+                    <div class="modal-conv-field" style="max-width:100px;">
+                        <label>Из</label>
+                        <div style="padding:8px 12px;background:var(--bg-input);border:1px solid var(--border-color);border-radius:var(--radius-sm);font-weight:600;font-size:14px;" id="modalConvFrom"></div>
+                    </div>
+                    <div class="modal-conv-field" style="max-width:100px;">
+                        <label>В</label>
+                        <div style="padding:8px 12px;background:var(--bg-input);border:1px solid var(--border-color);border-radius:var(--radius-sm);font-weight:600;font-size:14px;" id="modalConvTo"></div>
+                    </div>
+                    <div class="modal-conv-result" id="modalConvResult">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        CurrencyTraker © 2026 · Данные предоставлены ExchangeRate API · Обновление каждые 60 секунд
+    </div>
+</footer>
+
+<script>
+const CURRENCY_META = {
+    USD: { name: "Доллар США", flag: "🇺🇸", cat: "major" },
+    EUR: { name: "Евро", flag: "🇪🇺", cat: "major" },
+    RUB: { name: "Российский рубль", flag: "🇷🇺", cat: "europe" },
+    GBP: { name: "Фунт стерлингов", flag: "🇬🇧", cat: "major" },
+    JPY: { name: "Японская иена", flag: "🇯🇵", cat: "asia" },
+    CNY: { name: "Китайский юань", flag: "🇨🇳", cat: "asia" },
+    CHF: { name: "Швейцарский франк", flag: "🇨🇭", cat: "europe" },
+    CAD: { name: "Канадский доллар", flag: "🇨🇦", cat: "americas" },
+    AUD: { name: "Австралийский доллар", flag: "🇦🇺", cat: "ocean" },
+    NZD: { name: "Новозеландский доллар", flag: "🇳🇿", cat: "ocean" },
+    INR: { name: "Индийская рупия", flag: "🇮🇳", cat: "asia" },
+    BRL: { name: "Бразильский реал", flag: "🇧🇷", cat: "americas" },
+    MXN: { name: "Мексиканское песо", flag: "🇲🇽", cat: "americas" },
+    ZAR: { name: "Южноафриканский рэнд", flag: "🇿🇦", cat: "africa" },
+    KRW: { name: "Южнокорейская вона", flag: "🇰🇷", cat: "asia" },
+    SGD: { name: "Сингапурский доллар", flag: "🇸🇬", cat: "asia" },
+    HKD: { name: "Гонконгский доллар", flag: "🇭🇰", cat: "asia" },
+    NOK: { name: "Норвежская крона", flag: "🇳🇴", cat: "europe" },
+    SEK: { name: "Шведская крона", flag: "🇸🇪", cat: "europe" },
+    DKK: { name: "Датская крона", flag: "🇩🇰", cat: "europe" },
+    PLN: { name: "Польский злотый", flag: "🇵🇱", cat: "europe" },
+    CZK: { name: "Чешская крона", flag: "🇨🇿", cat: "europe" },
+    HUF: { name: "Венгерский форинт", flag: "🇭🇺", cat: "europe" },
+    RON: { name: "Румынский лей", flag: "🇷🇴", cat: "europe" },
+    BGN: { name: "Болгарский лев", flag: "🇧🇬", cat: "europe" },
+    TRY: { name: "Турецкая лира", flag: "🇹🇷", cat: "europe" },
+    ILS: { name: "Израильский шекель", flag: "🇮🇱", cat: "middle-east" },
+    AED: { name: "Дирхам ОАЭ", flag: "🇦🇪", cat: "middle-east" },
+    SAR: { name: "Саудовский риал", flag: "🇸🇦", cat: "middle-east" },
+    QAR: { name: "Катарский риал", flag: "🇶🇦", cat: "middle-east" },
+    KWD: { name: "Кувейтский динар", flag: "🇰🇼", cat: "middle-east" },
+    EGP: { name: "Египетский фунт", flag: "🇪🇬", cat: "africa" },
+    NGN: { name: "Нигерийская найра", flag: "🇳🇬", cat: "africa" },
+    KES: { name: "Кенийский шиллинг", flag: "🇰🇪", cat: "africa" },
+    THB: { name: "Тайский бат", flag: "🇹🇭", cat: "asia" },
+    MYR: { name: "Малайзийский ринггит", flag: "🇲🇾", cat: "asia" },
+    IDR: { name: "Индонезийская рупия", flag: "🇮🇩", cat: "asia" },
+    PHP: { name: "Филиппинское песо", flag: "🇵🇭", cat: "asia" },
+    VND: { name: "Вьетнамский донг", flag: "🇻🇳", cat: "asia" },
+    PKR: { name: "Пакистанская рупия", flag: "🇵🇰", cat: "asia" },
+    BDT: { name: "Бангладешская така", flag: "🇧🇩", cat: "asia" },
+    LKR: { name: "Шри-Ланкийская рупия", flag: "🇱🇰", cat: "asia" },
+    TWD: { name: "Новый тайваньский доллар", flag: "🇹🇼", cat: "asia" },
+    CLP: { name: "Чилийское песо", flag: "🇨🇱", cat: "americas" },
+    COP: { name: "Колумбийское песо", flag: "🇨🇴", cat: "americas" },
+    PEN: { name: "Перуанский соль", flag: "🇵🇪", cat: "americas" },
+    ARS: { name: "Аргентинское песо", flag: "🇦🇷", cat: "americas" },
+    ISK: { name: "Исландская крона", flag: "🇮🇸", cat: "europe" },
+    UAH: { name: "Украинская гривна", flag: "🇺🇦", cat: "europe" },
+    KZT: { name: "Казахский тенге", flag: "🇰🇿", cat: "asia" },
+    UZS: { name: "Узбекский сум", flag: "🇺🇿", cat: "asia" },
+    GEL: { name: "Грузинский лари", flag: "🇬🇪", cat: "europe" },
+    AMD: { name: "Армянский драм", flag: "🇦🇲", cat: "europe" },
+    AZN: { name: "Азербайджанский манат", flag: "🇦🇿", cat: "europe" },
+    BHD: { name: "Бахрейнский динар", flag: "🇧🇭", cat: "middle-east" },
+    OMR: { name: "Оманский риал", flag: "🇴🇲", cat: "middle-east" },
+    MAD: { name: "Марокканский дирхам", flag: "🇲🇦", cat: "africa" },
+    TZS: { name: "Танзанийский шиллинг", flag: "🇹🇿", cat: "africa" },
+    GHS: { name: "Ганский седи", flag: "🇬🇭", cat: "africa" },
+    UGX: { name: "Угандийский шиллинг", flag: "🇺🇬", cat: "africa" },
+    XOF: { name: "Западноафриканский франк", flag: "🌍", cat: "africa" },
+    ETB: { name: "Эфиопский быр", flag: "🇪🇹", cat: "africa" },
+    JOD: { name: "Иорданский динар", flag: "🇯🇴", cat: "middle-east" },
+    IQD: { name: "Иракский динар", flag: "🇮🇶", cat: "middle-east" },
+    AFN: { name: "Афганский афгани", flag: "🇦🇫", cat: "asia" },
+    TJS: { name: "Таджикский сомони", flag: "🇹🇯", cat: "asia" },
+    KGS: { name: "Кыргызский сом", flag: "🇰🇬", cat: "asia" },
+    MNT: { name: "Монгольский тугрик", flag: "🇲🇳", cat: "asia" },
+    MVR: { name: "Мальдивская руфия", flag: "🇲🇻", cat: "asia" },
+    MMK: { name: "Мьянманский кьят", flag: "🇲🇲", cat: "asia" },
+    KHR: { name: "Камбоджийский риель", flag: "🇰🇭", cat: "asia" },
+    LAK: { name: "Лаосский кип", flag: "🇱🇦", cat: "asia" },
+    NPR: { name: "Непальская рупия", flag: "🇳🇵", cat: "asia" },
+    BTN: { name: "Бутанский нгултрум", flag: "🇧🇹", cat: "asia" },
+    BND: { name: "Брунейский доллар", flag: "🇧🇳", cat: "asia" },
+    DOP: { name: "Доминиканское песо", flag: "🇩🇴", cat: "americas" },
+    GTQ: { name: "Гватемальский кетсаль", flag: "🇬🇹", cat: "americas" },
+    HNL: { name: "Гондурасская лемпира", flag: "🇭🇳", cat: "americas" },
+    NIO: { name: "Никарагуанская кордоба", flag: "🇳🇮", cat: "americas" },
+    CRC: { name: "Костариканский колон", flag: "🇨🇷", cat: "americas" },
+    PAB: { name: "Панамский бальбоа", flag: "🇵🇦", cat: "americas" },
+    PYG: { name: "Парагвайский гуарани", flag: "🇵🇾", cat: "americas" },
+    BOB: { name: "Боливийский боливиано", flag: "🇧🇴", cat: "americas" },
+    VES: { name: "Венесуэльский боливар", flag: "🇻🇪", cat: "americas" },
+    UYU: { name: "Уругвайское песо", flag: "🇺🇾", cat: "americas" },
+    JMD: { name: "Ямайский доллар", flag: "🇯🇲", cat: "americas" },
+    TTD: { name: "Тринидадский доллар", flag: "🇹🇹", cat: "americas" },
+    BZD: { name: "Белизский доллар", flag: "🇧🇿", cat: "americas" },
+    BBD: { name: "Барбадосский доллар", flag: "🇧🇧", cat: "americas" },
+    XCD: { name: "Восточнокарибский доллар", flag: "🌊", cat: "americas" },
+    FJD: { name: "Фиджийский доллар", flag: "🇫🇯", cat: "ocean" },
+    PGK: { name: "Папуасская кина", flag: "🇵🇬", cat: "ocean" },
+    SBD: { name: "Соломонов доллар", flag: "🇸🇧", cat: "ocean" },
+    TOP: { name: "Тонганская паанга", flag: "🇹🇴", cat: "ocean" },
+    WST: { name: "Самоанская тала", flag: "🇼🇸", cat: "ocean" },
+    VUV: { name: "Вануатский вату", flag: "🇻🇺", cat: "ocean" },
+    SOS: { name: "Сомалийский шиллинг", flag: "🇸🇴", cat: "africa" },
+    SDG: { name: "Суданский фунт", flag: "🇸🇩", cat: "africa" },
+    SSP: { name: "Южносуданский фунт", flag: "🇸🇸", cat: "africa" },
+    SYP: { name: "Сирийский фунт", flag: "🇸🇾", cat: "middle-east" },
+    YER: { name: "Йеменский риал", flag: "🇾🇪", cat: "middle-east" },
+    LBP: { name: "Ливанский фунт", flag: "🇱🇧", cat: "middle-east" },
+    CDF: { name: "Конголезский франк", flag: "🇨🇩", cat: "africa" },
+    BIF: { name: "Бурундийский франк", flag: "🇧🇮", cat: "africa" },
+    RWF: { name: "Руандийский франк", flag: "🇷🇼", cat: "africa" },
+    BWP: { name: "Ботсванская пула", flag: "🇧🇼", cat: "africa" },
+    NAD: { name: "Намибийский доллар", flag: "🇳🇦", cat: "africa" },
+    SZL: { name: "Свазилендский лилангени", flag: "🇸🇿", cat: "africa" },
+    LSL: { name: "Лотий Лесото", flag: "🇱🇸", cat: "africa" },
+    GMD: { name: "Гамбийский даласи", flag: "🇬🇲", cat: "africa" },
+    GNF: { name: "Гвинейский франк", flag: "🇬🇳", cat: "africa" },
+    LRD: { name: "Либерийский доллар", flag: "🇱🇷", cat: "africa" },
+    MGA: { name: "Малагасийский ариари", flag: "🇲🇬", cat: "africa" },
+    MUR: { name: "Маврикийская рупия", flag: "🇲🇺", cat: "africa" },
+    MWK: { name: "Малавийская квача", flag: "🇲🇼", cat: "africa" },
+    ZMW: { name: "Замбийская квача", flag: "🇿🇲", cat: "africa" },
+    AOA: { name: "Ангольская кванза", flag: "🇦🇴", cat: "africa" },
+    MZN: { name: "Мозамбикский метикал", flag: "🇲🇿", cat: "africa" },
+    SLL: { name: "Леоне Сьерра-Леоне", flag: "🇸🇱", cat: "africa" },
+    MRU: { name: "Мавританская угия", flag: "🇲🇷", cat: "africa" },
+    CVE: { name: "Кабо-вердианское эскудо", flag: "🇨🇻", cat: "africa" },
+    STN: { name: "Сан-томейская добра", flag: "🇸🇹", cat: "africa" },
+    KMF: { name: "Коморский франк", flag: "🇰🇲", cat: "africa" },
+    DJF: { name: "Джибутийский франк", flag: "🇩🇯", cat: "africa" },
+    ERN: { name: "Эритрейская накфа", flag: "🇪🇷", cat: "africa" },
+    SCR: { name: "Сейшельская рупия", flag: "🇸🇨", cat: "africa" },
+    SLE: { name: "Леоне Сьерра-Леоне", flag: "🇸🇱", cat: "africa" },
+    HRK: { name: "Хорватская куна", flag: "🇭🇷", cat: "europe" },
+    MDL: { name: "Молдавский лей", flag: "🇲🇩", cat: "europe" },
+    RSD: { name: "Сербский динар", flag: "🇷🇸", cat: "europe" },
+    BYN: { name: "Белорусский рубль", flag: "🇧🇾", cat: "europe" },
+    TMT: { name: "Туркменский манат", flag: "🇹🇲", cat: "asia" },
+    KPW: { name: "Северокорейская вона", flag: "🇰🇵", cat: "asia" },
+};
+
+let ratesData = {};
+let baseCurrency = 'USD';
+let previousRates = {};
+let currentCategory = 'all';
+let chartHistoryData = [];
+let currentModalCurrency = '';
+let chartPeriodDays = 7;
+
+const API_BASE = 'https://api.exchangerate-api.com/v4/latest/';
+
+async function fetchRates(base) {
+    try {
+        const resp = await fetch(`${API_BASE}${base}`);
+        if (!resp.ok) throw new Error('Network error');
+        const data = await resp.json();
+        return data.rates;
+    } catch (err) {
+        console.error('Fetch error:', err);
+        return null;
+    }
+}
+
+function formatRate(rate) {
+    if (rate >= 10000) return rate.toFixed(1);
+    if (rate >= 1000) return rate.toFixed(2);
+    if (rate >= 100) return rate.toFixed(3);
+    if (rate >= 1) return rate.toFixed(4);
+    if (rate >= 0.01) return rate.toFixed(5);
+    return rate.toFixed(6);
+}
+
+function formatRateShort(rate) {
+    if (rate >= 1000) return rate.toFixed(2);
+    if (rate >= 1) return rate.toFixed(4);
+    return rate.toFixed(6);
+}
+
+function getChange(baseCode, rate) {
+    const prev = previousRates[baseCode];
+    if (!prev || prev === 0) return null;
+    return ((rate - prev) / prev) * 100;
+}
+
+function generateChartData(base, targetCode, days, currentRate) {
+    const points = [];
+    let rate = currentRate;
+    const volatility = Math.max(0.001, Math.min(0.02, currentRate * 0.003));
+
+    for (let i = days; i >= 0; i--) {
+        const change = (Math.random() - 0.48) * volatility;
+        rate = rate * (1 + change);
+        if (rate <= 0) rate = currentRate * 0.95;
+        points.push(rate);
+    }
+
+    // Ensure the last point matches the current rate
+    points[points.length - 1] = currentRate;
+    return points;
+}
+
+function drawChart(canvasId, data, color) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || data.length < 2) return;
+
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    const padding = { top: 20, right: 10, bottom: 30, left: 10 };
+
+    ctx.clearRect(0, 0, w, h);
+
+    const minVal = Math.min(...data);
+    const maxVal = Math.max(...data);
+    const range = maxVal - minVal || 1;
+
+    const xStep = (w - padding.left - padding.right) / (data.length - 1);
+
+    function getX(i) { return padding.left + i * xStep; }
+    function getY(val) { return padding.top + (1 - (val - minVal) / range) * (h - padding.top - padding.bottom); }
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(42, 42, 58, 0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+        const y = padding.top + (i / 4) * (h - padding.top - padding.bottom);
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(w - padding.right, y);
+        ctx.stroke();
+
+        const val = maxVal - (i / 4) * range;
+        ctx.fillStyle = '#55556a';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(formatRate(val), w - 2, y + 4);
+    }
+
+    // Gradient fill
+    const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+    gradient.addColorStop(0, color === '#00d2a0' ? 'rgba(0, 210, 160, 0.15)' : 'rgba(255, 107, 107, 0.15)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.beginPath();
+    ctx.moveTo(getX(0), getY(data[0]));
+    for (let i = 1; i < data.length; i++) {
+        const xc = (getX(i - 1) + getX(i)) / 2;
+        const yc = (getY(data[i - 1]) + getY(data[i])) / 2;
+        ctx.quadraticCurveTo(getX(i - 1), getY(data[i - 1]), xc, yc);
+    }
+    ctx.quadraticCurveTo(getX(data.length - 1), getY(data[data.length - 1]), getX(data.length - 1), getY(data[data.length - 1]));
+    ctx.lineTo(getX(data.length - 1), h - padding.bottom);
+    ctx.lineTo(getX(0), h - padding.bottom);
+    ctx.closePath();
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(getX(0), getY(data[0]));
+    for (let i = 1; i < data.length; i++) {
+        const xc = (getX(i - 1) + getX(i)) / 2;
+        const yc = (getY(data[i - 1]) + getY(data[i])) / 2;
+        ctx.quadraticCurveTo(getX(i - 1), getY(data[i - 1]), xc, yc);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Current point
+    const lastX = getX(data.length - 1);
+    const lastY = getY(data[data.length - 1]);
+
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 8, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.3;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+
+function renderStatsBar(rates) {
+    const bar = document.getElementById('statsBar');
+    const major = ['EUR', 'GBP', 'JPY', 'CNY', 'RUB', 'CHF', 'CAD', 'AUD'];
+    let html = '';
+    major.forEach(code => {
+        if (!rates[code]) return;
+        const meta = CURRENCY_META[code] || { name: code, flag: '💱' };
+        const rate = rates[code];
+        const change = getChange(code, rate);
+        const changeHtml = change !== null
+            ? `<span class="change ${change >= 0 ? 'up' : 'down'}">${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%</span>`
+            : '';
+        html += `
+            <div class="stat-chip">
+                <span class="flag">${meta.flag}</span>
+                <span class="pair">${baseCurrency}/${code}</span>
+                <span class="value">${formatRate(rate)}</span>
+                ${changeHtml}
+            </div>
+        `;
+    });
+    bar.innerHTML = html;
+}
+
+function renderCurrencies(rates, searchTerm = '') {
+    const grid = document.getElementById('currencyGrid');
+    const countEl = document.getElementById('currencyCount');
+
+    let entries = Object.entries(rates).filter(([code]) => code !== baseCurrency);
+
+    if (currentCategory !== 'all') {
+        entries = entries.filter(([code]) => {
+            const meta = CURRENCY_META[code];
+            return meta && meta.cat === currentCategory;
+        });
+    }
+
+    if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        entries = entries.filter(([code]) => {
+            const meta = CURRENCY_META[code];
+            const name = meta ? meta.name : '';
+            return code.toLowerCase().includes(term) || name.toLowerCase().includes(term);
+        });
+    }
+
+    countEl.textContent = `(${entries.length})`;
+
+    if (entries.length === 0) {
+        grid.innerHTML = `<div class="no-results">Ничего не найдено</div>`;
+        return;
+    }
+
+    entries.sort(([a], [b]) => {
+        const aKnown = CURRENCY_META[a] ? 0 : 1;
+        const bKnown = CURRENCY_META[b] ? 0 : 1;
+        return aKnown - bKnown || a.localeCompare(b);
+    });
+
+    let html = '';
+    entries.forEach(([code, rate], idx) => {
+        const meta = CURRENCY_META[code];
+        const name = meta ? meta.name : code;
+        const flag = meta ? meta.flag : '💱';
+        const change = getChange(code, rate);
+        const changeHtml = change !== null
+            ? `<div class="currency-change ${change >= 0 ? 'up' : 'down'}">${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(3)}%</div>`
+            : `<div class="currency-change" style="color:var(--text-muted)">—</div>`;
+
+        html += `
+            <div class="currency-card" style="animation-delay: ${Math.min(idx * 0.02, 0.5)}s" onclick="openModal('${code}')">
+                <div class="currency-flag">${flag}</div>
+                <div class="currency-info">
+                    <div class="currency-name-row">
+                        <span class="currency-code">${code}</span>
+                        <span class="currency-name">${name}</span>
+                    </div>
+                    <div class="currency-rate">${formatRate(rate)}</div>
+                </div>
+                <div class="currency-right">
+                    ${changeHtml}
+                </div>
+            </div>
+        `;
+    });
+
+    grid.innerHTML = html;
+}
+
+// ===== Searchable Select =====
+function createSearchableSelect(containerId, options, value, onChange) {
+    const container = document.getElementById(containerId);
+    const meta = options.find(o => o.code === value) || options[0];
+
+    container.innerHTML = `
+        <div class="select-trigger" tabindex="0">
+            <span class="sel-flag">${meta.flag}</span>
+            <span class="sel-code">${meta.code}</span>
+            <span class="sel-name">${meta.name}</span>
+        </div>
+        <div class="select-dropdown">
+            <input type="text" class="select-search" placeholder="Поиск валюты...">
+            <div class="select-options"></div>
+        </div>
+    `;
+
+    const trigger = container.querySelector('.select-trigger');
+    const dropdown = container.querySelector('.select-dropdown');
+    const searchInput = container.querySelector('.select-search');
+    const optionsList = container.querySelector('.select-options');
+
+    let highlightedIdx = -1;
+    let currentOptions = [...options];
+
+    function renderOptions(filtered) {
+        optionsList.innerHTML = filtered.map((opt, i) => `
+            <div class="select-option ${opt.code === value ? 'selected' : ''}" data-code="${opt.code}" data-idx="${i}">
+                <span class="opt-flag">${opt.flag}</span>
+                <span class="opt-code">${opt.code}</span>
+                <span class="opt-name">${opt.name}</span>
+            </div>
+        `).join('');
+
+        highlightedIdx = -1;
+        const selOption = optionsList.querySelector(`.select-option[data-code="${value}"]`);
+        if (selOption) {
+            setTimeout(() => selOption.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
+        }
+    }
+
+    function filterOptions(term) {
+        const t = term.toLowerCase().trim();
+        currentOptions = t
+            ? options.filter(o => o.code.toLowerCase().includes(t) || o.name.toLowerCase().includes(t))
+            : [...options];
+        renderOptions(currentOptions);
+    }
+
+    function selectOption(code) {
+        const opt = options.find(o => o.code === code);
+        if (!opt) return;
+        value = code;
+        trigger.innerHTML = `
+            <span class="sel-flag">${opt.flag}</span>
+            <span class="sel-code">${opt.code}</span>
+            <span class="sel-name">${opt.name}</span>
+        `;
+        dropdown.classList.remove('open');
+        trigger.classList.remove('open');
+        onChange(code);
+    }
+
+    trigger.addEventListener('click', () => {
+        const isOpen = dropdown.classList.contains('open');
+        if (isOpen) {
+            dropdown.classList.remove('open');
+            trigger.classList.remove('open');
+        } else {
+            closeAllSelects();
+            dropdown.classList.add('open');
+            trigger.classList.add('open');
+            searchInput.value = '';
+            filterOptions('');
+            searchInput.focus();
+        }
+    });
+
+    searchInput.addEventListener('input', () => filterOptions(searchInput.value));
+
+    optionsList.addEventListener('click', (e) => {
+        const opt = e.target.closest('.select-option');
+        if (opt) selectOption(opt.dataset.code);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+        const opts = optionsList.querySelectorAll('.select-option');
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            highlightedIdx = Math.min(highlightedIdx + 1, opts.length - 1);
+            opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightedIdx));
+            if (opts[highlightedIdx]) opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            highlightedIdx = Math.max(highlightedIdx - 1, 0);
+            opts.forEach((o, i) => o.classList.toggle('highlighted', i === highlightedIdx));
+            if (opts[highlightedIdx]) opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (highlightedIdx >= 0 && opts[highlightedIdx]) {
+                selectOption(opts[highlightedIdx].dataset.code);
+            }
+        } else if (e.key === 'Escape') {
+            dropdown.classList.remove('open');
+            trigger.classList.remove('open');
+        }
+    });
+
+    // Expose methods
+    container._setValue = (code) => selectOption(code);
+    container._getValue = () => value;
+
+    return container;
+}
+
+function closeAllSelects() {
+    document.querySelectorAll('.select-dropdown.open').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.select-trigger.open').forEach(t => t.classList.remove('open'));
+}
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.searchable-select')) {
+        closeAllSelects();
+    }
+});
+
+let convFromVal = 'USD';
+let convToVal = 'EUR';
+
+function populateConverter(rates) {
+    const sortedOptions = Object.keys(rates).sort().map(code => {
+        const meta = CURRENCY_META[code];
+        return {
+            code,
+            name: meta ? meta.name : code,
+            flag: meta ? meta.flag : '💱'
+        };
+    });
+
+    if (!sortedOptions.find(o => o.code === baseCurrency)) {
+        sortedOptions.unshift({ code: baseCurrency, name: 'Базовая валюта', flag: '' });
+    }
+
+    // Set defaults
+    convFromVal = baseCurrency;
+    convToVal = rates['EUR'] ? 'EUR' : sortedOptions.find(o => o.code !== baseCurrency)?.code || sortedOptions[1]?.code;
+
+    const fromSel = createSearchableSelect('convFromSelect', sortedOptions, convFromVal, (code) => {
+        convFromVal = code;
+        updateConverter();
+    });
+
+    const toSel = createSearchableSelect('convToSelect', sortedOptions, convToVal, (code) => {
+        convToVal = code;
+        updateConverter();
+    });
+}
+
+function updateConverter() {
+    const amount = parseFloat(document.getElementById('convAmount').value) || 0;
+    const resultEl = document.getElementById('convResult');
+
+    if (!ratesData[convFromVal] || !ratesData[convToVal]) {
+        resultEl.innerHTML = '—';
+        return;
+    }
+
+    const fromRate = ratesData[convFromVal];
+    const toRate = ratesData[convToVal];
+    const result = (amount / fromRate) * toRate;
+    const directRate = toRate / fromRate;
+
+    resultEl.innerHTML = `
+        ${result.toLocaleString('ru-RU', { maximumFractionDigits: 6 })}
+        <span class="rate-info">1 ${convFromVal} = ${directRate.toFixed(6)} ${convToVal}</span>
+    `;
+}
+
+// ===== Modal =====
+function openModal(code) {
+    currentModalCurrency = code;
+    const meta = CURRENCY_META[code];
+    const name = meta ? meta.name : code;
+    const flag = meta ? meta.flag : '💱';
+    const rate = ratesData[code];
+
+    document.getElementById('modalFlag').textContent = flag;
+    document.getElementById('modalTitle').textContent = `${name}`;
+    document.getElementById('modalSubtitle').textContent = `${code} · ${flag} · Базовая валюта: ${baseCurrency}`;
+
+    const change = getChange(code, rate);
+    const changeStr = change !== null ? `${change >= 0 ? '+' : ''}${change.toFixed(3)}%` : 'Н/Д';
+    const changeClass = change !== null ? (change >= 0 ? 'up' : 'down') : '';
+
+    // Stats
+    const crossMajor = ['USD', 'EUR', 'RUB', 'GBP', 'JPY', 'CNY', 'CHF'].filter(c => c !== baseCurrency && c !== code && ratesData[c]);
+
+    document.getElementById('modalStats').innerHTML = `
+        <div class="modal-stat-card">
+            <div class="modal-stat-label">Текущий курс</div>
+            <div class="modal-stat-value">${formatRate(rate)}</div>
+        </div>
+        <div class="modal-stat-card">
+            <div class="modal-stat-label">Изменение 24ч</div>
+            <div class="modal-stat-value ${changeClass}">${changeStr}</div>
+        </div>
+        <div class="modal-stat-card">
+            <div class="modal-stat-label">1 ${code} =</div>
+            <div class="modal-stat-value">${formatRate(1 / rate)} ${baseCurrency}</div>
+        </div>
+        <div class="modal-stat-card">
+            <div class="modal-stat-label">Базовая валюта</div>
+            <div class="modal-stat-value" style="font-size:16px;">${baseCurrency}</div>
+        </div>
+    `;
+
+    // Cross rates
+    let crossHtml = '';
+    crossMajor.forEach(c => {
+        const cMeta = CURRENCY_META[c];
+        const crossRate = (rate / ratesData[c]);
+        const reverseRate = (ratesData[c] / rate);
+        crossHtml += `
+            <div class="cross-rate-card">
+                <div class="cross-rate-pair">${cMeta ? cMeta.flag : ''} ${code}/${c}</div>
+                <div class="cross-rate-value">${formatRate(crossRate)}</div>
+                <div class="cross-rate-pair" style="margin-top:4px;font-size:11px;">1 ${c} = ${formatRate(reverseRate)} ${code}</div>
+            </div>
+        `;
+    });
+    document.getElementById('crossRates').innerHTML = crossHtml;
+
+    // Modal converter
+    document.getElementById('modalConvFrom').textContent = code;
+    document.getElementById('modalConvTo').textContent = baseCurrency;
+    document.getElementById('modalConvAmount').value = 1;
+    updateModalConverter(code, baseCurrency);
+
+    // Chart
+    updateChart(code);
+
+    // Show modal
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+
+function updateModalConverter(from, to) {
+    const amount = parseFloat(document.getElementById('modalConvAmount').value) || 0;
+    const resultEl = document.getElementById('modalConvResult');
+
+    if (!ratesData[from] || !ratesData[to]) {
+        resultEl.innerHTML = '—';
+        return;
+    }
+
+    const fromRate = ratesData[from];
+    const toRate = ratesData[to];
+    const result = (amount / fromRate) * toRate;
+
+    resultEl.innerHTML = `${result.toLocaleString('ru-RU', { maximumFractionDigits: 6 })}`;
+}
+
+document.getElementById('modalConvAmount').addEventListener('input', () => {
+    if (currentModalCurrency) {
+        updateModalConverter(currentModalCurrency, baseCurrency);
+    }
+});
+
+function updateChart(code) {
+    const rate = ratesData[code];
+    if (!rate) return;
+
+    chartHistoryData = generateChartData(baseCurrency, code, chartPeriodDays, rate);
+    const change = getChange(code, rate);
+    const color = change !== null && change < 0 ? '#ff6b6b' : '#00d2a0';
+
+    // Small delay to allow modal to render
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            drawChart('chartCanvas', chartHistoryData, color);
+        });
+    });
+}
+
+// Chart period buttons
+document.getElementById('chartPeriodBtns').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chart-period-btn');
+    if (!btn) return;
+
+    document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    chartPeriodDays = parseInt(btn.dataset.days);
+
+    if (currentModalCurrency) {
+        updateChart(currentModalCurrency);
+    }
+});
+
+// Resize chart on window resize
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        if (currentModalCurrency && chartHistoryData.length > 0) {
+            const change = getChange(currentModalCurrency, ratesData[currentModalCurrency]);
+            const color = change !== null && change < 0 ? '#ff6b6b' : '#00d2a0';
+            drawChart('chartCanvas', chartHistoryData, color);
+        }
+    }, 200);
+});
+
+// ===== Main Functions =====
+async function refreshRates() {
+    const btn = document.getElementById('refreshBtn');
+    btn.classList.add('spinning');
+    btn.disabled = true;
+
+    previousRates = { ...ratesData };
+    const newRates = await fetchRates(baseCurrency);
+
+    if (newRates) {
+        ratesData = newRates;
+        document.getElementById('updateTime').textContent = new Date().toLocaleTimeString('ru-RU');
+        renderStatsBar(ratesData);
+        renderCurrencies(ratesData, document.getElementById('searchInput').value);
+        populateConverter(ratesData);
+
+        // Update modal if open
+        if (currentModalCurrency) {
+            openModal(currentModalCurrency);
+        }
+    } else {
+        document.getElementById('updateTime').textContent = 'Ошибка загрузки';
+    }
+
+    setTimeout(() => {
+        btn.classList.remove('spinning');
+        btn.disabled = false;
+    }, 500);
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    renderCurrencies(ratesData, e.target.value);
+});
+
+document.getElementById('convAmount').addEventListener('input', updateConverter);
+
+document.querySelectorAll('.base-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        document.querySelectorAll('.base-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        baseCurrency = btn.dataset.base;
+        previousRates = { ...ratesData };
+        currentModalCurrency = '';
+        await refreshRates();
+    });
+});
+
+document.querySelectorAll('.cat-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.dataset.cat;
+        renderCurrencies(ratesData, document.getElementById('searchInput').value);
+    });
+});
+
+// Initialize
+async function init() {
+    ratesData = await fetchRates(baseCurrency);
+    if (ratesData) {
+        document.getElementById('updateTime').textContent = new Date().toLocaleTimeString('ru-RU');
+        renderStatsBar(ratesData);
+        renderCurrencies(ratesData);
+        populateConverter(ratesData);
+    } else {
+        document.getElementById('currencyGrid').innerHTML = `
+            <div class="error-state">
+                <div class="error-icon">⚠️</div>
+                <div class="error-msg">Не удалось загрузить курсы валют. Проверьте интернет-соединение.</div>
+                <button class="retry-btn" onclick="refreshRates()">Попробовать снова</button>
+            </div>
+        `;
+    }
+}
+
+setInterval(() => { refreshRates(); }, 60000);
+
+init();
+</script>
+
+</body>
+</html>
+

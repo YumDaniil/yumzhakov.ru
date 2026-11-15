@@ -1,0 +1,16 @@
+.footer {
+  padding: 0 clamp(22px, 5vw, 80px) clamp(26px, 4vh, 44px);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}

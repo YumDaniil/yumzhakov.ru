@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DLab — лаборатория проектов</title>
+<meta name="description" content="DLab — проекты для macOS: мониторинг, утилиты, игры и эксперименты. Скачивайте приложения лаборатории.">
+<link rel="icon" href="./favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script type="module">
+(function(){const t=document.createElement("link").relList;if(t&&t.supports&&t.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))i(r);new MutationObserver(r=>{for(const s of r)if(s.type==="childList")for(const n of s.addedNodes)n.tagName==="LINK"&&n.rel==="modulepreload"&&i(n)}).observe(document,{childList:!0,subtree:!0});function o(r){const s={};return r.integrity&&(s.integrity=r.integrity),r.referrerPolicy&&(s.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?s.credentials="include":r.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function i(r){if(r.ep)return;r.ep=!0;const s=o(r);fetch(r.href,s)}})();function E(){const e=document.getElementById("preloader");if(!e)return;const t=document.getElementById("plFill"),o=document.getElementById("plPct");let i=0;const r=()=>{if(i+=Math.random()*14+5,i>=100){i=100,t.style.width="100%",o.textContent="100%",setTimeout(()=>e.classList.add("done"),320);return}t.style.width=i+"%",o.textContent=Math.floor(i)+"%",setTimeout(r,90+Math.random()*120)};setTimeout(r,200),setTimeout(()=>e.classList.add("done"),2600)}function L(){const e=document.getElementById("particles");if(!e)return;const t=e.getContext("2d");let o,i,r=[],s=-9999,n=-9999;const c=matchMedia("(prefers-reduced-motion: reduce)").matches;function m(){o=e.width=innerWidth,i=e.height=innerHeight;const a=Math.min(110,Math.floor(o*i/16e3));r=Array.from({length:a},()=>({x:Math.random()*o,y:Math.random()*i,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.6+.4,hue:Math.random()<.5?"0,255,163":"0,212,255"}))}function u(){t.clearRect(0,0,o,i);for(const a of r){a.x+=a.vx,a.y+=a.vy,(a.x<0||a.x>o)&&(a.vx*=-1),(a.y<0||a.y>i)&&(a.vy*=-1);const d=a.x-s,l=a.y-n,p=Math.hypot(d,l);p<130&&(a.x+=d/p*.9,a.y+=l/p*.9),t.beginPath(),t.arc(a.x,a.y,a.r,0,7),t.fillStyle=`rgba(${a.hue},.8)`,t.fill()}for(let a=0;a<r.length;a++)for(let d=a+1;d<r.length;d++){const l=r[a],p=r[d],v=Math.hypot(l.x-p.x,l.y-p.y);v<120&&(t.beginPath(),t.moveTo(l.x,l.y),t.lineTo(p.x,p.y),t.strokeStyle=`rgba(0,255,163,${(1-v/120)*.14})`,t.lineWidth=1,t.stroke())}requestAnimationFrame(u)}addEventListener("resize",m),addEventListener("mousemove",a=>{s=a.clientX,n=a.clientY}),m(),c||u()}function x(){const e=document.getElementById("cDot"),t=document.getElementById("cRing");if(!e||!t||matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let o=innerWidth/2,i=innerHeight/2,r=o,s=i;addEventListener("mousemove",n=>{o=n.clientX,i=n.clientY,e.style.transform=`translate(${o}px,${i}px) translate(-50%,-50%)`}),(function n(){r+=(o-r)*.16,s+=(i-s)*.16,t.style.transform=`translate(${r}px,${s}px) translate(-50%,-50%)`,requestAnimationFrame(n)})(),document.querySelectorAll("a,button,.project-card,input").forEach(n=>{n.addEventListener("mouseenter",()=>t.classList.add("hovering")),n.addEventListener("mouseleave",()=>t.classList.remove("hovering"))})}function T(){const e=new IntersectionObserver(t=>{t.forEach(o=>{o.isIntersecting&&(o.target.classList.add("visible"),e.unobserve(o.target))})},{threshold:.12});document.querySelectorAll(".reveal").forEach(t=>e.observe(t))}function $(){const e=new IntersectionObserver(t=>{t.forEach(o=>{if(!o.isIntersecting)return;const i=o.target,r=+i.dataset.count,s=performance.now(),n=1400;(function c(m){const u=Math.min((m-s)/n,1),a=1-Math.pow(1-u,3);i.textContent=Math.round(r*a),u<1&&requestAnimationFrame(c)})(s),e.unobserve(i)})},{threshold:.6});document.querySelectorAll("[data-count]").forEach(t=>e.observe(t))}function A(){const e=document.getElementById("termBody");if(!e)return;const t=[{pr:"➜",cm:" dlab init",dim:"   # запуск лаборатории"},{pr:"➜",cm:" dlab scan",dim:"  # поиск проектов"},{ok:"✓ 20+ проектов найдено",dim:""},{ok:"✓ 3 готовы к запуску",dim:""},{pr:"➜",cm:" dlab run DevPulse",dim:" # запуск монитора"},{ok:"● DevPulse запущен · CPU 34% · RAM 6.1 ГБ",dim:""},{pr:"➜",cm:" dlab update --all",dim:" # обновление"},{ok:"✓ все проекты актуальны",dim:""},{pr:"➜",cm:" dlab status",dim:"   # состояние хаба"},{ok:"● лаборатория работает стабильно",dim:""},{pr:"➜",cm:"",dim:""}];let o=0,i=0;e.innerHTML="";function r(){if(o>=t.length)return;const n=t[o],c=document.createElement("div");c.className="ln",e.appendChild(c);let m="";function u(){if(typeof n.cm=="string"&&i<n.cm.length)m+=n.cm[i++],c.innerHTML=`<span class="pr">${n.pr}</span> <span class="cm">${m}</span><span class="term-cursor"></span>${n.dim?`<span class="dim">${n.dim}</span>`:""}`,setTimeout(u,34+Math.random()*46);else{const a=o===t.length-1;c.innerHTML=`<span class="pr">${n.pr||""}</span> <span class="cm">${n.cm||""}</span>${n.dim?`<span class="dim">${n.dim}</span>`:""}${n.ok?` <span class="ok">${n.ok}</span>`:""}${a?'<span class="term-cursor"></span>':""}`,i=0,o++,a||setTimeout(r,180)}}u()}const s=new IntersectionObserver(n=>{n.forEach(c=>{c.isIntersecting&&(r(),s.disconnect())})},{threshold:.3});s.observe(e)}function k(){document.querySelectorAll("[data-tilt]").forEach(e=>{if(matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;let t=null;e.addEventListener("mousemove",o=>{t||(t=requestAnimationFrame(()=>{const i=e.getBoundingClientRect(),r=(o.clientX-i.left)/i.width,s=(o.clientY-i.top)/i.height;e.style.transform=`perspective(800px) rotateX(${(s-.5)*-7}deg) rotateY(${(r-.5)*9}deg) translateY(-5px)`,e.style.setProperty("--mx",`${r*100}%`),e.style.setProperty("--my",`${s*100}%`),t=null}))}),e.addEventListener("mouseleave",()=>{e.style.transform="perspective(800px) rotateX(0) rotateY(0)"})})}function S(){const e=document.getElementById("sparkLine"),t=document.getElementById("sparkArea"),o=document.getElementById("cpuVal"),i=document.getElementById("ramVal"),r=document.getElementById("gpuVal");if(!e||!t||!o||!i||!r)return;let s=Array.from({length:60},()=>20+Math.random()*30);const n=300,c=64;function m(){s.push(Math.random()*55+12),s.shift();const a=s.map((d,l)=>[l/(s.length-1)*n,c-d/100*c]).map((d,l)=>(l?"L":"M")+d[0].toFixed(1)+" "+d[1].toFixed(1)).join(" ");e.setAttribute("d",a),t.setAttribute("d",a+" L"+n+" "+c+" L0 "+c+" Z"),o.textContent=Math.round(s[s.length-1])+"%",i.textContent=Math.round(38+Math.random()*10)+"%",r.textContent=Math.round(20+Math.random()*40)+"%"}m(),matchMedia("(prefers-reduced-motion: reduce)").matches||setInterval(m,900)}const w="https://dlabhub.ru/DLab.app.zip",I="https://youtube.com/@dlabhub",P="https://t.me/dlabhub";function B(){document.querySelectorAll("[data-download]").forEach(e=>{e.setAttribute("href",w)})}const y={youtube:I,telegram:P};function C(){document.querySelectorAll("[data-social]").forEach(e=>{const t=e.dataset.social;y[t]&&e.setAttribute("href",y[t])})}function O(){const e=document.getElementById("particles");if(!e||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const t=e.getContext("2d");addEventListener("click",o=>{const i=Array.from({length:14},()=>({x:o.clientX,y:o.clientY,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7-2,life:1,r:Math.random()*3+1.5,hue:Math.random()<.5?"0,255,163":"0,212,255"}));(function r(){let s=!1;t.globalCompositeOperation="lighter";for(const n of i)n.x+=n.vx,n.y+=n.vy,n.vy+=.18,n.life-=.022,!(n.life<=0)&&(s=!0,t.beginPath(),t.arc(n.x,n.y,n.r*n.life,0,7),t.fillStyle=`rgba(${n.hue},${n.life})`,t.fill());t.globalCompositeOperation="source-over",s&&requestAnimationFrame(r)})()})}function q(){const e=document.getElementById("toTop");if(!e)return;const t=e.querySelector("circle"),o=2*Math.PI*24;addEventListener("scroll",()=>{const i=scrollY/(document.documentElement.scrollHeight-innerHeight);t.style.strokeDashoffset=o*(1-i),e.classList.toggle("show",scrollY>500)},{passive:!0}),e.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}))}function R(){const e=document.getElementById("nav");e&&addEventListener("scroll",()=>e.classList.toggle("scrolled",scrollY>30),{passive:!0})}const g="track.php";function f(){return{type:"pageview",page:location.pathname.split("/").pop()||"index.html",ref:document.referrer?new URL(document.referrer).hostname:"",ua:navigator.userAgent,screen:`${screen.width}x${screen.height}`,lang:navigator.language||"",tz:(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return""}})(),cs:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",conn:navigator.connection&&navigator.connection.effectiveType||"",viewport:`${innerWidth}x${innerHeight}`,dur:0}}function h(e){try{navigator.sendBeacon(g,new Blob([JSON.stringify(e)],{type:"application/json"}))}catch{fetch(g,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(e),keepalive:!0}).catch(()=>{})}}function D(){h(f()),document.addEventListener("click",o=>{o.target.closest("[data-download], .dl-big-btn, .btn-primary")&&h({...f(),type:"download"})});const e=Date.now(),t=()=>{const o=f();o.type="pageview_end",o.dur=Math.round((Date.now()-e)/1e3),h(o)};document.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&t()}),addEventListener("pagehide",t)}const H=[{name:"Ethernet Speed Test",icon:"⚡",desc:"Тест скорости сети: замеры и история результатов в удобном интерфейсе."},{name:"Flow",icon:"✅",desc:"Таск-менеджер: задачи, свои списки и быстрый ввод с клавиатуры."}],j=[{name:"DevPulse",icon:"📊",desc:"Системный монитор: CPU, RAM, GPU, диск, батарея и температуры в реальном времени."},{name:"Tempers",icon:"🌡️",desc:"Термо-монитор в меню-баре: температуры, вентиляторы и нагрузка на чипы."},{name:"NAnalit",icon:"📈",desc:"Аналитика Mac: метрики системы, история по JSONL и наглядные графики."},{name:"EarBack",icon:"🎵",desc:"Фоновая музыка: десятки процедурно-генерируемых треков для работы и отдыха."}],F=["DevPulse","Tempers","NAnalit","Flow","EarBack","Speed Test"];function M(e){return`
+    <div class="project-card reveal zoom" data-tilt>
+      <div class="pc-top">
+        <div class="pc-ico">${e.icon}</div>
+        <span class="pc-status mac">macOS</span>
+      </div>
+      <div class="pc-title">${e.name}</div>
+      <div class="pc-desc">${e.desc}</div>
+      <div class="pc-more">В хабе <span class="arr">→</span></div>
+      <div class="pc-more-line"></div>
+    </div>`}function N(){const e=document.querySelector('[data-projects="ready"]'),t=document.querySelector('[data-projects="dev"]');e&&(e.innerHTML=H.map(M).join("")),t&&(t.innerHTML=j.map(M).join("")+`
+    <div class="pc-plus reveal zoom" data-tilt>
+      <div class="pc-plus-in">
+        <div class="big">🧪</div>
+        <div class="t1">и ещё больше — в разработке</div>
+        <div class="t2">Новые проекты появляются постоянно. Скачайте хаб, чтобы не пропустить.</div>
+      </div>
+    </div>`)}function Y(){const e=document.querySelector("[data-marquee]");if(!e)return;const t=F.map(o=>`<span>${o}</span><span class="sep">✦</span>`).join("");e.innerHTML=`<div class="marquee-item">${t}</div><div class="marquee-item">${t}</div>`}function b(){N(),Y(),E(),L(),x(),T(),$(),A(),k(),S(),B(),C(),O(),q(),R(),D()}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",b):b();
+
+</script>
+  <style>
+:root{--bg: #04070d;--bg2: #070d18;--surface: rgba(255, 255, 255, .03);--surface2: rgba(255, 255, 255, .055);--line: rgba(255, 255, 255, .09);--ink: #eaf2ff;--muted: #93a5c9;--accent: #00ffa3;--accent2: #00d4ff;--violet: #a06bff;--grad: linear-gradient(120deg, var(--accent), var(--accent2));--grad-text: linear-gradient(120deg, #00ffa3 0%, #00d4ff 50%, #a06bff 100%);--radius: 18px;--shadow: 0 20px 60px rgba(0, 0, 0, .5);--glow: 0 0 40px rgba(0, 255, 163, .25);--font-head: "Space Grotesk", system-ui, -apple-system, sans-serif;--font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;--ease: cubic-bezier(.22, 1, .36, 1)}*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}html,body{overflow-x:clip}body{background:var(--bg);color:var(--ink);font-family:var(--font-head);line-height:1.6;-webkit-font-smoothing:antialiased}::selection{background:#00ffa340;color:#fff}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}.container{width:min(1160px,92%);margin-inline:auto}section{position:relative}@keyframes grad-shift{to{background-position:200% 0}}@keyframes shimmer{0%{left:-80%}55%,to{left:130%}}@keyframes rise-in{to{opacity:1;transform:translateY(0)}}@keyframes pulse-dot{0%{box-shadow:0 0 #00ffa38c}70%{box-shadow:0 0 0 10px #00ffa300}to{box-shadow:0 0 #00ffa300}}@keyframes tag-float{0%,to{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes dl-bob{0%,to{transform:translateY(0)}50%{transform:translateY(4px)}}.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}.cursor-dot{width:6px;height:6px;background:var(--accent);box-shadow:0 0 12px var(--accent)}.cursor-ring{width:34px;height:34px;border:1.5px solid rgba(0,255,163,.55);transition:width .25s var(--ease),height .25s var(--ease),border-color .25s,background .25s}.cursor-ring.hovering{width:58px;height:58px;border-color:#00ffa3e6;background:#00ffa314}@media(pointer:coarse){.cursor-dot,.cursor-ring{display:none}}@media(prefers-reduced-motion:reduce){.cursor-dot,.cursor-ring{display:none}}@media(pointer:fine)and (prefers-reduced-motion:no-preference){*{cursor:none!important}}#preloader{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .7s var(--ease),visibility .7s}#preloader.done{opacity:0;visibility:hidden;pointer-events:none}.pl-logo{display:flex;align-items:center;gap:14px;font-size:44px;font-weight:700;letter-spacing:2px}.pl-logo .flask{display:inline-block;animation:pl-flask 1.2s var(--ease) infinite alternate}.pl-logo .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad-shift 2.5s linear infinite}@keyframes pl-flask{0%{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-10px) rotate(8deg)}}.pl-bar{width:min(280px,70vw);height:4px;border-radius:99px;background:#ffffff14;overflow:hidden}.pl-bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .25s var(--ease)}.pl-pct{font-family:var(--font-mono);font-size:14px;color:var(--muted);letter-spacing:3px}.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.28;pointer-events:none;z-index:0;will-change:transform}.orb-1{width:560px;height:560px;background:radial-gradient(circle,#00ffa3,transparent 65%);top:-180px;left:-140px;animation:orb-drift 16s ease-in-out infinite alternate}.orb-2{width:520px;height:520px;background:radial-gradient(circle,#00d4ff,transparent 65%);top:30%;right:-220px;animation:orb-drift 20s ease-in-out infinite alternate-reverse}.orb-3{width:460px;height:460px;background:radial-gradient(circle,#a06bff,transparent 65%);bottom:-160px;left:28%;animation:orb-drift 24s ease-in-out infinite alternate}@keyframes orb-drift{0%{transform:translate(0) scale(1)}to{transform:translate(70px,50px) scale(1.15)}}.grid-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(0,255,163,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,163,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%)}#particles{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none}nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:18px 0;transition:all .4s var(--ease)}nav.scrolled{padding:10px 0;background:#04070dbf;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.nav-inner{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:1px}.logo .flask{display:inline-block;transition:transform .5s var(--ease)}.logo:hover .flask{transform:rotate(-12deg) scale(1.15)}.logo .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad-shift 4s linear infinite}.nav-links{display:flex;gap:34px;align-items:center}.nav-links a{font-size:14.5px;color:var(--muted);position:relative;transition:color .3s}.nav-links a:after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:2px;background:var(--grad);border-radius:2px;transition:width .35s var(--ease)}.nav-links a:hover{color:var(--ink)}.nav-links a:hover:after{width:100%}.nav-links a.current{color:var(--ink)}.nav-links a.current:after{width:100%}.nav-cta{font-size:14px;font-weight:600;padding:9px 20px;border-radius:99px;color:#03130c;background:var(--grad);position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 28px #00ffa366}.nav-cta:before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skew(-20deg);animation:shimmer 2.8s ease-in-out infinite}@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}#hero{min-height:100svh;display:flex;align-items:center;position:relative;z-index:1;padding:120px 0 80px}.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}.badge{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-family:var(--font-mono);font-size:12.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);opacity:0;transform:translateY(18px);animation:rise-in .8s var(--ease) .15s forwards}.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse-dot 2s infinite}.hero-title{font-size:clamp(44px,7vw,86px);line-height:1.03;font-weight:700;letter-spacing:-2px;margin:26px 0 22px}.hero-title .word{display:inline-block;overflow:hidden;vertical-align:bottom}.hero-title .word span{display:inline-block;transform:translateY(115%);animation:word-up .9s var(--ease) forwards}.hero-title .word:nth-child(2) span{animation-delay:.12s}.hero-title .word:nth-child(3) span{animation-delay:.24s}.hero-title .word:nth-child(4) span{animation-delay:.36s}@keyframes word-up{to{transform:translateY(0)}}.hero-title .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:220% 100%;animation:grad-shift 5s linear infinite}.hero-sub{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:520px;margin-bottom:38px;opacity:0;transform:translateY(22px);animation:rise-in .8s var(--ease) .55s forwards}.hero-actions{display:flex;gap:16px;flex-wrap:wrap;opacity:0;transform:translateY(22px);animation:rise-in .8s var(--ease) .7s forwards}.btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:17px 32px;border-radius:14px;font-weight:600;font-size:16.5px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .3s;will-change:transform;overflow:hidden;border:none}.btn-primary{color:#03130c;background:var(--grad);background-size:180% 100%;box-shadow:0 10px 40px #00ffa34d}.btn-primary:before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skew(-20deg);animation:shimmer 2.6s ease-in-out infinite}.btn-primary:hover{box-shadow:0 14px 54px #00ffa380;transform:translateY(-3px)}.btn-primary:active{transform:translateY(-1px) scale(.98)}.btn-primary .dl-ic{animation:dl-bob 1.6s ease-in-out infinite}.btn-ghost{color:var(--ink);background:var(--surface2);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.btn-ghost:hover{border-color:#00d4ff80;box-shadow:0 0 30px #00d4ff26;transform:translateY(-3px)}.hero-stats{display:flex;gap:44px;margin-top:52px;flex-wrap:wrap;opacity:0;transform:translateY(22px);animation:rise-in .8s var(--ease) .85s forwards}.stat .num{font-size:34px;font-weight:700;font-family:var(--font-mono);background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}.stat .lbl{font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.hero-visual{position:relative;perspective:1200px;opacity:0;transform:translateY(30px);animation:rise-in 1s var(--ease) .8s forwards}.window{background:linear-gradient(160deg,#0d1422eb,#070c16f5);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);transform:rotateY(-8deg) rotateX(4deg);animation:float 7s ease-in-out infinite;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}@keyframes float{0%,to{transform:rotateY(-8deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(-8deg) rotateX(4deg) translateY(-16px)}}.win-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}.win-bar .d{width:11px;height:11px;border-radius:50%}.win-bar .d1{background:#ff5f57}.win-bar .d2{background:#febc2e}.win-bar .d3{background:#28c840}.win-bar .t{margin-left:10px;font-family:var(--font-mono);font-size:12px;color:var(--muted)}.win-body{display:grid;grid-template-columns:150px 1fr;min-height:330px}.win-side{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:8px}.win-side .it{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);padding:8px 10px;border-radius:9px;transition:all .3s;position:relative;overflow:hidden}.win-side .it.active{color:var(--ink);background:#00ffa31a}.win-side .it.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);animation:side-pulse 2s ease-in-out infinite}@keyframes side-pulse{0%,to{opacity:1}50%{opacity:.3}}.win-side .it .ico{width:16px;text-align:center}.win-main{padding:20px;display:flex;flex-direction:column;gap:14px}.win-row{display:flex;gap:12px}.win-card{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;transition:transform .4s var(--ease),border-color .4s}.win-card:hover{transform:translateY(-4px);border-color:#00ffa366}.win-card .w-label{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.win-card .w-val{font-family:var(--font-mono);font-size:22px;font-weight:700}.win-card .bar{height:5px;border-radius:99px;background:#ffffff12;margin-top:10px;overflow:hidden}.win-card .bar i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;animation:bar-grow 2.4s var(--ease) infinite alternate}.win-card:nth-child(2) .bar i{animation-delay:.6s}.win-card:nth-child(3) .bar i{animation-delay:1.2s}@keyframes bar-grow{0%{width:12%}to{width:88%}}.win-chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;flex:1.4;display:flex;flex-direction:column;gap:8px}.win-chart .w-label{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.win-chart svg{width:100%;height:64px}.win-chart .spark{stroke:url(#sparkGrad);stroke-width:2.2;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(0,255,163,.5))}.win-chart .spark-area{fill:url(#sparkFill);opacity:.5}.win-tasks{display:flex;flex-wrap:wrap;gap:7px}.win-tasks .tag{font-family:var(--font-mono);font-size:10.5px;color:var(--accent2);background:#00d4ff14;border:1px solid rgba(0,212,255,.25);padding:4px 10px;border-radius:99px;animation:tag-float 3.5s ease-in-out infinite}.win-tasks .tag:nth-child(2){animation-delay:.5s;color:var(--accent);border-color:#00ffa340;background:#00ffa312}.win-tasks .tag:nth-child(3){animation-delay:1s;color:#ffb86b;border-color:#ffb86b4d;background:#ffb86b12}.win-tasks .tag:nth-child(4){animation-delay:1.5s;color:var(--violet);border-color:#a06bff4d;background:#a06bff12}.hero-scroll{position:absolute;bottom:-70px;left:50%;transform:translate(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-family:var(--font-mono);font-size:11px;letter-spacing:3px;text-transform:uppercase}.mouse{width:24px;height:38px;border:1.5px solid var(--muted);border-radius:14px;display:flex;justify-content:center;padding-top:7px}.mouse i{width:3px;height:8px;border-radius:3px;background:var(--accent);animation:wheel 1.6s ease-in-out infinite}@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}to{opacity:0}}.marquee{position:relative;z-index:1;border-block:1px solid var(--line);background:#070d1899;padding:20px 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.marquee-track{display:flex;gap:52px;width:max-content;animation:marquee 30s linear infinite;will-change:transform}.marquee:hover .marquee-track{animation-play-state:paused}@keyframes marquee{to{transform:translate(-50%)}}.marquee-item{display:flex;align-items:center;gap:52px;font-size:17px;font-weight:600;color:var(--muted);white-space:nowrap;letter-spacing:2px;text-transform:uppercase}.marquee-item .sep{color:var(--accent);font-size:13px;text-shadow:0 0 12px var(--accent)}.marquee-item:hover{color:var(--ink)}.section{padding:130px 0;z-index:1}.sec-head{max-width:640px;margin-bottom:64px}.sec-kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:14px;margin-bottom:18px}.sec-kicker:before{content:"";width:38px;height:1.5px;background:var(--grad)}.sec-title{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-1.5px;line-height:1.12;margin-bottom:18px}.sec-title .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad-shift 6s linear infinite}.sec-sub{color:var(--muted);font-size:16.5px}.reveal{opacity:0;transform:translateY(44px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.reveal.from-left{transform:translate(-56px)}.reveal.from-right{transform:translate(56px)}.reveal.zoom{transform:scale(.88)}.reveal.blur{filter:blur(12px);transform:translateY(30px)}.reveal.visible{opacity:1;transform:none;filter:none}.reveal-delay-1{transition-delay:.12s}.reveal-delay-2{transition-delay:.24s}.reveal-delay-3{transition-delay:.36s}.reveal-delay-4{transition-delay:.48s}.page-head{max-width:760px;margin:0 auto;text-align:center;padding:170px 0 30px}.page-head .sec-kicker{justify-content:center}.page-head .sec-kicker:before{display:none}.page-head .sec-sub{margin-inline:auto}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.about-text p{color:var(--muted);font-size:16.5px;margin-bottom:18px}.about-text strong{color:var(--ink);font-weight:600}.about-list{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:14px}.about-list li{display:flex;align-items:center;gap:14px;color:var(--ink);font-size:15.5px}.about-list .ck{flex:none;width:26px;height:26px;border-radius:8px;background:#00ffa31f;border:1px solid rgba(0,255,163,.35);display:grid;place-items:center;color:var(--accent);transition:transform .3s var(--ease)}.about-list li:hover .ck{transform:scale(1.15) rotate(-6deg)}.terminal{background:linear-gradient(165deg,#0a1120,#060b16);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow),0 0 60px #00d4ff12;overflow:hidden;position:relative;transform:rotate(1.5deg);transition:transform .5s var(--ease)}.terminal:hover{transform:rotate(0) scale(1.015)}.term-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:#ffffff05}.term-bar .d{width:10px;height:10px;border-radius:50%}.term-bar .d1{background:#ff5f57}.term-bar .d2{background:#febc2e}.term-bar .d3{background:#28c840}.term-bar .t{margin-left:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}.term-body{padding:20px 22px;font-family:var(--font-mono);font-size:13px;line-height:1.9;min-height:250px}.term-body .ln{opacity:0;animation:term-in .45s var(--ease) forwards}@keyframes term-in{0%{opacity:0;transform:translate(-10px)}to{opacity:1;transform:none}}.term-body .pr{color:var(--accent)}.term-body .cm{color:var(--ink)}.term-body .ok{color:var(--accent2)}.term-body .dim{color:#5c6f94}.term-cursor{display:inline-block;width:9px;height:16px;background:var(--accent);vertical-align:middle;animation:term-blink 1s steps(2) infinite;box-shadow:0 0 10px var(--accent)}@keyframes term-blink{0%,49%{opacity:1}50%,to{opacity:0}}.proj-group{margin-bottom:60px}.proj-group:last-child{margin-bottom:0}.proj-group-label{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--ink);margin-bottom:24px}.proj-group-label .gl-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;border:1px solid var(--line);background:var(--surface)}.proj-group-label .gl-line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}.proj-group-label.ready .gl-ic{color:var(--accent);border-color:#00ffa366;background:#00ffa31a;box-shadow:0 0 18px #00ffa326}.projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}.project-card{position:relative;background:linear-gradient(160deg,#0e1626d9,#070b14e6);border:1px solid var(--line);border-radius:var(--radius);padding:28px;transform-style:preserve-3d;transition:border-color .35s,box-shadow .35s;will-change:transform}.project-card:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:var(--radius);opacity:0;transition:opacity .4s;background:radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%),rgba(0,255,163,.1),transparent 42%);pointer-events:none}.project-card:hover:before{opacity:1}.project-card:hover{border-color:#00ffa359;box-shadow:0 24px 70px #0000008c,0 0 40px #00ffa314}.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}.pc-ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--surface2);border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .45s var(--ease)}.project-card:hover .pc-ico{transform:scale(1.12) rotate(-7deg)}.pc-ico:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);transform:translate(-100%);transition:transform .8s var(--ease)}.project-card:hover .pc-ico:after{transform:translate(100%)}.pc-status{font-family:var(--font-mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:5px 11px;border-radius:99px;background:var(--surface)}.pc-status.mac{color:var(--accent2);border-color:#00d4ff4d}.pc-title{font-size:20px;font-weight:700;margin-bottom:8px;letter-spacing:-.3px}.pc-desc{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:20px}.pc-more{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--accent)}.pc-more .arr{transition:transform .35s var(--ease)}.project-card:hover .pc-more .arr{transform:translate(6px)}.pc-more-line{position:absolute;bottom:0;left:28px;right:28px;height:2px;border-radius:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}.project-card:hover .pc-more-line{transform:scaleX(1)}.pc-plus{grid-column:span 2;border-style:dashed;border-color:#ffffff29;background:transparent;display:grid;place-items:center;padding:44px;text-align:center;cursor:default}.pc-plus .big{font-size:30px;margin-bottom:6px;animation:plus-breathe 3s ease-in-out infinite}@keyframes plus-breathe{0%,to{transform:scale(1);opacity:.7}50%{transform:scale(1.15);opacity:1}}.pc-plus .t1{font-size:18px;font-weight:700}.pc-plus .t2{font-size:13.5px;color:var(--muted);margin-top:4px}#download{position:relative;overflow:hidden}.dl-wrap{position:relative;border-radius:28px;overflow:hidden;text-align:center;padding:90px 40px;background:linear-gradient(150deg,#00ffa317,#00d4ff12 45%,#a06bff17);border:1px solid rgba(0,255,163,.22);box-shadow:inset 0 0 80px #00ffa30d,var(--shadow)}.dl-wrap:before{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px;z-index:-1;border-radius:30px;background:linear-gradient(120deg,var(--accent),var(--accent2),var(--violet),var(--accent));background-size:300% 300%;animation:border-spin 6s linear infinite;opacity:.35}@keyframes border-spin{0%{background-position:0% 50%}to{background-position:300% 50%}}.dl-badge{display:inline-flex;align-items:center;gap:10px;padding:9px 20px;border-radius:99px;background:#00ffa31a;border:1px solid rgba(0,255,163,.35);font-family:var(--font-mono);font-size:12.5px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:30px;position:relative}.dl-badge .pulse-ring{position:absolute;top:-4px;right:-4px;bottom:-4px;left:-4px;border-radius:99px;border:1.5px solid rgba(0,255,163,.4);animation:ring-out 2.2s ease-out infinite}@keyframes ring-out{0%{transform:scale(.9);opacity:1}to{transform:scale(1.25);opacity:0}}.dl-title{font-size:clamp(32px,5vw,58px);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:18px}.dl-title .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:grad-shift 5s linear infinite}.dl-sub{color:var(--muted);font-size:16.5px;max-width:520px;margin:0 auto 42px}.dl-big-btn{position:relative;display:inline-flex;align-items:center;gap:16px;padding:22px 46px;border-radius:18px;border:none;cursor:pointer;font-family:var(--font-head);font-size:19px;font-weight:700;color:#03130c;background:var(--grad);background-size:200% 100%;box-shadow:0 14px 60px #00ffa366;overflow:hidden;transition:transform .3s var(--ease),box-shadow .35s}.dl-big-btn:before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skew(-20deg);animation:shimmer 2.2s ease-in-out infinite}.dl-big-btn:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 20px 80px #00ffa38c}.dl-big-btn:active{transform:translateY(-1px) scale(.98)}.dl-big-btn .ic{animation:dl-bob 1.4s ease-in-out infinite}.dl-note{margin-top:22px;font-size:13.5px;color:var(--muted);font-family:var(--font-mono)}.dl-note.sub{margin-top:8px;font-size:12.5px;color:#6b7fa6}.dl-note b{color:var(--accent2);font-weight:500}.dl-feats{display:flex;justify-content:center;gap:34px;margin-top:44px;flex-wrap:wrap}.dl-feat{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted)}.dl-feat .f-ic{color:var(--accent);animation:tag-float 3s ease-in-out infinite}.dl-feat:nth-child(2) .f-ic{animation-delay:.4s}.dl-feat:nth-child(3) .f-ic{animation-delay:.8s}.dl-wrap.compact{padding:60px 40px}.dl-wrap.compact .dl-badge{margin-bottom:22px}.dl-wrap.compact .dl-sub{margin-bottom:30px}#toast{position:fixed;bottom:30px;left:50%;transform:translate(-50%,140%);z-index:950;background:#0a1220eb;border:1px solid rgba(0,255,163,.4);border-radius:14px;padding:16px 26px;display:flex;align-items:center;gap:13px;font-size:14.5px;font-weight:600;box-shadow:0 14px 50px #0009,0 0 30px #00ffa326;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .55s var(--ease);white-space:nowrap}#toast.show{transform:translate(-50%)}#toast .t-ic{font-size:19px;animation:tag-float 1.6s ease-in-out infinite}#social{position:relative}.social-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:16px}.soc-card{position:relative;display:flex;flex-direction:column;gap:22px;padding:40px 38px 36px;border-radius:26px;overflow:hidden;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,#ffffff0b,#ffffff04);border:1px solid var(--line);isolation:isolate;transition:transform .4s var(--ease),border-color .4s,box-shadow .4s}.soc-card:before{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px;z-index:-2;border-radius:28px;background:linear-gradient(120deg,var(--soc-c),var(--soc-c2),var(--soc-c),var(--soc-c2));background-size:300% 300%;animation:soc-border-spin 7s linear infinite;opacity:0;transition:opacity .45s}.soc-card:after{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px;z-index:-2;border-radius:28px;background:linear-gradient(120deg,var(--soc-c),var(--soc-c2));filter:blur(28px) saturate(1.6);opacity:0;transition:opacity .5s}.soc-card:hover{border-color:transparent;transform:translateY(-6px);box-shadow:0 30px 80px #0000008c}.soc-card:hover:before,.soc-card:hover:after{opacity:1}@keyframes soc-border-spin{0%{background-position:0% 50%}to{background-position:300% 50%}}.soc-top{display:flex;align-items:center;gap:22px;z-index:1}.soc-ic{flex:none;width:84px;height:84px;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--soc-c),var(--soc-c2));box-shadow:0 14px 44px color-mix(in srgb,var(--soc-c) 55%,transparent);animation:soc-float 4.5s ease-in-out infinite}.soc-ic svg{width:44px;height:44px}.soc-names{display:flex;flex-direction:column;gap:6px}.soc-name{font-family:var(--font-head);font-size:30px;font-weight:700;letter-spacing:-.5px}.soc-handle{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:15px;color:var(--soc-c)}.soc-handle:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--soc-c);box-shadow:0 0 12px var(--soc-c);animation:soc-blink 2s ease-in-out infinite}@keyframes soc-blink{0%,to{opacity:1}50%{opacity:.35}}.soc-desc{z-index:1;color:var(--muted);font-size:16px;line-height:1.6;max-width:46ch}.soc-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:auto;padding-top:26px;border-top:1px solid var(--line);z-index:1}.soc-cta{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-head);font-size:17px;font-weight:600;color:var(--ink)}.soc-cta .arr{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:13px;color:#03130c;background:var(--grad);font-size:18px;transform:rotate(-90deg);transition:transform .35s var(--ease),box-shadow .35s;box-shadow:0 8px 26px #00ffa359}.soc-card:hover .soc-cta .arr{transform:rotate(0) translate(3px);box-shadow:0 10px 34px color-mix(in srgb,var(--soc-c) 55%,transparent)}.soc-stats{display:flex;gap:22px;font-family:var(--font-mono);font-size:13px;color:var(--muted)}.soc-stats b{color:var(--ink);font-weight:500}.soc-card .soc-ghost{position:absolute;right:-14px;bottom:-30px;z-index:-1;font-size:200px;line-height:1;color:var(--soc-c);opacity:.05;transform:rotate(-8deg);-webkit-user-select:none;user-select:none}.soc-yt{--soc-c: #ff3b5c;--soc-c2: #ff8a5c}.soc-tg{--soc-c: #2aa7e0;--soc-c2: #7ad7ff}.soc-yt:hover{box-shadow:0 30px 90px #ff3b5c2e,0 0 0 1px #ff3b5c59}.soc-tg:hover{box-shadow:0 30px 90px #2aa7e02e,0 0 0 1px #2aa7e059}@keyframes soc-float{0%,to{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}footer{border-top:1px solid var(--line);padding:60px 0 40px;position:relative;z-index:1;background:#04070d99}.foot-grid{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}.foot-brand .logo{margin-bottom:8px}.foot-brand p{font-size:13.5px;color:var(--muted);max-width:300px}.foot-links{display:flex;gap:14px}.foot-links a{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13.5px;font-weight:600;transition:all .3s var(--ease)}.foot-links a .yt-ic{color:#ff4d4d;font-size:15px}.foot-links a .tg-ic{color:#2aa7e0;font-size:15px}.foot-links a:hover{color:var(--ink);border-color:var(--line);box-shadow:0 10px 30px #2aa7e026;transform:translateY(-3px)}.foot-bottom{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5c6f94;font-family:var(--font-mono)}.foot-bottom a{color:var(--muted);transition:color .3s}.foot-bottom a:hover{color:var(--accent)}.foot-disclaimer{margin-top:22px;text-align:center;font-size:11.5px;line-height:1.5;color:#4a5c80;font-family:var(--font-mono)}#toTop{position:fixed;right:26px;bottom:26px;z-index:900;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#080e1ad9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:grid;place-items:center;color:var(--accent);font-size:19px;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:all .45s var(--ease)}#toTop.show{opacity:1;transform:none;pointer-events:auto}#toTop:hover{border-color:#00ffa380;box-shadow:0 0 26px #00ffa34d;transform:translateY(-4px)}#toTop svg{position:absolute;top:-1px;right:-1px;bottom:-1px;left:-1px;transform:rotate(-90deg)}#toTop circle{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:151}@media(max-width:960px){.hero-grid{grid-template-columns:1fr;gap:70px}.hero-visual{max-width:560px}.about-grid{grid-template-columns:1fr;gap:54px}.projects-grid{grid-template-columns:repeat(2,1fr)}.pc-plus{grid-column:span 2}.win-body{grid-template-columns:120px 1fr}}@media(max-width:600px){.section{padding:90px 0}.projects-grid{grid-template-columns:1fr}.social-grid{grid-template-columns:1fr;gap:20px}.soc-card{padding:30px 26px}.pc-plus{grid-column:span 1}.hero-stats{gap:26px}.win-body{grid-template-columns:1fr}.win-side{display:none}.dl-wrap{padding:70px 24px}.dl-big-btn{width:100%;justify-content:center;padding:20px 26px;font-size:17px}.cursor-dot,.cursor-ring{display:none}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}#preloader{display:none}}
+
+</style>
+
+<style id="restored-downloads">
+/* --- восстановленный сайт: «DLab Hub» недоступен, проекты скачиваются по отдельности --- */
+.is-off{opacity:.55;filter:grayscale(1);cursor:not-allowed;box-shadow:none!important;transform:none!important;pointer-events:none}
+.is-off:before{display:none!important}
+.dl-big-btn.is-off,.btn.is-off{background:#1b2333;color:#93a5c9;border:1px solid rgba(255,255,255,.12)}
+.hub-note{display:flex;gap:12px;align-items:flex-start;max-width:680px;margin:26px auto 0;padding:16px 20px;border-radius:14px;border:1px solid rgba(255,176,32,.38);background:rgba(255,176,32,.09);color:#ffd489;font-size:14.5px;line-height:1.55;text-align:left}
+.hub-note .hn-ic{flex:none;font-size:18px;line-height:1.35}
+.hub-note b{color:#ffb020;font-weight:600}
+.hub-note--mini{max-width:none;margin:18px 0 0;padding:12px 16px;font-size:13px}
+.dl-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:40px}
+.dlc{position:relative;flex:1 1 320px;max-width:360px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(160deg,#0e1626d9,#070b14e6);transition:border-color .35s,box-shadow .35s,transform .35s var(--ease);will-change:transform}
+.dlc:hover{border-color:#00ffa359;box-shadow:0 24px 70px #0000008c,0 0 40px #00ffa314}
+.dlc-top{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.dlc-ic{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--surface2);border:1px solid var(--line)}
+.dlc-name{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1.25}
+.dlc-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}
+.dlc-desc{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+.dlc-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--font-mono);font-size:11.5px;color:#6b7fa6}
+.dlc-btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:12px;background:var(--grad);background-size:180% 100%;color:#03130c;font-weight:700;font-size:15px;box-shadow:0 10px 34px #00ffa34d;transition:transform .3s var(--ease),box-shadow .35s}
+.dlc-btn:hover{transform:translateY(-3px);box-shadow:0 14px 44px #00ffa380}
+.dlc-btn:active{transform:translateY(-1px) scale(.99)}
+.dlc-btn .dl-ic{animation:dl-bob 1.6s ease-in-out infinite}
+@media(max-width:600px){.dlc{max-width:none;flex-basis:100%}.hub-note{padding:14px 16px;font-size:13.5px}}
+</style>
+</head>
+<body>
+
+<!-- preloader -->
+<div id="preloader">
+  <div class="pl-logo">
+    <span class="flask">🧪</span>
+    <span class="grad">DLAB</span>
+  </div>
+  <div class="pl-bar"><i id="plFill"></i></div>
+  <div class="pl-pct" id="plPct">0%</div>
+</div>
+
+<!-- cursor -->
+<div class="cursor-dot" id="cDot"></div>
+<div class="cursor-ring" id="cRing"></div>
+
+<!-- background -->
+<canvas id="particles"></canvas>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="grid-overlay"></div>
+
+<!-- nav -->
+<nav id="nav">
+  <div class="container nav-inner">
+    <a href="#hero" class="logo"><span class="flask">🧪</span><span class="grad">DLab</span></a>
+    <div class="nav-links">
+      <a href="#about">Лаборатория</a>
+      <a href="#projects">Проекты</a>
+      <a href="#download" class="nav-cta">Скачайте</a>
+    </div>
+  </div>
+</nav>
+
+<!-- hero -->
+<header id="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="badge"><span class="dot"></span> Лаборатория · macOS</span>
+      <h1 class="hero-title">
+        <span class="word"><span>DLab</span></span>
+        <span class="word"><span>—</span></span>
+        <span class="word"><span>все</span></span>
+        <span class="word"><span class="grad">проекты</span></span>
+      </h1>
+      <p class="hero-sub">Одно приложение, которое собирает все проекты DLab в одном месте: мониторинг системы, утилиты, инструменты и эксперименты — запускай, обновляй и следи за ними из единого хаба.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary is-off" disabled aria-describedby="hub-note-hero">
+          <svg class="dl-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Скачайте DLab Hub
+        </button>
+        <a href="#projects" class="btn btn-ghost">Смотреть проекты →</a>
+      </div>
+      <p class="hub-note hub-note--mini" id="hub-note-hero" role="note"><span class="hn-ic" aria-hidden="true">⚠</span><span>«DLab Hub» не был найден. Но есть возможность скачать проекты — карточки в разделе «Загрузки» ниже.</span></p>
+      <div class="hero-stats">
+        <div class="stat"><div class="num" data-count="20">0</div><div class="lbl">+ проектов в хабе</div></div>
+        <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">готовы к запуску</div></div>
+        <div class="stat"><div class="num">100<span style="font-size:20px">%</span></div><div class="lbl">macOS</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="window">
+        <div class="win-bar"><span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="t">DLab</span></div>
+        <div class="win-body">
+          <div class="win-side">
+            <div class="it active"><span class="ico">🧪</span> Hub</div>
+            <div class="it"><span class="ico">📊</span> Мониторинг</div>
+            <div class="it"><span class="ico">🧩</span> Утилиты</div>
+            <div class="it"><span class="ico">🎮</span> Игры</div>
+            <div class="it"><span class="ico">⚙️</span> Настройки</div>
+          </div>
+          <div class="win-main">
+            <div class="win-row">
+              <div class="win-card">
+                <div class="w-label">CPU</div>
+                <div class="w-val" id="cpuVal">0%</div>
+                <div class="bar"><i></i></div>
+              </div>
+              <div class="win-card">
+                <div class="w-label">RAM</div>
+                <div class="w-val" id="ramVal">0%</div>
+                <div class="bar"><i></i></div>
+              </div>
+              <div class="win-card">
+                <div class="w-label">GPU</div>
+                <div class="w-val" id="gpuVal">0%</div>
+                <div class="bar"><i></i></div>
+              </div>
+            </div>
+            <div class="win-chart">
+              <div class="w-label">НАГРУЗКА · 60 СЕК</div>
+              <svg viewBox="0 0 300 64" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#00ffa3"/><stop offset="100%" stop-color="#00d4ff"/>
+                  </linearGradient>
+                  <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(0,255,163,.35)"/><stop offset="100%" stop-color="rgba(0,255,163,0)"/>
+                  </linearGradient>
+                </defs>
+                <path class="spark-area" id="sparkArea" d=""/>
+                <path class="spark" id="sparkLine" d=""/>
+              </svg>
+            </div>
+            <div class="win-tasks">
+              <span class="tag">DevPulse · live</span>
+              <span class="tag">Tempers · live</span>
+              <span class="tag">Flow · синхронизация</span>
+              <span class="tag">Speed Test · тест</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-scroll"><div class="mouse"><i></i></div>scroll</div>
+    </div>
+  </div>
+</header>
+
+<!-- marquee -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" data-marquee></div>
+</div>
+
+<!-- about -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Лаборатория</div>
+      <h2 class="sec-title">Что такое <span class="grad">DLab</span></h2>
+      <p class="sec-sub">DLab — это лаборатория, где рождаются macOS-приложения: от системных мониторов до инструментов для творчества.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal from-left">
+        <p>DLab — это и <strong>один разработчик</strong>, и <strong>приложение-хаб</strong>, которое объединяет все его проекты. Внутри — десятки приложений для macOS: мониторинг системы, аналитика, таск-менеджеры, утилиты и эксперименты.</p>
+        <p>Каждый проект живёт своей жизнью, но управлять ими удобнее всего из одного места — <strong>главного приложения DLab</strong>.</p>
+        <ul class="about-list">
+          <li><span class="ck">✓</span> Все проекты DLab в одном окне</li>
+          <li><span class="ck">✓</span> Запуск и обновление в один клик</li>
+          <li><span class="ck">✓</span> Стиль и качество на уровне нативных macOS-приложений</li>
+        </ul>
+      </div>
+      <div class="terminal reveal from-right">
+        <div class="term-bar"><span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="t">dlab — zsh</span></div>
+        <div class="term-body" id="termBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- projects -->
+<section class="section" id="projects">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Каталог</div>
+      <h2 class="sec-title">Проекты <span class="grad">лаборатории</span></h2>
+      <p class="sec-sub">Готовые проекты уже в хабе, остальные — в активной разработке. Следи за обновлениями.</p>
+    </div>
+    <div class="proj-group reveal">
+      <div class="proj-group-label ready"><span class="gl-ic">✓</span>Готовые<span class="gl-line"></span></div>
+      <div class="projects-grid" data-projects="ready"></div>
+    </div>
+    <div class="proj-group reveal">
+      <div class="proj-group-label"><span class="gl-ic">🧪</span>В разработке<span class="gl-line"></span></div>
+      <div class="projects-grid" data-projects="dev"></div>
+    </div>
+  </div>
+</section>
+
+<!-- download -->
+<section class="section" id="download">
+  <div class="container">
+    <div class="dl-wrap reveal zoom">
+      <span class="dl-badge"><span class="pulse-ring"></span> macOS · 5 проектов</span>
+      <h2 class="dl-title">DLab Hub для <span class="grad">macOS</span></h2>
+      <p class="dl-sub">Главное приложение DLab сейчас недоступно. Но проекты лаборатории можно скачать по отдельности — карточки ниже.</p>
+      <button type="button" class="dl-big-btn is-off" disabled aria-describedby="hub-note">
+        <svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+        Скачайте DLab Hub
+      </button>
+      <div class="hub-note" id="hub-note" role="note"><span class="hn-ic" aria-hidden="true">⚠</span><span>Сайт восстановлен, и «DLab Hub» не был найден. Но есть возможность скачать проекты — карточки ниже.</span></div>
+      <div class="dl-note"><b>.app.zip</b> · распакуйте архив и перетащите приложение в «Программы»</div>
+      <div class="dl-note sub">При первом запуске macOS может спросить подтверждение — правый клик по приложению → «Открыть»</div>
+      <div class="dl-feats">
+        <div class="dl-feat"><span class="f-ic">✓</span> Бесплатно</div>
+        <div class="dl-feat"><span class="f-ic">✓</span> Каждое приложение отдельно</div>
+        <div class="dl-feat"><span class="f-ic">✓</span> Проекты для macOS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- downloads -->
+<section class="section" id="downloads">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Загрузки</div>
+      <h2 class="sec-title">Проекты <span class="grad">DLab</span></h2>
+      <p class="sec-sub">Пять приложений для macOS. Скачайте архив .app.zip, распакуйте и перетащите приложение в «Программы».</p>
+    </div>
+    <div class="dl-cards">
+      <article class="dlc" data-tilt>
+        <div class="dlc-top">
+          <span class="dlc-ic" aria-hidden="true">✅</span>
+          <div>
+            <h3 class="dlc-name">Flow</h3>
+            <span class="dlc-tag">macOS</span>
+          </div>
+        </div>
+        <p class="dlc-desc">Простой и минималистичный задачник.</p>
+        <div class="dlc-meta"><span>Flow.app.zip</span><span>666 КБ</span></div>
+        <a class="dlc-btn" href="Flow.app.zip" download="Flow.app.zip" aria-label="Скачать Flow" title="Скачать Flow.app.zip"><svg class="dl-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 17 5 5 5-5"/><path d="M5 21h14"/></svg> Скачать</a>
+      </article>
+      <article class="dlc" data-tilt>
+        <div class="dlc-top">
+          <span class="dlc-ic" aria-hidden="true">📈</span>
+          <div>
+            <h3 class="dlc-name">NAnalit</h3>
+            <span class="dlc-tag">macOS</span>
+          </div>
+        </div>
+        <p class="dlc-desc">Приложение с аналитикой вашего MacBook: показатели системы и графики.</p>
+        <div class="dlc-meta"><span>NAnalit.app.zip</span><span>3,1 МБ</span></div>
+        <a class="dlc-btn" href="NAnalit.app.zip" download="NAnalit.app.zip" aria-label="Скачать NAnalit" title="Скачать NAnalit.app.zip"><svg class="dl-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 17 5 5 5-5"/><path d="M5 21h14"/></svg> Скачать</a>
+      </article>
+      <article class="dlc" data-tilt>
+        <div class="dlc-top">
+          <span class="dlc-ic" aria-hidden="true">⚡</span>
+          <div>
+            <h3 class="dlc-name">EthernetSpeedTest</h3>
+            <span class="dlc-tag">macOS</span>
+          </div>
+        </div>
+        <p class="dlc-desc">Тест скорости интернета.</p>
+        <div class="dlc-meta"><span>EthernetSpeedTest.app.zip</span><span>1,7 МБ</span></div>
+        <a class="dlc-btn" href="EthernetSpeedTest.app.zip" download="EthernetSpeedTest.app.zip" aria-label="Скачать Ethernet Speed Test" title="Скачать EthernetSpeedTest.app.zip"><svg class="dl-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 17 5 5 5-5"/><path d="M5 21h14"/></svg> Скачать</a>
+      </article>
+      <article class="dlc" data-tilt>
+        <div class="dlc-top">
+          <span class="dlc-ic" aria-hidden="true">⏳</span>
+          <div>
+            <h3 class="dlc-name">TimeScreenGame</h3>
+            <span class="dlc-tag">macOS</span>
+          </div>
+        </div>
+        <p class="dlc-desc">Приложение, которое ограничивает время игр.</p>
+        <div class="dlc-meta"><span>TimeScreenGame.app.zip</span><span>1,2 МБ</span></div>
+        <a class="dlc-btn" href="TimeScreenGame.app.zip" download="TimeScreenGame.app.zip" aria-label="Скачать TimeScreenGame" title="Скачать TimeScreenGame.app.zip"><svg class="dl-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 17 5 5 5-5"/><path d="M5 21h14"/></svg> Скачать</a>
+      </article>
+      <article class="dlc" data-tilt>
+        <div class="dlc-top">
+          <span class="dlc-ic" aria-hidden="true">🧹</span>
+          <div>
+            <h3 class="dlc-name">Clean</h3>
+            <span class="dlc-tag">macOS</span>
+          </div>
+        </div>
+        <p class="dlc-desc">Ищет самые большие файлы в выбранной папке для очистки.</p>
+        <div class="dlc-meta"><span>Clean.app.zip</span><span>1,7 МБ</span></div>
+        <a class="dlc-btn" href="Clean.app.zip" download="Clean.app.zip" aria-label="Скачать Clean" title="Скачать Clean.app.zip"><svg class="dl-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 17 5 5 5-5"/><path d="M5 21h14"/></svg> Скачать</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- social -->
+<section class="section" id="social">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Мы в сети</div>
+      <h2 class="sec-title">Подписывайтесь на <span class="grad">DLab</span></h2>
+      <p class="sec-sub">Новости, анонсы и свежие видео проектов — выходят в первую очередь здесь.</p>
+    </div>
+    <div class="social-grid">
+      <a class="soc-card soc-yt reveal from-left" data-tilt data-social="youtube" href="https://youtube.com/@dlabhub" target="_blank" rel="noopener" aria-label="YouTube-канал DLab">
+        <span class="soc-ghost" aria-hidden="true">▶</span>
+        <span class="soc-top">
+          <span class="soc-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
+          </span>
+          <span class="soc-names">
+            <span class="soc-name">YouTube</span>
+            <span class="soc-handle">@dlabhub</span>
+          </span>
+        </span>
+        <span class="soc-desc">Видео о проектах DLab: обзоры, запуски, эксперименты и закулисье разработки.</span>
+        <span class="soc-meta">
+          <span class="soc-cta">Смотреть канал <span class="arr">↓</span></span>
+          <span class="soc-stats"><span><b>DLab Hub</b> · Shorts</span></span>
+        </span>
+      </a>
+
+      <a class="soc-card soc-tg reveal from-right" data-tilt data-social="telegram" href="https://t.me/dlabhub" target="_blank" rel="noopener" aria-label="Telegram-канал DLab">
+        <span class="soc-ghost" aria-hidden="true">✈</span>
+        <span class="soc-top">
+          <span class="soc-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.94 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5.8 7.1-1.9 8.97c-.14.63-.52.83-1.05.52l-2.9-2.14-1.4 1.35c-.16.16-.28.28-.58.28l.2-2.97 5.4-4.88c.23-.2-.05-.3-.36-.14l-6.68 4.2-2.88-.9c-.63-.2-.64-.63.13-.93l11.22-4.33c.52-.19.98.13.81.97z"/></svg>
+          </span>
+          <span class="soc-names">
+            <span class="soc-name">Telegram</span>
+            <span class="soc-handle">@dlabhub</span>
+          </span>
+        </span>
+        <span class="soc-desc">Главный канал DLab: анонсы проектов, ранние версии и голосования — всегда первыми.</span>
+        <span class="soc-meta">
+          <span class="soc-cta">Перейти в канал <span class="arr">↓</span></span>
+          <span class="soc-stats"><span><b>новости</b> · анонсы</span></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="index.html" class="logo"><span class="flask">🧪</span><span class="grad">DLab</span></a>
+        <p>Лаборатория macOS-проектов. Делаю полезные и красивые приложения.</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://youtube.com/@dlabhub" target="_blank" rel="noopener"><span class="yt-ic">▶</span> YouTube</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 DLab</span>
+      <span><a href="projects.html">Проекты</a> · <a href="download.html">Скачайте</a></span>
+    </div>
+    <div class="foot-disclaimer">Все изображения и превью проектов сгенерированы ИИ и могут отличаться от реальных проектов.</div>
+  </div>
+</footer>
+
+<!-- back to top -->
+<button id="toTop" aria-label="Наверх">
+  <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24"/></svg>
+  ↑
+</button>
+
+</body>
+</html>

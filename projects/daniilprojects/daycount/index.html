@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Дни до даты · Календарь-калькулятор</title>
+  <!-- Шрифт для минималистичного стиля -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      --card-radius: 24px;
+      --transition: all 0.2s ease;
+      --accent-bg: #eff6ff;
+      --hover: #f1f5f9;
+      --calendar-day-hover: #e0f2fe;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --primary: #3b82f6;
+      --primary-light: #60a5fa;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --border: #334155;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      --accent-bg: #1e3a8a20;
+      --hover: #2d3a52;
+      --calendar-day-hover: #1e3a8a40;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .app {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--card-radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(2px);
+      transition: var(--transition);
+      margin-bottom: 20px;
+    }
+
+    /* Шапка */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn, .link-btn {
+      background: var(--accent-bg);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+      text-decoration: none;
+    }
+
+    .link-btn {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .link-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .icon-btn:hover {
+      background: var(--hover);
+      border-color: var(--primary);
+    }
+
+    /* Блок выбранной даты и результата */
+    .selected-block {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .selected-date-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .selected-date-value {
+      font-size: 2.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .result-panel {
+      background: var(--accent-bg);
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin: 20px 0 24px;
+      border: 1px solid var(--border);
+    }
+
+    .days-number {
+      font-size: 3.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .days-label {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .extra-info {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 16px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .extra-item span:first-child {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Поле ввода даты */
+    .date-input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .date-input-area label {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    input[type="date"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 60px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--primary);
+    }
+
+    .today-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 60px;
+      padding: 12px 16px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .today-btn:hover {
+      background: var(--hover);
+    }
+
+    /* Календарь */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .month-year {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.6rem;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 40px;
+      cursor: pointer;
+      color: var(--primary);
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover {
+      background: var(--hover);
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .day-cell:hover {
+      background: var(--calendar-day-hover);
+    }
+
+    .day-cell.other-month {
+      color: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    .day-cell.today {
+      border: 2px solid var(--primary);
+      font-weight: 700;
+    }
+
+    .day-cell.selected {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Избранное */
+    .favorites-section {
+      margin-top: 28px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .add-fav-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .add-fav-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .fav-list {
+      list-style: none;
+    }
+
+    .fav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fav-info {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .fav-name {
+      font-weight: 500;
+    }
+
+    .fav-date {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .delete-fav {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 20px;
+      transition: var(--transition);
+    }
+
+    .delete-fav:hover {
+      background: #ef444420;
+      color: #ef4444;
+    }
+
+    .empty-fav {
+      color: var(--text-secondary);
+      text-align: center;
+      padding: 20px 0;
+      font-style: italic;
+    }
+
+    /* Уведомления */
+    .notify-toggle {
+      margin-top: 16px;
+      text-align: right;
+    }
+
+    .notify-btn {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 480px) {
+      .card { padding: 18px 14px; }
+      h1 { font-size: 1.6rem; }
+      .selected-date-value { font-size: 2rem; }
+      .days-number { font-size: 3rem; }
+      .controls { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <div class="header">
+      <h1>📅 DayCount</h1>
+      <div class="controls">
+        <!-- Новые кнопки-ссылки -->
+        <a href="https://daniilprojects.ru" target="_blank" rel="noopener" class="link-btn">🧪 В лабораторию</a>
+        <a href="https://boosty.to/daniilprojects" target="_blank" rel="noopener" class="link-btn">💖 Поддержать</a>
+        <button class="icon-btn" id="langToggle" title="Русский / English">🌐 RU</button>
+        <button class="icon-btn" id="themeToggle" title="Тёмная тема">🌙</button>
+      </div>
+    </div>
+
+    <!-- Отображение выбранной даты -->
+    <div class="selected-block">
+      <div class="selected-date-label" data-i18n="selected">ВЫБРАНА ДАТА</div>
+      <div class="selected-date-value" id="selectedDateDisplay">—</div>
+    </div>
+
+    <!-- Результат -->
+    <div class="result-panel" id="resultPanel">
+      <div class="days-number" id="daysResult">0</div>
+      <div class="days-label" id="daysLabel">дней осталось</div>
+      <div class="extra-info">
+        <div class="extra-item"><span id="weeksValue">0</span> <span data-i18n="weeks">недель</span></div>
+        <div class="extra-item"><span id="monthsValue">0</span> <span data-i18n="months">месяцев</span></div>
+      </div>
+    </div>
+
+    <!-- Ручной ввод даты -->
+    <div class="date-input-area">
+      <label for="datePicker" data-i18n="pick">Дата:</label>
+      <input type="date" id="datePicker" value="">
+      <button class="today-btn" id="todayBtn" data-i18n="today">Сегодня</button>
+    </div>
+
+    <!-- Кастомный календарь -->
+    <div class="calendar-header">
+      <button class="nav-btn" id="prevMonthBtn">←</button>
+      <div class="month-year" id="monthYearDisplay">Апрель 2026</div>
+      <button class="nav-btn" id="nextMonthBtn">→</button>
+    </div>
+    <div class="weekdays" id="weekdaysContainer"></div>
+    <div class="days-grid" id="daysGrid"></div>
+
+    <!-- Избранные даты -->
+    <div class="favorites-section">
+      <div class="section-title">
+        <h3 data-i18n="favorites">⭐ Избранное</h3>
+        <button class="add-fav-btn" id="addFavoriteBtn" data-i18n="add_fav">+ Добавить</button>
+      </div>
+      <ul class="fav-list" id="favoritesList"></ul>
+      <div class="notify-toggle">
+        <button class="notify-btn" id="enableNotificationsBtn" data-i18n="notify_enable">🔔 Включить напоминания</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- СОСТОЯНИЕ ----------
+    const state = {
+      today: new Date(),
+      selectedDate: new Date(), // по умолчанию сегодня
+      displayMonth: new Date(), // месяц для отображения календаря
+      language: 'ru',
+      theme: 'light',
+      favorites: []
+    };
+
+    // Устанавливаем сегодня без времени
+    state.today.setHours(0,0,0,0);
+    state.selectedDate = new Date(state.today);
+    state.displayMonth = new Date(state.today);
+
+    // ---------- ЛОКАЛИЗАЦИЯ ----------
+    const i18n = {
+      ru: {
+        selected: 'ВЫБРАНА ДАТА',
+        days_remaining: 'дней осталось',
+        days_passed: 'дней назад',
+        weeks: 'недель',
+        months: 'месяцев',
+        pick: 'Дата:',
+        today: 'Сегодня',
+        favorites: '⭐ Избранное',
+        add_fav: '+ Добавить',
+        notify_enable: '🔔 Включить напоминания',
+        empty_fav: 'Нет избранных дат. Добавьте важное событие.',
+        weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+        monthsFull: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+        notification_title: 'Напоминание',
+        notification_body: (name, days) => `До события "${name}" осталось ${days} ${days === 1 ? 'день' : (days<5 ? 'дня' : 'дней')}!`
+      },
+      en: {
+        selected: 'SELECTED DATE',
+        days_remaining: 'days remaining',
+        days_passed: 'days ago',
+        weeks: 'weeks',
+        months: 'months',
+        pick: 'Date:',
+        today: 'Today',
+        favorites: '⭐ Favorites',
+        add_fav: '+ Add',
+        notify_enable: '🔔 Enable notifications',
+        empty_fav: 'No favorite dates. Add an event.',
+        weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        monthsFull: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        notification_title: 'Reminder',
+        notification_body: (name, days) => `"${name}" is in ${days} ${days === 1 ? 'day' : 'days'}!`
+      }
+    };
+
+    // ---------- DOM элементы ----------
+    const selectedDateDisplay = document.getElementById('selectedDateDisplay');
+    const daysResult = document.getElementById('daysResult');
+    const daysLabel = document.getElementById('daysLabel');
+    const weeksValue = document.getElementById('weeksValue');
+    const monthsValue = document.getElementById('monthsValue');
+    const datePicker = document.getElementById('datePicker');
+    const todayBtn = document.getElementById('todayBtn');
+    const monthYearDisplay = document.getElementById('monthYearDisplay');
+    const weekdaysContainer = document.getElementById('weekdaysContainer');
+    const daysGrid = document.getElementById('daysGrid');
+    const prevMonthBtn = document.getElementById('prevMonthBtn');
+    const nextMonthBtn = document.getElementById('nextMonthBtn');
+    const langToggle = document.getElementById('langToggle');
+    const themeToggle = document.getElementById('themeToggle');
+    const favoritesList = document.getElementById('favoritesList');
+    const addFavoriteBtn = document.getElementById('addFavoriteBtn');
+    const enableNotificationsBtn = document.getElementById('enableNotificationsBtn');
+
+    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+    function formatDateDMY(date) {
+      const d = date.getDate();
+      const m = date.getMonth() + 1;
+      const y = date.getFullYear();
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2,'0');
+      const d = String(date.getDate()).padStart(2,'0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODate(str) {
+      if (!str) return new Date(state.today);
+      const parts = str.split('-').map(Number);
+      return new Date(parts[0], parts[1]-1, parts[2]);
+    }
+
+    // Разница в днях (целое число)
+    function daysBetween(date1, date2) {
+      const oneDay = 1000*60*60*24;
+      return Math.round((date1 - date2) / oneDay);
+    }
+
+    // Обновление UI в зависимости от языка и данных
+    function applyLanguage() {
+      const lang = state.language;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      // Кнопка языка
+      langToggle.textContent = lang === 'ru' ? '🌐 RU' : '🌐 EN';
+      // Дни недели
+      renderWeekdays();
+      // Месяц в заголовке календаря обновим при рендере
+      renderCalendar();
+      updateResultAndDisplay();
+    }
+
+    function renderWeekdays() {
+      const weekdays = i18n[state.language].weekdays;
+      weekdaysContainer.innerHTML = weekdays.map(d => `<div>${d}</div>`).join('');
+    }
+
+    // Обновление отображения выбранной даты, результата и поля ввода
+    function updateResultAndDisplay() {
+      const sel = state.selectedDate;
+      selectedDateDisplay.textContent = formatDateDMY(sel);
+      datePicker.value = formatISODate(sel);
+
+      const today = new Date(state.today);
+      const diffDays = daysBetween(sel, today);
+      const absDays = Math.abs(diffDays);
+      const isFuture = diffDays >= 0;
+      
+      daysResult.textContent = absDays;
+      
+      const lang = state.language;
+      if (isFuture) {
+        daysLabel.textContent = i18n[lang].days_remaining;
+      } else {
+        daysLabel.textContent = i18n[lang].days_passed;
+      }
+
+      // Недели и месяцы (приблизительно)
+      const weeks = (absDays / 7).toFixed(1);
+      const months = (absDays / 30.44).toFixed(1);
+      weeksValue.textContent = weeks;
+      monthsValue.textContent = months;
+    }
+
+    // Рендер календаря
+    function renderCalendar() {
+      const year = state.displayMonth.getFullYear();
+      const month = state.displayMonth.getMonth();
+      const firstDay = new Date(year, month, 1);
+      // Устанавливаем начало недели с понедельника (getDay: 0 вс, 1 пн...)
+      let startOffset = firstDay.getDay() - 1;
+      if (startOffset < 0) startOffset = 6; // если вс, сдвиг 6
+      
+      const daysInMonth = new Date(year, month+1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      
+      const monthNames = i18n[state.language].monthsFull;
+      monthYearDisplay.textContent = `${monthNames[month]} ${year}`;
+      
+      let gridHtml = '';
+      let dayCounter = 1;
+      let nextMonthDay = 1;
+      
+      for (let i = 0; i < 6; i++) { // строки (макс 6)
+        for (let j = 0; j < 7; j++) {
+          const cellIndex = i*7 + j;
+          let dayNumber, isCurrentMonth, dateObj;
+          
+          if (cellIndex < startOffset) {
+            // дни предыдущего месяца
+            dayNumber = prevMonthDays - startOffset + cellIndex + 1;
+            isCurrentMonth = false;
+            dateObj = new Date(year, month-1, dayNumber);
+          } else if (dayCounter <= daysInMonth) {
+            dayNumber = dayCounter;
+            isCurrentMonth = true;
+            dateObj = new Date(year, month, dayNumber);
+            dayCounter++;
+          } else {
+            dayNumber = nextMonthDay;
+            isCurrentMonth = false;
+            dateObj = new Date(year, month+1, nextMonthDay);
+            nextMonthDay++;
+          }
+          
+          const dateStr = formatISODate(dateObj);
+          const selectedStr = formatISODate(state.selectedDate);
+          const todayStr = formatISODate(state.today);
+          
+          let classes = 'day-cell';
+          if (!isCurrentMonth) classes += ' other-month';
+          if (dateStr === todayStr) classes += ' today';
+          if (dateStr === selectedStr) classes += ' selected';
+          
+          gridHtml += `<div class="${classes}" data-date="${dateStr}">${dayNumber}</div>`;
+        }
+      }
+      daysGrid.innerHTML = gridHtml;
+      
+      // Обработчики кликов по дням
+      document.querySelectorAll('.day-cell').forEach(cell => {
+        cell.addEventListener('click', (e) => {
+          const dateStr = cell.dataset.date;
+          if (dateStr) {
+            const newDate = parseISODate(dateStr);
+            state.selectedDate = newDate;
+            // Если выбранный месяц отличается от отображаемого, переключим отображение
+            if (newDate.getMonth() !== state.displayMonth.getMonth() || newDate.getFullYear() !== state.displayMonth.getFullYear()) {
+              state.displayMonth = new Date(newDate);
+            }
+            updateResultAndDisplay();
+            renderCalendar();
+            checkAndShowNotificationForSelected();
+          }
+        });
+      });
+    }
+
+    // ---------- ИЗБРАННОЕ (LOCALSTORAGE) ----------
+    function loadFavorites() {
+      const stored = localStorage.getItem('dateFavorites');
+      if (stored) {
+        try { state.favorites = JSON.parse(stored); } catch(e){ state.favorites = []; }
+      }
+      renderFavorites();
+    }
+    
+    function saveFavorites() {
+      localStorage.setItem('dateFavorites', JSON.stringify(state.favorites));
+      renderFavorites();
+    }
+    
+    function renderFavorites() {
+      const lang = state.language;
+      if (state.favorites.length === 0) {
+        favoritesList.innerHTML = `<li class="empty-fav">${i18n[lang].empty_fav}</li>`;
+        return;
+      }
+      let html = '';
+      state.favorites.forEach((fav, index) => {
+        const favDate = new Date(fav.date);
+        html += `<li class="fav-item">
+          <div class="fav-info" data-index="${index}">
+            <span class="fav-name">${fav.name || 'Событие'}</span>
+            <span class="fav-date">${formatDateDMY(favDate)}</span>
+          </div>
+          <button class="delete-fav" data-index="${index}" title="Удалить">✕</button>
+        </li>`;
+      });
+      favoritesList.innerHTML = html;
+      
+      // Выбор избранного (клик по fav-info)
+      document.querySelectorAll('.fav-info').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const idx = el.dataset.index;
+          if (idx !== undefined) {
+            const fav = state.favorites[idx];
+            const newDate = new Date(fav.date);
+            state.selectedDate = newDate;
+            state.displayMonth = new Date(newDate);
+            updateResultAndDisplay();
+            renderCalendar();
+          }
+        });
+      });
+      
+      // Удаление
+      document.querySelectorAll('.delete-fav').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = btn.dataset.index;
+          if (idx !== undefined) {
+            state.favorites.splice(idx, 1);
+            saveFavorites();
+          }
+        });
+      });
+    }
+
+    // Добавление в избранное
+    function addCurrentToFavorites() {
+      const name = prompt(state.language === 'ru' ? 'Название события:' : 'Event name:', 
+                          state.language === 'ru' ? 'Событие' : 'Event');
+      if (name !== null) {
+        const trimmed = name.trim();
+        const finalName = trimmed || (state.language==='ru'?'Событие':'Event');
+        state.favorites.push({
+          name: finalName,
+          date: formatISODate(state.selectedDate)
+        });
+        saveFavorites();
+      }
+    }
+
+    // ---------- УВЕДОМЛЕНИЯ ----------
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        alert(state.language === 'ru' ? 'Ваш браузер не поддерживает уведомления' : 'Notifications not supported');
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          alert(state.language === 'ru' ? 'Уведомления включены!' : 'Notifications enabled!');
+          checkAllFavoritesForNotifications();
+        }
+      });
+    }
+
+    function checkAllFavoritesForNotifications() {
+      if (!("Notification" in window) || Notification.permission !== 'granted') return;
+      const today = new Date(state.today);
+      state.favorites.forEach(fav => {
+        const favDate = new Date(fav.date);
+        const diff = daysBetween(favDate, today);
+        if (diff >= 0 && diff <= 1) { // сегодня или завтра
+          const lang = state.language;
+          const title = i18n[lang].notification_title;
+          const body = i18n[lang].notification_body(fav.name, diff);
+          new Notification(title, { body, icon: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%232563eb\'%3E%3Cpath d=\'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\'/%3E%3C/svg%3E' });
+        }
+      });
+    }
+
+    function checkAndShowNotificationForSelected() {
+      // Проверим, есть ли выбранная дата в избранном и уведомим если сегодня/завтра
+      if (!("Notification" in window) || Notification.permission !== 'granted') return;
+      const selStr = formatISODate(state.selectedDate);
+      const fav = state.favorites.find(f => f.date === selStr);
+      if (fav) {
+        const diff = daysBetween(state.selectedDate, state.today);
+        if (diff >= 0 && diff <= 1) {
+          const lang = state.language;
+          new Notification(i18n[lang].notification_title, {
+            body: i18n[lang].notification_body(fav.name, diff),
+            icon: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%232563eb\'%3E%3Cpath d=\'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\'/%3E%3C/svg%3E'
+          });
+        }
+      }
+    }
+
+    // ---------- ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ ----------
+    function init() {
+      // Загрузка избранного
+      loadFavorites();
+      
+      // Установка начальной темы (светлая)
+      document.body.classList.remove('dark');
+      
+      // Рендер календаря и UI
+      applyLanguage();
+      renderCalendar();
+      updateResultAndDisplay();
+      
+      // Обработчики
+      datePicker.addEventListener('change', (e) => {
+        const newDate = parseISODate(e.target.value);
+        if (!isNaN(newDate)) {
+          state.selectedDate = newDate;
+          state.displayMonth = new Date(newDate);
+          updateResultAndDisplay();
+          renderCalendar();
+          checkAndShowNotificationForSelected();
+        }
+      });
+      
+      todayBtn.addEventListener('click', () => {
+        state.selectedDate = new Date(state.today);
+        state.displayMonth = new Date(state.today);
+        updateResultAndDisplay();
+        renderCalendar();
+      });
+      
+      prevMonthBtn.addEventListener('click', () => {
+        state.displayMonth.setMonth(state.displayMonth.getMonth() - 1);
+        renderCalendar();
+      });
+      
+      nextMonthBtn.addEventListener('click', () => {
+        state.displayMonth.setMonth(state.displayMonth.getMonth() + 1);
+        renderCalendar();
+      });
+      
+      langToggle.addEventListener('click', () => {
+        state.language = state.language === 'ru' ? 'en' : 'ru';
+        applyLanguage();
+        renderCalendar();
+        updateResultAndDisplay();
+        renderFavorites();
+      });
+      
+      themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        document.body.classList.toggle('dark', state.theme === 'dark');
+        themeToggle.textContent = state.theme === 'light' ? '🌙' : '☀️';
+      });
+      
+      addFavoriteBtn.addEventListener('click', addCurrentToFavorites);
+      
+      enableNotificationsBtn.addEventListener('click', requestNotificationPermission);
+      
+      // Проверка уведомлений при загрузке (если разрешено)
+      if ("Notification" in window && Notification.permission === 'granted') {
+        setTimeout(checkAllFavoritesForNotifications, 500);
+      }
+    }
+    
+    init();
+  })();
+</script>
+</body>
+</html>
