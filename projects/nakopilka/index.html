@@ -279,6 +279,14 @@
     .history-empty{ padding:20px 6px 14px; text-align:center; font-size:13px; line-height:1.55; color:var(--muted); }
 
     .foot{ padding:14px 20px 18px; font-size:11.5px; color:rgba(142,151,184,.6); text-align:center; }
+    .http-warning{
+      width:100%; padding:8px 16px; text-align:center;
+      display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;
+      background:rgba(251,191,36,.12); border-bottom:1px solid rgba(251,191,36,.35);
+      color:#fde3a7; font-size:12.5px; font-weight:600; line-height:1.4;
+    }
+    .http-warning button{ background:rgba(251,191,36,.2); border:1px solid rgba(251,191,36,.45); color:#ffe9b8; border-radius:8px; padding:3px 9px; font-size:11.5px; font-weight:700; }
+    .http-warning button:hover{ background:rgba(251,191,36,.3); }
     @keyframes fadeDown{ from{ opacity:0; transform:translateY(-10px); } to{ opacity:1; transform:none; } }
     @keyframes fadeUp{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
 
@@ -452,6 +460,10 @@
   </div>
 
   <div class="app">
+    <div class="http-warning" id="httpWarning" hidden>
+      <span>Сайт открыт по http: данные сохраняются только для этого адреса и не появятся на https.</span>
+      <button type="button" id="httpExportBtn">Скачать копию</button>
+    </div>
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -1035,6 +1047,8 @@
     const goalSubmit = $('#goalSubmit');
 
     const toastEl = $('#toast');
+    const httpWarningEl = $('#httpWarning');
+    const httpExportBtn = $('#httpExportBtn');
     const modals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop'));
     const modalTimers = new Map();
 
@@ -2219,6 +2233,7 @@
       connectFileBtn.addEventListener('click', onConnectFile);
       allowFileBtn.addEventListener('click', onAllowFile);
       exportBtn.addEventListener('click', onExport);
+      httpExportBtn.addEventListener('click', onExport);
       $('#importBtn').addEventListener('click', function () { importInput.click(); });
       importInput.addEventListener('change', onImportFile);
 
@@ -2266,6 +2281,9 @@
     }
 
     /* ---------- Запуск ---------- */
+    if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      httpWarningEl.hidden = false;
+    }
     buildTicks();
     buildDecor();
     progressEl.style.strokeDasharray = String(CIRC);
