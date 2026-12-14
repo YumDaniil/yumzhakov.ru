@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <meta name="app-version" content="nakopilka-2.0.0">
+  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня.">
+  <title>Накопления — мои цели</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#05070f;
+      --text:#f2f5ff;
+      --muted:#8e97b8;
+      --dim:#636d8e;
+      --green:#34d399;
+      --pink:#fb7185;
+      --cyan:#38bdf8;
+      --violet:#818cf8;
+      --glass:rgba(255,255,255,.045);
+      --stroke:rgba(255,255,255,.09);
+      --font-body:'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-display:'Unbounded', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    *{ box-sizing:border-box; }
+    html{ color-scheme:dark; }
+    html,body{ margin:0; padding:0; }
+    body{
+      min-height:100vh;
+      min-height:100dvh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:var(--font-body);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      position:relative;
+    }
+    body.modal-open{ overflow:hidden; }
+    button{ font:inherit; color:inherit; cursor:pointer; }
+    button:focus-visible,input:focus-visible,label:focus-visible{ outline:2px solid rgba(56,189,248,.85); outline-offset:3px; }
+    [hidden]{ display:none !important; }
+
+    /* ---------- Фон ---------- */
+    .bg{
+      position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+      background:
+        radial-gradient(1200px 800px at 12% -10%, rgba(45,212,191,.16), transparent 60%),
+        radial-gradient(1000px 760px at 100% 8%, rgba(129,140,248,.2), transparent 62%),
+        radial-gradient(900px 700px at 50% 118%, rgba(244,114,182,.13), transparent 62%),
+        #05070f;
+    }
+    .orb{ position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; will-change:transform; }
+    .orb.a{ width:48vw; height:48vw; min-width:380px; min-height:380px; left:-14vw; top:-12vw; background:radial-gradient(circle at 35% 35%, rgba(45,212,191,.5), transparent 66%); animation:driftA 28s ease-in-out infinite alternate; }
+    .orb.b{ width:44vw; height:44vw; min-width:360px; min-height:360px; right:-12vw; top:4vh; background:radial-gradient(circle at 55% 40%, rgba(129,140,248,.55), transparent 66%); animation:driftB 34s ease-in-out infinite alternate; }
+    .orb.c{ width:42vw; height:42vw; min-width:340px; min-height:340px; left:24vw; bottom:-22vw; background:radial-gradient(circle at 50% 50%, rgba(244,114,182,.42), transparent 66%); animation:driftC 40s ease-in-out infinite alternate; }
+    @keyframes driftA{ from{ transform:translate3d(0,0,0) scale(1); } to{ transform:translate3d(7vw,5vh,0) scale(1.12); } }
+    @keyframes driftB{ from{ transform:translate3d(0,0,0) scale(1.05); } to{ transform:translate3d(-6vw,7vh,0) scale(.95); } }
+    @keyframes driftC{ from{ transform:translate3d(0,0,0) scale(.96); } to{ transform:translate3d(5vw,-6vh,0) scale(1.1); } }
+    .stars{ position:absolute; inset:0; }
+    .star{ position:absolute; border-radius:50%; background:#cfe4ff; opacity:.1; animation:twinkle var(--d,4s) ease-in-out var(--dl,0s) infinite alternate; }
+    @keyframes twinkle{ from{ opacity:.08; transform:scale(.8); } to{ opacity:.55; transform:scale(1.2); } }
+    .vignette{ position:absolute; inset:0; background:radial-gradient(ellipse at 50% 40%, transparent 38%, rgba(2,4,10,.6) 100%); }
+    .noise{
+      position:absolute; inset:0; opacity:.045; mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- Каркас ---------- */
+    .app{ position:relative; z-index:1; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; }
+    .topbar{
+      width:100%; max-width:1180px; padding:18px 30px 0;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      animation:fadeDown .8s .08s both cubic-bezier(.2,.7,.2,1);
+    }
+    .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark{
+      width:42px; height:42px; flex:none; border-radius:50%; display:grid; place-items:center;
+      background:rgba(255,255,255,.04); border:1px solid var(--stroke);
+      box-shadow:0 0 26px rgba(56,189,248,.2), inset 0 0 14px rgba(56,189,248,.08);
+    }
+    .brand-mark svg{ width:30px; height:30px; display:block; }
+    .brand-text h1{ margin:0; font-family:var(--font-display); font-size:16px; font-weight:600; letter-spacing:.01em; line-height:1.15; }
+    .brand-text p{ margin:3px 0 0; font-size:12.5px; color:var(--muted); }
+    .icon-btn{
+      width:46px; height:46px; flex:none; border-radius:50%; border:1px solid var(--stroke);
+      background:var(--glass); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+      display:grid; place-items:center; color:#c7d2ee;
+      transition:transform .5s cubic-bezier(.2,.9,.3,1.3), border-color .25s, background .25s, color .25s, box-shadow .25s;
+    }
+    .icon-btn svg{ width:21px; height:21px; display:block; }
+    .icon-btn:hover{ transform:rotate(75deg); border-color:rgba(56,189,248,.55); background:rgba(56,189,248,.1); color:#fff; box-shadow:0 0 28px rgba(56,189,248,.28); }
+
+    .stage{ width:100%; max-width:1180px; flex:1 0 auto; display:flex; flex-direction:column; align-items:center; padding:6px 20px 0; }
+
+    /* ---------- Переключатель целей ---------- */
+    .goals-bar{
+      width:100%; max-width:880px; margin-top:8px; min-width:0;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      animation:fadeDown .8s .2s both cubic-bezier(.2,.7,.2,1);
+    }
+    .goals-scroll{
+      display:flex; gap:8px; align-items:center; padding:4px 2px; min-width:0;
+      flex:0 1 auto; max-width:100%; overflow-x:auto;
+      scrollbar-width:none; -ms-overflow-style:none;
+    }
+    .goals-scroll::-webkit-scrollbar{ display:none; }
+    .goal-tab{
+      flex:none; display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 13px;
+      border-radius:999px; border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.035);
+      color:#c7d2ee; font-size:12.5px; font-weight:700; max-width:230px;
+      transition:background .22s, border-color .22s, color .22s, box-shadow .25s, transform .2s;
+    }
+    .goal-tab:hover{ background:rgba(255,255,255,.07); color:#fff; transform:translateY(-1px); }
+    .goal-tab.active{ background:rgba(56,189,248,.1); border-color:rgba(56,189,248,.5); color:#fff; box-shadow:0 0 24px rgba(56,189,248,.18), inset 0 1px 0 rgba(255,255,255,.1); }
+    .goal-dot{ width:8px; height:8px; border-radius:50%; flex:none; box-shadow:0 0 10px rgba(125,211,252,.5); }
+    .goal-tab-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .goal-tab-pct{ font-size:11px; font-weight:800; color:var(--muted); font-variant-numeric:tabular-nums; flex:none; }
+    .goal-tab.active .goal-tab-pct{ color:#a5e8ff; }
+    .goal-add{
+      flex:none; width:38px; height:38px; border-radius:50%; border:1px dashed rgba(255,255,255,.22);
+      background:rgba(255,255,255,.03); color:#c7d2ee; display:grid; place-items:center;
+      font-size:21px; font-weight:600; line-height:1; transition:border-color .2s, background .2s, color .2s, transform .25s, box-shadow .25s;
+    }
+    .goal-add:hover{ border-color:rgba(56,189,248,.6); color:#fff; background:rgba(56,189,248,.12); transform:rotate(90deg); box-shadow:0 0 22px rgba(56,189,248,.2); }
+
+    /* ---------- Круг ---------- */
+    .ring-zone{ margin-top:clamp(2px,1.2vh,12px); display:flex; justify-content:center; animation:ringIn 1.1s .12s both cubic-bezier(.2,.8,.2,1); }
+    @keyframes ringIn{ from{ opacity:0; transform:scale(.86); } to{ opacity:1; transform:scale(1); } }
+    .ring-wrap{ position:relative; width:min(500px,86vw,55vh); aspect-ratio:1/1; display:grid; place-items:center; }
+    .ring-wrap.bump{ animation:ringBump .72s cubic-bezier(.22,1.25,.36,1); }
+    @keyframes ringBump{ 0%{ transform:scale(1); } 30%{ transform:scale(1.04); } 62%{ transform:scale(.993); } 100%{ transform:scale(1); } }
+    .ring-halo{
+      position:absolute; inset:3%; border-radius:50%; z-index:0; pointer-events:none;
+      background:radial-gradient(circle, rgba(56,189,248,.1) 30%, rgba(129,140,248,.08) 54%, transparent 72%);
+      filter:blur(20px); animation:haloBreath 6.5s ease-in-out infinite alternate;
+    }
+    @keyframes haloBreath{ from{ transform:scale(.96); opacity:.7; } to{ transform:scale(1.04); opacity:1; } }
+    .ring{ position:absolute; inset:0; width:100%; height:100%; z-index:1; overflow:visible; }
+    .ring .track{ fill:none; stroke:rgba(255,255,255,.065); stroke-width:22; }
+    .ring .ripple{
+      fill:none; stroke:rgba(125,211,252,.55); stroke-width:2; opacity:0;
+      transform-box:view-box; transform-origin:50% 50%;
+      animation:ripple 4.8s cubic-bezier(.2,.6,.3,1) infinite; pointer-events:none;
+    }
+    .ring .ripple.r2{ stroke:rgba(244,114,182,.42); animation-delay:2.4s; }
+    @keyframes ripple{ 0%{ transform:scale(.9); opacity:0; } 16%{ opacity:.4; } 100%{ transform:scale(1.17); opacity:0; } }
+    .tick{ stroke:rgba(255,255,255,.13); stroke-width:2; stroke-linecap:round; transition:stroke .3s ease; }
+    .tick.major{ stroke-width:2.6; }
+    .tick.lit{ stroke:rgba(207,236,255,.92); }
+    .progress,.progress-glow{ fill:none; stroke:url(#ringGrad); stroke-linecap:round; pointer-events:none; }
+    .progress{ stroke-width:22; filter:drop-shadow(0 0 10px rgba(56,189,248,.5)); }
+    .progress-glow{ stroke-width:30; opacity:.55; filter:blur(14px); }
+    .orbit{ transform-box:view-box; transform-origin:50% 50%; }
+    .orbit.o1{ animation:spin 30s linear infinite; }
+    .orbit.o2{ animation:spin 46s linear infinite reverse; }
+    .orbit.o3{ animation:spin 62s linear infinite; animation-delay:-16s; }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+    #cometGroup{ transition:opacity .35s ease; }
+    #cometHalo{ transform-box:fill-box; transform-origin:center; animation:cometPulse 2.4s ease-in-out infinite alternate; pointer-events:none; }
+    #comet{ filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 18px rgba(56,189,248,.95)); pointer-events:none; }
+    @keyframes cometPulse{ from{ transform:scale(.82); } to{ transform:scale(1.16); } }
+
+    .ring-inner{
+      position:absolute; inset:13.4%; border-radius:50%; z-index:2; overflow:hidden;
+      display:grid; place-items:center; pointer-events:none;
+      background:radial-gradient(circle at 50% 30%, rgba(56,189,248,.11), rgba(129,140,248,.05) 46%, rgba(5,7,15,.16) 78%, rgba(5,7,15,0) 100%);
+      box-shadow:inset 0 0 70px rgba(56,189,248,.07);
+    }
+    .ring-inner::before{
+      content:""; position:absolute; inset:-30%; pointer-events:none;
+      background:conic-gradient(from 0deg, transparent 0deg, rgba(125,211,252,.1) 34deg, rgba(129,140,248,.07) 58deg, transparent 104deg, transparent 360deg);
+      animation:spin 17s linear infinite;
+    }
+    .floaters{ position:absolute; inset:0; border-radius:50%; z-index:1; overflow:hidden; }
+    .floater{ position:absolute; border-radius:50%; background:var(--c,#fff); box-shadow:0 0 8px var(--c,#fff); opacity:0; animation:floaty var(--dur,9s) linear var(--dl,0s) infinite; }
+    @keyframes floaty{
+      0%{ transform:translate3d(0,0,0) scale(.6); opacity:0; }
+      15%{ opacity:var(--o,.7); }
+      78%{ opacity:var(--o,.7); }
+      100%{ transform:translate3d(var(--dx,0px),var(--dy,-30px),0) scale(1.1); opacity:0; }
+    }
+    .inner-content{ position:relative; z-index:2; width:86%; display:flex; flex-direction:column; align-items:center; text-align:center; gap:9px; }
+    .goal-caption{
+      display:inline-flex; align-items:center; gap:7px; max-width:100%;
+      font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#c9d4f0;
+    }
+    .caption-dot{ width:7px; height:7px; border-radius:50%; flex:none; background:linear-gradient(135deg,#34d399,#22d3ee); box-shadow:0 0 10px rgba(125,211,252,.55); }
+    .goal-caption-text{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+    .amount-row{ width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:none; border:none; padding:2px 0; border-radius:16px; pointer-events:auto; max-width:100%; }
+    .amount-text{
+      display:inline-block; font-family:var(--font-display); font-weight:600; font-size:56px; line-height:1.08;
+      letter-spacing:-.01em; white-space:nowrap; color:#f7faff; text-shadow:0 0 36px rgba(125,211,252,.35);
+      font-variant-numeric:tabular-nums; transition:color .25s, text-shadow .25s;
+    }
+    .amount-row:hover .amount-text{ color:#fff; text-shadow:0 0 44px rgba(125,211,252,.65); }
+    .edit-chip{
+      flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.13); color:#b8c4e6; opacity:.8;
+      transition:transform .25s, background .25s, opacity .25s, color .25s;
+    }
+    .edit-chip svg{ width:12px; height:12px; display:block; }
+    .amount-row:hover .edit-chip{ opacity:1; color:#e6f6ff; background:rgba(56,189,248,.2); transform:scale(1.08) rotate(-8deg); }
+    .percent-pill{ display:inline-flex; align-items:center; padding:6px 16px; border-radius:999px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.11); box-shadow:inset 0 0 20px rgba(56,189,248,.08); }
+    .percent-text{
+      display:inline-block; font-family:var(--font-display); font-weight:600; font-size:19px; letter-spacing:.01em;
+      background:linear-gradient(90deg,#5eead4,#38bdf8 40%,#a78bfa 75%,#f472b6); background-size:200% 100%;
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      animation:gradShift 6s ease-in-out infinite alternate;
+    }
+    @keyframes gradShift{ from{ background-position:0% 50%; } to{ background-position:100% 50%; } }
+    .ring-hint{ font-size:11px; color:rgba(142,151,184,.62); letter-spacing:.01em; }
+
+    /* ---------- Нижние карточки ---------- */
+    .lower{
+      width:100%; max-width:880px; margin-top:clamp(10px,1.8vh,18px);
+      display:grid; grid-template-columns:380px minmax(0,1fr); gap:16px; align-items:stretch;
+      animation:fadeUp .9s .4s both cubic-bezier(.2,.7,.2,1);
+    }
+    .glass{
+      background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.028));
+      border:1px solid rgba(255,255,255,.085); border-radius:26px;
+      -webkit-backdrop-filter:blur(22px) saturate(1.2); backdrop-filter:blur(22px) saturate(1.2);
+      box-shadow:0 20px 50px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    .today-card{ padding:18px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:13px; }
+    .today-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .eyebrow{ font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+    .today-date{ margin-top:4px; font-size:13px; font-weight:600; color:#c3cce8; }
+    .today-net{ font-weight:800; font-size:19px; letter-spacing:-.01em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .today-net.pos{ color:var(--green); text-shadow:0 0 18px rgba(52,211,153,.35); }
+    .today-net.neg{ color:var(--pink); text-shadow:0 0 18px rgba(251,113,133,.3); }
+    .today-net.zero{ color:var(--muted); }
+    .today-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .stat{ background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.055); border-radius:16px; padding:9px 12px 10px; min-width:0; }
+    .stat-label{ display:block; font-size:11.5px; color:var(--muted); margin-bottom:3px; }
+    .stat-value{ display:block; font-weight:800; font-size:16.5px; letter-spacing:-.01em; white-space:nowrap; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; }
+    .stat.income .stat-value{ color:var(--green); }
+    .stat.expense .stat-value{ color:var(--pink); }
+    .stat .stat-value.zero{ color:#7c86a6; }
+    .today-actions{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .btn{
+      height:46px; border-radius:15px; border:1px solid transparent; font-weight:800; font-size:14.5px;
+      display:inline-flex; align-items:center; justify-content:center; gap:7px; user-select:none; -webkit-user-select:none;
+      transition:transform .18s ease, box-shadow .25s, background .25s, border-color .25s, color .25s, filter .2s;
+    }
+    .btn .sign{ font-size:19px; line-height:1; font-weight:700; margin-top:-1px; }
+    .btn-income{ background:linear-gradient(135deg,#5eead4,#34d399 45%,#22d3ee); color:#04201b; box-shadow:0 10px 24px rgba(52,211,153,.25), inset 0 1px 0 rgba(255,255,255,.5); }
+    .btn-income:hover{ transform:translateY(-1.5px); box-shadow:0 14px 32px rgba(52,211,153,.38); filter:brightness(1.06); }
+    .btn-expense{ background:rgba(251,113,133,.08); border-color:rgba(251,113,133,.32); color:#ffa9b8; box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+    .btn-expense:hover{ background:rgba(251,113,133,.15); border-color:rgba(251,113,133,.55); color:#ffc4cf; transform:translateY(-1.5px); box-shadow:0 12px 26px rgba(251,113,133,.18); }
+    .btn:active{ transform:translateY(1px) scale(.985); }
+
+    .history-card{ padding:18px 20px; display:flex; flex-direction:column; min-width:0; }
+    .history-head{ margin-bottom:6px; }
+    .history-list{ list-style:none; margin:0; padding:0 2px 0 0; max-height:196px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent; }
+    .history-list::-webkit-scrollbar{ width:6px; }
+    .history-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.14); border-radius:99px; }
+    .history-list::-webkit-scrollbar-track{ background:transparent; }
+    .tx{ display:grid; grid-template-columns:34px minmax(0,1fr) auto 26px; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid rgba(255,255,255,.055); animation:txIn .38s ease both; }
+    .tx:last-child{ border-bottom:none; }
+    @keyframes txIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+    .tx-ico{ width:34px; height:34px; border-radius:12px; display:grid; place-items:center; }
+    .tx-ico svg{ width:15px; height:15px; display:block; }
+    .tx-ico.income{ background:rgba(52,211,153,.12); color:var(--green); }
+    .tx-ico.expense{ background:rgba(251,113,133,.12); color:var(--pink); }
+    .tx-info{ min-width:0; }
+    .tx-title{ font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .tx-time{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+    .tx-amount{ font-size:14.5px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .tx-amount.income{ color:var(--green); }
+    .tx-amount.expense{ color:var(--pink); }
+    .tx-del{ width:26px; height:26px; border-radius:9px; border:none; background:transparent; color:var(--dim); display:grid; place-items:center; opacity:.55; transition:background .2s, color .2s, opacity .2s, transform .2s; }
+    .tx-del svg{ width:12px; height:12px; display:block; }
+    .tx-del:hover{ opacity:1; color:#ffb3c0; background:rgba(251,113,133,.13); transform:scale(1.08); }
+    .history-empty{ padding:20px 6px 14px; text-align:center; font-size:13px; line-height:1.55; color:var(--muted); }
+
+    .foot{ padding:14px 20px 18px; font-size:11.5px; color:rgba(142,151,184,.6); text-align:center; }
+    @keyframes fadeDown{ from{ opacity:0; transform:translateY(-10px); } to{ opacity:1; transform:none; } }
+    @keyframes fadeUp{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+
+    /* ---------- Модальные окна ---------- */
+    .modal-backdrop{
+      position:fixed; inset:0; z-index:50; display:flex; align-items:flex-start; justify-content:center; padding:20px;
+      background:rgba(3,5,12,.62); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+      opacity:0; transition:opacity .22s ease; overflow-y:auto;
+    }
+    .modal-backdrop.show{ opacity:1; }
+    .modal-card{
+      position:relative; width:100%; max-width:420px; margin:auto;
+      background:linear-gradient(180deg, rgba(22,28,52,.92), rgba(10,14,29,.97));
+      border:1px solid rgba(255,255,255,.11); border-radius:26px; padding:24px 24px 22px;
+      box-shadow:0 34px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.09);
+      transform:translateY(16px) scale(.96); transition:transform .3s cubic-bezier(.2,.9,.3,1.25);
+    }
+    .modal-card.wide{ max-width:480px; }
+    .modal-backdrop.show .modal-card{ transform:none; }
+    .modal-close{
+      position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:50%;
+      border:1px solid transparent; background:rgba(255,255,255,.05); color:var(--muted);
+      display:grid; place-items:center; z-index:2; transition:background .2s, color .2s, transform .25s;
+    }
+    .modal-close svg{ width:14px; height:14px; display:block; }
+    .modal-close:hover{ background:rgba(255,255,255,.1); color:#fff; transform:rotate(90deg); }
+    .modal-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; padding-right:40px; }
+    .modal-ico{ width:42px; height:42px; flex:none; border-radius:14px; display:grid; place-items:center; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.22); color:#7dd3fc; }
+    .modal-ico svg{ width:20px; height:20px; display:block; }
+    .modal-ico.income{ background:rgba(52,211,153,.12); border-color:rgba(52,211,153,.25); color:var(--green); }
+    .modal-ico.expense{ background:rgba(251,113,133,.12); border-color:rgba(251,113,133,.25); color:var(--pink); }
+    .modal-title{ margin:0; font-size:19px; font-weight:800; letter-spacing:-.01em; line-height:1.2; }
+    .modal-sub{ margin:3px 0 0; font-size:12.5px; line-height:1.4; color:var(--muted); }
+    .field-label{ display:block; margin:14px 0 7px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+    .field-label .opt{ letter-spacing:0; text-transform:none; font-weight:500; color:rgba(142,151,184,.7); }
+    .money-field{ position:relative; }
+    .money-input{
+      width:100%; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:16px;
+      color:#fff; font-family:var(--font-body); font-weight:800; font-size:24px; padding:13px 46px 13px 16px;
+      letter-spacing:-.01em; font-variant-numeric:tabular-nums; transition:border-color .2s, box-shadow .2s, background .2s;
+    }
+    .money-input::placeholder{ color:rgba(142,151,184,.45); font-weight:700; }
+    .money-input:focus{ outline:none; border-color:rgba(56,189,248,.65); background:rgba(56,189,248,.06); box-shadow:0 0 0 4px rgba(56,189,248,.14); }
+    .money-suffix{ position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-weight:700; font-size:19px; pointer-events:none; }
+    .text-input{
+      width:100%; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:14px;
+      color:#fff; font-family:var(--font-body); font-weight:600; font-size:15px; padding:11px 14px;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .text-input::placeholder{ color:rgba(142,151,184,.45); font-weight:500; }
+    .text-input:focus{ outline:none; border-color:rgba(56,189,248,.65); box-shadow:0 0 0 4px rgba(56,189,248,.12); }
+    .chips{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .chip{ border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.04); color:#c7d2ee; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; transition:background .18s, border-color .18s, color .18s, transform .18s; }
+    .chip:hover{ border-color:rgba(56,189,248,.5); color:#fff; background:rgba(56,189,248,.12); transform:translateY(-1px); }
+    .field-hint{ margin:8px 2px 0; font-size:12px; line-height:1.45; color:var(--muted); }
+    .field-error{ margin:9px 2px 0; font-size:12.5px; font-weight:600; color:#ff9dac; }
+    .modal-actions{ display:flex; gap:10px; margin-top:20px; }
+    .btn-ghost{ flex:1; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#c7d2ee; font-weight:800; font-size:14px; transition:background .2s, color .2s, border-color .2s; }
+    .btn-ghost:hover{ background:rgba(255,255,255,.09); color:#fff; }
+    .btn-submit{
+      flex:1.4; height:46px; border-radius:14px; border:none; font-weight:800; font-size:14.5px;
+      background:linear-gradient(135deg,#5eead4,#38bdf8 45%,#818cf8); color:#051325;
+      box-shadow:0 12px 26px rgba(56,189,248,.25); transition:transform .18s, filter .2s, box-shadow .2s;
+    }
+    .btn-submit.expense{ background:linear-gradient(135deg,#fb7185,#f472b6 60%,#c084fc); color:#2b0616; box-shadow:0 12px 26px rgba(244,114,182,.25); }
+    .btn-submit:hover{ transform:translateY(-1.5px); filter:brightness(1.07); box-shadow:0 16px 34px rgba(56,189,248,.34); }
+    .btn-submit:active{ transform:translateY(0) scale(.99); }
+
+    /* ---------- Настройки: цели и сохранение ---------- */
+    .settings-section{ margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); }
+    .section-title{ margin:0 0 10px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+    .goal-list{ display:flex; flex-direction:column; gap:8px; max-height:204px; overflow-y:auto; padding-right:2px; margin-bottom:10px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent; }
+    .goal-list::-webkit-scrollbar{ width:6px; }
+    .goal-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.14); border-radius:99px; }
+    .goal-row{ display:flex; align-items:center; gap:8px; padding:8px 9px 8px 11px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:14px; }
+    .goal-row.active{ border-color:rgba(56,189,248,.35); background:rgba(56,189,248,.07); }
+    .goal-row-main{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; background:none; border:none; padding:0; text-align:left; }
+    .goal-row-dot{ width:10px; height:10px; border-radius:50%; flex:none; box-shadow:0 0 10px rgba(125,211,252,.4); }
+    .goal-row-info{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .goal-row-name{ display:block; font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .goal-row-meta{ display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+    .goal-row-actions{ display:flex; align-items:center; gap:6px; flex:none; }
+    .row-btn{ height:28px; padding:0 9px; border-radius:9px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:#b9c4e2; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; transition:background .18s, border-color .18s, color .18s, transform .18s; }
+    .row-btn.icon{ width:28px; padding:0; }
+    .row-btn svg{ width:12px; height:12px; display:block; }
+    .row-btn:hover:not(:disabled){ background:rgba(255,255,255,.09); color:#fff; }
+    .row-btn.danger{ color:#ff9dac; border-color:rgba(251,113,133,.25); }
+    .row-btn.danger:hover:not(:disabled){ background:rgba(251,113,133,.14); color:#ffc4cf; }
+    .row-btn.armed{ background:linear-gradient(135deg,#fb7185,#f43f5e); border-color:transparent; color:#fff; }
+    .row-btn:disabled{ opacity:.35; cursor:not-allowed; }
+    .btn-add-goal{ width:100%; height:40px; border-radius:12px; border:1px dashed rgba(255,255,255,.18); background:rgba(255,255,255,.025); color:#c7d2ee; font-weight:700; font-size:13px; transition:background .2s, border-color .2s, color .2s; }
+    .btn-add-goal:hover{ border-color:rgba(56,189,248,.55); color:#fff; background:rgba(56,189,248,.1); }
+    .backup-text{ margin:0 0 10px; font-size:12px; line-height:1.5; color:var(--muted); }
+    .backup-status{ display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#cdd6ef; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:9px 11px; line-height:1.35; }
+    .status-dot{ width:8px; height:8px; border-radius:50%; flex:none; background:#7c86a6; }
+    .backup-status[data-kind="file"] .status-dot{ background:#34d399; box-shadow:0 0 10px rgba(52,211,153,.6); }
+    .backup-status[data-kind="need-permission"] .status-dot{ background:#fbbf24; box-shadow:0 0 10px rgba(251,191,36,.6); }
+    .backup-status[data-kind="error"] .status-dot{ background:#fb7185; box-shadow:0 0 10px rgba(251,113,133,.6); }
+    .backup-actions{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .btn-small{ height:34px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.04); color:#c7d2ee; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:background .18s, border-color .18s, color .18s; cursor:pointer; }
+    .btn-small:hover{ background:rgba(255,255,255,.09); color:#fff; }
+    .btn-small.primary{ border-color:rgba(56,189,248,.4); background:rgba(56,189,248,.1); color:#d9f3ff; }
+    .btn-small.primary:hover{ background:rgba(56,189,248,.18); }
+    .backup-note{ margin:9px 2px 0; font-size:11.5px; line-height:1.45; color:rgba(142,151,184,.75); }
+
+    .danger{ margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08); }
+    .danger-hint{ margin:0 0 10px; font-size:12px; line-height:1.45; color:var(--muted); }
+    .btn-danger{ width:100%; height:42px; border-radius:13px; border:1px solid rgba(251,113,133,.3); background:rgba(251,113,133,.07); color:#ff9dac; font-weight:700; font-size:13px; transition:background .2s, border-color .2s, color .2s; }
+    .btn-danger:hover{ background:rgba(251,113,133,.14); border-color:rgba(251,113,133,.5); }
+    .btn-danger.armed{ background:linear-gradient(135deg,#fb7185,#f43f5e); border-color:transparent; color:#fff; animation:dangerPulse 1.3s ease-out infinite; }
+    @keyframes dangerPulse{ 0%{ box-shadow:0 0 0 0 rgba(244,63,94,.4); } 100%{ box-shadow:0 0 0 10px rgba(244,63,94,0); } }
+
+    /* ---------- Конфетти и тост ---------- */
+    #confettiCanvas{ position:fixed; inset:0; width:100vw; height:100vh; z-index:60; pointer-events:none; }
+    .toast{
+      position:fixed; left:50%; bottom:26px; z-index:80; transform:translate(-50%,16px);
+      background:rgba(18,24,46,.92); border:1px solid rgba(255,255,255,.12); color:#e7ecff;
+      padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none;
+      transition:opacity .25s, transform .3s cubic-bezier(.2,.9,.3,1.3); box-shadow:0 16px 40px rgba(0,0,0,.45);
+      -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+      white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis;
+    }
+    .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+    /* ---------- Адаптив ---------- */
+    @media (max-width:860px){
+      .lower{ grid-template-columns:1fr; max-width:520px; }
+      .history-list{ max-height:200px; }
+    }
+    @media (max-width:560px){
+      .topbar{ padding:14px 16px 0; }
+      .brand-mark{ width:38px; height:38px; }
+      .brand-mark svg{ width:27px; height:27px; }
+      .brand-text h1{ font-size:14px; }
+      .brand-text p{ font-size:11.5px; }
+      .icon-btn{ width:42px; height:42px; }
+      .stage{ padding:4px 14px 0; }
+      .goals-bar{ margin-top:6px; }
+      .goal-tab{ height:36px; padding:0 11px; font-size:12px; max-width:200px; }
+      .goal-add{ width:36px; height:36px; }
+      .ring-wrap{ width:min(92vw,52vh); }
+      .inner-content{ width:88%; gap:7px; }
+      .goal-caption{ font-size:9.5px; letter-spacing:.1em; }
+      .percent-text{ font-size:16px; }
+      .percent-pill{ padding:5px 13px; }
+      .ring-hint{ font-size:10px; }
+      .today-card,.history-card{ border-radius:22px; padding:16px; }
+      .modal-card{ padding:20px 18px 18px; border-radius:22px; }
+      .modal-title{ font-size:17.5px; }
+      .money-input{ font-size:21px; }
+      .goal-row{ padding:8px 8px 8px 9px; gap:6px; }
+      .row-btn{ padding:0 8px; font-size:11px; }
+    }
+    @media (max-width:380px){
+      .today-actions{ grid-template-columns:1fr; }
+      .goal-row-actions{ flex-direction:column; gap:4px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="orb c"></div>
+    <div class="stars" id="stars"></div>
+    <div class="vignette"></div>
+    <div class="noise"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <defs>
+              <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5eead4"/>
+                <stop offset=".5" stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="14" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+            <circle cx="20" cy="20" r="14" stroke="url(#markGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="61.6 88" transform="rotate(-90 20 20)"/>
+            <circle cx="20" cy="6" r="2.4" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Накопления</h1>
+          <p>мои цели</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки" title="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.12 2.5V2.4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.52 1.03Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="stage">
+      <nav class="goals-bar" aria-label="Цели">
+        <div class="goals-scroll" id="goalsTabs" role="tablist" aria-label="Переключатель целей"></div>
+        <button class="goal-add" id="addGoalBtn" type="button" title="Добавить цель" aria-label="Добавить цель">+</button>
+      </nav>
+
+      <section class="ring-zone" aria-label="Прогресс накопления">
+        <div class="ring-wrap" id="ringWrap">
+          <div class="ring-halo" aria-hidden="true"></div>
+          <svg class="ring" viewBox="0 0 480 480" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="32%" stop-color="#22d3ee"/>
+                <stop offset="66%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+              <radialGradient id="cometGrad">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="34%" stop-color="#7dd3fc" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <circle class="ripple" cx="240" cy="240" r="186"/>
+            <circle class="ripple r2" cx="240" cy="240" r="186"/>
+            <circle class="track" cx="240" cy="240" r="186"/>
+
+            <g id="ticks"></g>
+
+            <g transform="rotate(-90 240 240)">
+              <circle class="progress-glow" id="progressGlow" cx="240" cy="240" r="186"/>
+              <circle class="progress" id="progressArc" cx="240" cy="240" r="186"/>
+            </g>
+
+            <g class="orbit o1">
+              <circle cx="240" cy="54" r="9" fill="rgba(94,234,212,.22)"/>
+              <circle cx="240" cy="54" r="3.2" fill="#5eead4"/>
+            </g>
+            <g class="orbit o2">
+              <circle cx="401" cy="333" r="8" fill="rgba(244,114,182,.22)"/>
+              <circle cx="401" cy="333" r="3" fill="#f472b6"/>
+            </g>
+            <g class="orbit o3">
+              <circle cx="79" cy="147" r="8" fill="rgba(129,140,248,.22)"/>
+              <circle cx="79" cy="147" r="3" fill="#a5b4fc"/>
+            </g>
+
+            <g id="cometGroup">
+              <circle id="cometHalo" cx="240" cy="54" r="26" fill="url(#cometGrad)"/>
+              <circle id="comet" cx="240" cy="54" r="6.5" fill="#ffffff"/>
+            </g>
+          </svg>
+
+          <div class="ring-inner">
+            <div class="floaters" id="floaters" aria-hidden="true"></div>
+            <div class="inner-content">
+              <div class="goal-caption" id="goalCaption" title="">
+                <span class="caption-dot" id="goalCaptionDot" aria-hidden="true"></span>
+                <span class="goal-caption-text" id="goalCaptionText">8-местная машина</span>
+              </div>
+              <button class="amount-row" id="amountRow" type="button" title="Нажмите, чтобы изменить сумму" aria-label="Изменить накопленную сумму">
+                <span class="amount-text" id="amountText">0 ₽</span>
+                <span class="edit-chip" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+              </button>
+              <div class="percent-pill"><span class="percent-text" id="percentText">0%</span></div>
+              <div class="ring-hint">нажмите на сумму, чтобы изменить</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lower">
+        <div class="today-card glass">
+          <div class="today-head">
+            <div>
+              <div class="eyebrow">Сегодня</div>
+              <div class="today-date" id="todayDate">—</div>
+            </div>
+            <div class="today-net zero" id="todayNet" title="Итог за сегодня">0 ₽</div>
+          </div>
+          <div class="today-stats">
+            <div class="stat income">
+              <span class="stat-label">Заработано</span>
+              <span class="stat-value zero" id="todayIncome">0 ₽</span>
+            </div>
+            <div class="stat expense">
+              <span class="stat-label">Потрачено</span>
+              <span class="stat-value zero" id="todayExpense">0 ₽</span>
+            </div>
+          </div>
+          <div class="today-actions">
+            <button class="btn btn-income" id="addIncomeBtn" type="button"><span class="sign">+</span> Доход</button>
+            <button class="btn btn-expense" id="addExpenseBtn" type="button"><span class="sign">−</span> Расход</button>
+          </div>
+        </div>
+
+        <div class="history-card glass">
+          <div class="history-head">
+            <div class="eyebrow">Последние операции</div>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+          <div class="history-empty" id="historyEmpty">Пока нет операций.<br>Добавьте первый доход или расход.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">Данные хранятся на этом устройстве и не зависят от обновлений сайта</footer>
+  </div>
+
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Текущая сумма -->
+  <div class="modal-backdrop" id="amountModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="amountModalTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <div class="modal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div>
+          <h2 class="modal-title" id="amountModalTitle">Сколько у вас сейчас?</h2>
+          <p class="modal-sub" id="amountModalSub">Введите сумму, которая уже накоплена</p>
+        </div>
+      </div>
+      <form id="amountForm" novalidate>
+        <label class="field-label" for="currentInput">Текущая сумма</label>
+        <div class="money-field">
+          <input class="money-input" id="currentInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="currentError">
+          <span class="money-suffix">₽</span>
+        </div>
+        <p class="field-error" id="currentError" hidden></p>
+        <div class="modal-actions">
+          <button class="btn-ghost" type="button" data-close>Отмена</button>
+          <button class="btn-submit" type="submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Доход / расход -->
+  <div class="modal-backdrop" id="txModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="txTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <div class="modal-ico income" id="txIcon" aria-hidden="true"></div>
+        <div>
+          <h2 class="modal-title" id="txTitle">Добавить доход</h2>
+          <p class="modal-sub" id="txSub">Сколько вы заработали сегодня?</p>
+        </div>
+      </div>
+      <form id="txForm" novalidate>
+        <label class="field-label" for="txAmountInput">Сумма</label>
+        <div class="money-field">
+          <input class="money-input" id="txAmountInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="txError">
+          <span class="money-suffix">₽</span>
+        </div>
+        <div class="chips" aria-label="Быстрый выбор суммы">
+          <button class="chip" type="button" data-amount="100000">100 000</button>
+          <button class="chip" type="button" data-amount="500000">500 000</button>
+          <button class="chip" type="button" data-amount="1000000">1 000 000</button>
+          <button class="chip" type="button" data-amount="5000000">5 000 000</button>
+        </div>
+        <p class="field-error" id="txError" hidden></p>
+        <label class="field-label" for="txNoteInput">Комментарий <span class="opt">— необязательно</span></label>
+        <input class="text-input" id="txNoteInput" type="text" maxlength="60" autocomplete="off" placeholder="Например: подработка">
+        <div class="modal-actions">
+          <button class="btn-ghost" type="button" data-close>Отмена</button>
+          <button class="btn-submit" id="txSubmit" type="submit">Добавить доход</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <div class="modal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.12 2.5V2.4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.52 1.03Z"/></svg>
+        </div>
+        <div>
+          <h2 class="modal-title" id="settingsTitle">Настройки</h2>
+          <p class="modal-sub">Цели и сохранение данных</p>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-title">Цели</div>
+        <div class="goal-list" id="goalList"></div>
+        <button class="btn-add-goal" id="addGoalFromSettings" type="button">+ Новая цель</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-title">Сохранение данных</div>
+        <p class="backup-text">Сайт статический: GitHub Pages не хранит пользовательские данные на сервере. Цели и история лежат в этом браузере на ноутбуке и не стираются при обновлении сайта. Для надёжности подключите файл резервной копии или скачайте копию.</p>
+        <div class="backup-status" id="backupStatus" data-kind="browser">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="backupStatusText">Хранится в браузере</span>
+        </div>
+        <div class="backup-actions">
+          <button class="btn-small primary" id="connectFileBtn" type="button" hidden>Подключить файл на ноутбуке</button>
+          <button class="btn-small primary" id="allowFileBtn" type="button" hidden>Разрешить запись</button>
+          <button class="btn-small" id="exportBtn" type="button">Скачать копию</button>
+          <button class="btn-small" id="importBtn" type="button">Загрузить копию</button>
+          <input id="importInput" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p class="backup-note" id="backupNote"></p>
+      </div>
+
+      <div class="danger">
+        <p class="danger-hint">Сброс удалит все цели, накопленные суммы и историю операций и вернёт одну цель «8-местная машина». Действие нельзя отменить.</p>
+        <button class="btn-danger" id="resetBtn" type="button">Сбросить все данные</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Новая / изменить цель -->
+  <div class="modal-backdrop" id="goalModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <div class="modal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div>
+          <h2 class="modal-title" id="goalModalTitle">Новая цель</h2>
+          <p class="modal-sub" id="goalModalSub">Дайте цели имя и укажите нужную сумму</p>
+        </div>
+      </div>
+      <form id="goalForm" novalidate>
+        <label class="field-label" for="goalNameInput">Название цели</label>
+        <input class="text-input" id="goalNameInput" type="text" maxlength="32" autocomplete="off" placeholder="Например: велосипед" aria-describedby="goalNameError">
+        <p class="field-error" id="goalNameError" hidden></p>
+        <label class="field-label" for="goalAmountInput">Сколько нужно накопить</label>
+        <div class="money-field">
+          <input class="money-input" id="goalAmountInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="goalAmountError">
+          <span class="money-suffix">₽</span>
+        </div>
+        <p class="field-error" id="goalAmountError" hidden></p>
+        <div class="modal-actions">
+          <button class="btn-ghost" type="button" data-close>Отмена</button>
+          <button class="btn-submit" id="goalSubmit" type="submit">Добавить цель</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- Константы и утилиты ---------- */
+    const STORAGE_KEY = 'nakoplenie.data';
+    const LEGACY_KEY = 'nakoplenie.v1';
+    const SCHEMA_VERSION = 2;
+    const DEFAULT_GOAL_AMOUNT = 65000000;
+    const DEFAULT_GOAL_NAME = '8-местная машина';
+    const MAX_GOALS = 20;
+    const IDB_NAME = 'nakoplenie-store';
+    const IDB_STORE = 'kv';
+    const CX = 240, CY = 240, R = 186;
+    const CIRC = 2 * Math.PI * R;
+    const TICK_COUNT = 60;
+    const MAX_MONEY = 999999999999;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const GOAL_COLORS = [
+      ['#34d399', '#22d3ee'],
+      ['#38bdf8', '#818cf8'],
+      ['#c084fc', '#f472b6'],
+      ['#fbbf24', '#fb7185'],
+      ['#5eead4', '#a3e635'],
+      ['#f472b6', '#fb923c']
+    ];
+
+    const moneyFmt = new Intl.NumberFormat('ru-RU');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function $(sel, root) { return (root || document).querySelector(sel); }
+
+    function formatRub(value) {
+      return moneyFmt.format(Math.round(Math.abs(Number(value) || 0))) + ' ₽';
+    }
+
+    function formatPercent(p) {
+      if (!isFinite(p)) return '0%';
+      const rounded = Math.round(p * 10) / 10;
+      return rounded.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+    }
+
+    function formatInputMoney(value) {
+      const n = Math.round(Number(value) || 0);
+      return n > 0 ? moneyFmt.format(n) : '';
+    }
+
+    function parseMoney(str) {
+      const digits = String(str).replace(/\D/g, '');
+      if (!digits) return 0;
+      return Math.min(Number(digits), MAX_MONEY);
+    }
+
+    function dayKey(ts) {
+      const d = new Date(ts);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function genId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function goalGradient(index) {
+      const pair = GOAL_COLORS[((index % GOAL_COLORS.length) + GOAL_COLORS.length) % GOAL_COLORS.length];
+      return 'linear-gradient(135deg,' + pair[0] + ',' + pair[1] + ')';
+    }
+
+    function goalPct(g) {
+      return g && g.goal > 0 ? (g.current / g.goal) * 100 : 0;
+    }
+
+    function goalsWord(n) {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return 'цель';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'цели';
+      return 'целей';
+    }
+
+    /* ---------- Состояние и миграция ---------- */
+    function validTx(t) {
+      return t && (t.type === 'income' || t.type === 'expense') &&
+        isFinite(Number(t.amount)) && Number(t.amount) > 0 && isFinite(Number(t.ts));
+    }
+
+    function normalizeTx(t) {
+      return {
+        id: typeof t.id === 'string' && t.id ? t.id : genId(),
+        type: t.type,
+        amount: Math.max(1, Math.min(Math.round(Number(t.amount)), MAX_MONEY)),
+        note: typeof t.note === 'string' ? t.note.slice(0, 60) : '',
+        ts: Number(t.ts)
+      };
+    }
+
+    function normalizeGoal(g, idx) {
+      const src = g && typeof g === 'object' ? g : {};
+      const rawName = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 32) : '';
+      const gNum = Number(src.goal);
+      const cNum = Number(src.current);
+      return {
+        id: typeof src.id === 'string' && src.id ? src.id : genId(),
+        name: rawName || (idx === 0 ? DEFAULT_GOAL_NAME : 'Цель ' + (idx + 1)),
+        goal: isFinite(gNum) && gNum > 0 ? Math.min(Math.round(gNum), MAX_MONEY) : DEFAULT_GOAL_AMOUNT,
+        current: isFinite(cNum) && cNum >= 0 ? Math.min(Math.round(cNum), MAX_MONEY) : 0,
+        transactions: Array.isArray(src.transactions) ? src.transactions.filter(validTx).map(normalizeTx) : [],
+        createdAt: isFinite(Number(src.createdAt)) ? Number(src.createdAt) : Date.now()
+      };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.goals)) return null;
+      const goals = raw.goals.slice(0, MAX_GOALS).map(normalizeGoal);
+      if (!goals.length) return null;
+      const seen = new Set();
+      goals.forEach(function (g) {
+        while (seen.has(g.id)) g.id = genId();
+        seen.add(g.id);
+      });
+      const active = (typeof raw.activeGoalId === 'string' && goals.some(function (g) { return g.id === raw.activeGoalId; }))
+        ? raw.activeGoalId
+        : goals[0].id;
+      const up = Number(raw.updatedAt);
+      return {
+        version: SCHEMA_VERSION,
+        activeGoalId: active,
+        goals: goals,
+        updatedAt: isFinite(up) && up >= 0 ? up : Date.now()
+      };
+    }
+
+    function migrateLegacy(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const hasShape = ('goal' in raw) || ('current' in raw) || Array.isArray(raw.transactions);
+      if (!hasShape) return null;
+      const gNum = Number(raw.goal);
+      const cNum = Number(raw.current);
+      const id = genId();
+      const goal = {
+        id: id,
+        name: DEFAULT_GOAL_NAME,
+        goal: isFinite(gNum) && gNum > 0 ? Math.min(Math.round(gNum), MAX_MONEY) : DEFAULT_GOAL_AMOUNT,
+        current: isFinite(cNum) && cNum >= 0 ? Math.min(Math.round(cNum), MAX_MONEY) : 0,
+        transactions: Array.isArray(raw.transactions) ? raw.transactions.filter(validTx).map(normalizeTx) : [],
+        createdAt: Date.now()
+      };
+      return { version: SCHEMA_VERSION, activeGoalId: id, goals: [goal], updatedAt: Date.now() };
+    }
+
+    function makeFreshGoal() {
+      return { id: genId(), name: DEFAULT_GOAL_NAME, goal: DEFAULT_GOAL_AMOUNT, current: 0, transactions: [], createdAt: Date.now() };
+    }
+
+    function defaultState() {
+      const g = makeFreshGoal();
+      return { version: SCHEMA_VERSION, activeGoalId: g.id, goals: [g], updatedAt: 0 };
+    }
+
+    function parseStoredState(raw) {
+      try {
+        const p = JSON.parse(raw);
+        if (!p || typeof p !== 'object') return null;
+        if (Array.isArray(p.goals)) return normalizeState(p);
+        if ('goal' in p || 'current' in p || Array.isArray(p.transactions)) return migrateLegacy(p);
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const s = parseStoredState(raw);
+          if (s) return s;
+        }
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) {
+          const s = parseStoredState(legacy);
+          if (s) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+            return s;
+          }
+        }
+      } catch (err) {}
+      return defaultState();
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function isDefaultLike(s) {
+      return s && s.updatedAt === 0 && s.goals.length === 1 &&
+        s.goals[0].current === 0 && s.goals[0].transactions.length === 0;
+    }
+
+    function goalsSummary(s) {
+      const n = s.goals.length;
+      return n + ' ' + goalsWord(n);
+    }
+
+    let state = loadLocalState();
+    let displayed = { amount: 0, percent: 0 };
+    let ringRaf = 0;
+    let tickEls = [];
+    let activeTabPctEl = null;
+    let txType = 'income';
+    let editingGoalId = null;
+    let deleteArmedId = null;
+    let deleteArmTimer = 0;
+    let resetArmed = false;
+    let resetTimer = 0;
+    let toastTimer = 0;
+
+    function activeGoal() {
+      let g = state.goals.find(function (x) { return x.id === state.activeGoalId; });
+      if (!g) {
+        g = state.goals[0];
+        state.activeGoalId = g.id;
+      }
+      return g;
+    }
+
+    /* ---------- Ссылки на элементы ---------- */
+    const wrap = $('#ringWrap');
+    const ticksGroup = $('#ticks');
+    const progressEl = $('#progressArc');
+    const glowEl = $('#progressGlow');
+    const cometGroup = $('#cometGroup');
+    const cometEl = $('#comet');
+    const cometHaloEl = $('#cometHalo');
+    const floatersEl = $('#floaters');
+    const starsEl = $('#stars');
+    const amountRow = $('#amountRow');
+    const amountText = $('#amountText');
+    const percentText = $('#percentText');
+    const goalsTabsEl = $('#goalsTabs');
+    const addGoalBtn = $('#addGoalBtn');
+    const goalCaption = $('#goalCaption');
+    const goalCaptionDot = $('#goalCaptionDot');
+    const goalCaptionText = $('#goalCaptionText');
+
+    const todayDateEl = $('#todayDate');
+    const todayIncomeEl = $('#todayIncome');
+    const todayExpenseEl = $('#todayExpense');
+    const todayNetEl = $('#todayNet');
+    const addIncomeBtn = $('#addIncomeBtn');
+    const addExpenseBtn = $('#addExpenseBtn');
+
+    const historyListEl = $('#historyList');
+    const historyEmptyEl = $('#historyEmpty');
+
+    const amountModal = $('#amountModal');
+    const amountForm = $('#amountForm');
+    const currentInput = $('#currentInput');
+    const currentError = $('#currentError');
+
+    const txModal = $('#txModal');
+    const txForm = $('#txForm');
+    const txIcon = $('#txIcon');
+    const txTitle = $('#txTitle');
+    const txSub = $('#txSub');
+    const txAmountInput = $('#txAmountInput');
+    const txNoteInput = $('#txNoteInput');
+    const txError = $('#txError');
+    const txSubmit = $('#txSubmit');
+
+    const settingsModal = $('#settingsModal');
+    const goalListEl = $('#goalList');
+    const addGoalFromSettingsBtn = $('#addGoalFromSettings');
+    const backupStatusEl = $('#backupStatus');
+    const backupStatusTextEl = $('#backupStatusText');
+    const connectFileBtn = $('#connectFileBtn');
+    const allowFileBtn = $('#allowFileBtn');
+    const exportBtn = $('#exportBtn');
+    const importInput = $('#importInput');
+    const backupNoteEl = $('#backupNote');
+    const resetBtn = $('#resetBtn');
+
+    const goalModal = $('#goalModal');
+    const goalForm = $('#goalForm');
+    const goalModalTitle = $('#goalModalTitle');
+    const goalModalSub = $('#goalModalSub');
+    const goalNameInput = $('#goalNameInput');
+    const goalNameError = $('#goalNameError');
+    const goalAmountInput = $('#goalAmountInput');
+    const goalAmountError = $('#goalAmountError');
+    const goalSubmit = $('#goalSubmit');
+
+    const toastEl = $('#toast');
+    const modals = Array.prototype.slice.call(document.querySelectorAll('.modal-backdrop'));
+    const modalTimers = new Map();
+
+    const ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>';
+    const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10"/><path d="M17 9v8H9"/></svg>';
+    const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
+    /* ---------- Декор ---------- */
+    function buildTicks() {
+      for (let i = 0; i < TICK_COUNT; i++) {
+        const a = (i / TICK_COUNT) * Math.PI * 2;
+        const major = i % 5 === 0;
+        const inner = 203;
+        const outer = major ? 214 : 210;
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', (CX + Math.sin(a) * inner).toFixed(2));
+        line.setAttribute('y1', (CY - Math.cos(a) * inner).toFixed(2));
+        line.setAttribute('x2', (CX + Math.sin(a) * outer).toFixed(2));
+        line.setAttribute('y2', (CY - Math.cos(a) * outer).toFixed(2));
+        line.setAttribute('class', 'tick' + (major ? ' major' : ''));
+        ticksGroup.appendChild(line);
+        tickEls.push(line);
+      }
+    }
+
+    function buildDecor() {
+      for (let i = 0; i < 46; i++) {
+        const s = document.createElement('span');
+        s.className = 'star';
+        const size = (1 + Math.random() * 1.6).toFixed(1);
+        s.style.left = (Math.random() * 100).toFixed(2) + '%';
+        s.style.top = (Math.random() * 100).toFixed(2) + '%';
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.setProperty('--d', (2.6 + Math.random() * 4.5).toFixed(2) + 's');
+        s.style.setProperty('--dl', (-Math.random() * 6).toFixed(2) + 's');
+        starsEl.appendChild(s);
+      }
+      const colors = ['rgba(125,211,252,.9)', 'rgba(94,234,212,.85)', 'rgba(196,181,253,.85)', 'rgba(244,114,182,.75)', 'rgba(255,255,255,.8)'];
+      for (let i = 0; i < 14; i++) {
+        const f = document.createElement('span');
+        f.className = 'floater';
+        const dur = 7 + Math.random() * 8;
+        const sz = (2 + Math.random() * 2.4).toFixed(1) + 'px';
+        f.style.left = (14 + Math.random() * 72).toFixed(1) + '%';
+        f.style.top = (16 + Math.random() * 68).toFixed(1) + '%';
+        f.style.width = sz;
+        f.style.height = sz;
+        f.style.setProperty('--c', colors[i % colors.length]);
+        f.style.setProperty('--dx', ((Math.random() - 0.5) * 36).toFixed(1) + 'px');
+        f.style.setProperty('--dy', (-12 - Math.random() * 38).toFixed(1) + 'px');
+        f.style.setProperty('--dur', dur.toFixed(2) + 's');
+        f.style.setProperty('--dl', (-Math.random() * dur).toFixed(2) + 's');
+        f.style.setProperty('--o', (0.45 + Math.random() * 0.5).toFixed(2));
+        floatersEl.appendChild(f);
+      }
+    }
+
+    /* ---------- Круг ---------- */
+    function fitAmount() {
+      const rowWidth = amountRow.clientWidth;
+      const wrapWidth = wrap.clientWidth;
+      if (!rowWidth || !wrapWidth) return;
+      const base = Math.max(24, Math.min(58, wrapWidth * 0.112));
+      amountText.style.fontSize = base + 'px';
+      const textWidth = amountText.offsetWidth;
+      const avail = rowWidth - 32;
+      if (textWidth > avail && textWidth > 0) {
+        amountText.style.fontSize = Math.max(13, (base * avail) / textWidth).toFixed(2) + 'px';
+      }
+    }
+
+    function applyRing(amount, percent) {
+      const ratio = Math.max(0, Math.min(1, percent / 100));
+      const offset = CIRC * (1 - ratio);
+      progressEl.style.strokeDashoffset = offset;
+      glowEl.style.strokeDashoffset = offset;
+
+      const visible = ratio > 0.0004;
+      progressEl.style.opacity = visible ? '' : '0';
+      glowEl.style.opacity = visible ? '' : '0';
+
+      const showComet = ratio > 0.0004 && ratio < 0.9992;
+      cometGroup.style.opacity = showComet ? '1' : '0';
+      if (showComet) {
+        const a = ratio * Math.PI * 2;
+        const x = (CX + Math.sin(a) * R).toFixed(2);
+        const y = (CY - Math.cos(a) * R).toFixed(2);
+        cometEl.setAttribute('cx', x);
+        cometEl.setAttribute('cy', y);
+        cometHaloEl.setAttribute('cx', x);
+        cometHaloEl.setAttribute('cy', y);
+      }
+
+      for (let i = 0; i < tickEls.length; i++) {
+        tickEls[i].classList.toggle('lit', (i + 0.5) / TICK_COUNT <= ratio);
+      }
+
+      amountText.textContent = formatRub(Math.round(amount));
+      percentText.textContent = formatPercent(percent);
+      if (activeTabPctEl) activeTabPctEl.textContent = formatPercent(percent);
+      fitAmount();
+    }
+
+    function animateToState(duration) {
+      if (typeof duration !== 'number') duration = 1100;
+      cancelAnimationFrame(ringRaf);
+      const g = activeGoal();
+      const from = { amount: displayed.amount, percent: displayed.percent };
+      const to = {
+        amount: g.current,
+        percent: goalPct(g)
+      };
+      if (reducedMotion.matches || duration <= 0) {
+        displayed = { amount: to.amount, percent: to.percent };
+        applyRing(to.amount, to.percent);
+        return;
+      }
+      const t0 = performance.now();
+      const ease = function (t) { return 1 - Math.pow(1 - t, 4); };
+      const step = function (now) {
+        const t = Math.min(1, (now - t0) / duration);
+        const k = ease(t);
+        displayed.amount = from.amount + (to.amount - from.amount) * k;
+        displayed.percent = from.percent + (to.percent - from.percent) * k;
+        applyRing(displayed.amount, displayed.percent);
+        if (t < 1) {
+          ringRaf = requestAnimationFrame(step);
+        } else {
+          displayed = { amount: to.amount, percent: to.percent };
+          applyRing(to.amount, to.percent);
+        }
+      };
+      ringRaf = requestAnimationFrame(step);
+    }
+
+    function pulseRing() {
+      if (reducedMotion.matches) return;
+      wrap.classList.remove('bump');
+      void wrap.offsetWidth;
+      wrap.classList.add('bump');
+    }
+
+    /* ---------- Цели: вкладки, подпись, список ---------- */
+    function renderGoalTabs() {
+      goalsTabsEl.textContent = '';
+      activeTabPctEl = null;
+      state.goals.forEach(function (g, idx) {
+        const isActive = g.id === state.activeGoalId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'goal-tab' + (isActive ? ' active' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.title = g.name;
+
+        const dot = document.createElement('span');
+        dot.className = 'goal-dot';
+        dot.style.background = goalGradient(idx);
+
+        const name = document.createElement('span');
+        name.className = 'goal-tab-name';
+        name.textContent = g.name;
+
+        const pct = document.createElement('span');
+        pct.className = 'goal-tab-pct';
+        pct.textContent = formatPercent(goalPct(g));
+
+        btn.appendChild(dot);
+        btn.appendChild(name);
+        btn.appendChild(pct);
+        btn.addEventListener('click', function () { switchGoal(g.id); });
+        goalsTabsEl.appendChild(btn);
+        if (isActive) activeTabPctEl = pct;
+      });
+    }
+
+    function renderGoalMeta() {
+      const g = activeGoal();
+      const idx = state.goals.indexOf(g);
+      goalCaptionText.textContent = g.name;
+      goalCaption.title = g.name;
+      goalCaptionDot.style.background = goalGradient(idx >= 0 ? idx : 0);
+    }
+
+    function disarmDelete() {
+      deleteArmedId = null;
+      clearTimeout(deleteArmTimer);
+    }
+
+    function renderGoalList() {
+      goalListEl.textContent = '';
+      const onlyOne = state.goals.length <= 1;
+      state.goals.forEach(function (g, idx) {
+        const isActive = g.id === state.activeGoalId;
+        const row = document.createElement('div');
+        row.className = 'goal-row' + (isActive ? ' active' : '');
+
+        const main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'goal-row-main';
+        main.title = isActive ? 'Активная цель' : 'Сделать активной';
+
+        const dot = document.createElement('span');
+        dot.className = 'goal-row-dot';
+        dot.style.background = goalGradient(idx);
+
+        const info = document.createElement('span');
+        info.className = 'goal-row-info';
+        const nm = document.createElement('span');
+        nm.className = 'goal-row-name';
+        nm.textContent = g.name;
+        const meta = document.createElement('span');
+        meta.className = 'goal-row-meta';
+        meta.textContent = formatRub(g.current) + ' из ' + formatRub(g.goal) + ' · ' + formatPercent(goalPct(g));
+
+        info.appendChild(nm);
+        info.appendChild(meta);
+        main.appendChild(dot);
+        main.appendChild(info);
+        main.addEventListener('click', function () {
+          if (g.id === state.activeGoalId) return;
+          switchGoal(g.id);
+          renderGoalList();
+          toast('Активная цель: ' + g.name);
+        });
+
+        const actions = document.createElement('span');
+        actions.className = 'goal-row-actions';
+
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'row-btn icon';
+        edit.title = 'Изменить цель';
+        edit.setAttribute('aria-label', 'Изменить цель');
+        edit.innerHTML = ICON_PENCIL;
+        edit.addEventListener('click', function () { openGoalModal(g.id); });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'row-btn danger';
+        if (onlyOne) {
+          del.disabled = true;
+          del.title = 'Нельзя удалить единственную цель';
+          del.textContent = 'Удалить';
+        } else if (deleteArmedId === g.id) {
+          del.classList.add('armed');
+          del.textContent = 'Точно?';
+          del.title = 'Нажмите ещё раз, чтобы удалить цель';
+        } else {
+          del.textContent = 'Удалить';
+        }
+        del.addEventListener('click', function () {
+          if (state.goals.length <= 1) return;
+          if (deleteArmedId !== g.id) {
+            deleteArmedId = g.id;
+            renderGoalList();
+            clearTimeout(deleteArmTimer);
+            deleteArmTimer = window.setTimeout(function () {
+              if (deleteArmedId === g.id) {
+                deleteArmedId = null;
+                if (!settingsModal.hidden) renderGoalList();
+              }
+            }, 3200);
+            return;
+          }
+          disarmDelete();
+          deleteGoal(g.id);
+        });
+
+        actions.appendChild(edit);
+        actions.appendChild(del);
+        row.appendChild(main);
+        row.appendChild(actions);
+        goalListEl.appendChild(row);
+      });
+    }
+
+    function switchGoal(id) {
+      if (id === state.activeGoalId) return;
+      const g = state.goals.find(function (x) { return x.id === id; });
+      if (!g) return;
+      state.activeGoalId = id;
+      commit();
+      renderAllViews();
+      animateToState(950);
+      pulseRing();
+    }
+
+    function deleteGoal(id) {
+      if (state.goals.length <= 1) return;
+      const idx = state.goals.findIndex(function (g) { return g.id === id; });
+      if (idx === -1) return;
+      const wasActive = state.activeGoalId === id;
+      state.goals.splice(idx, 1);
+      if (wasActive) {
+        const next = state.goals[Math.min(idx, state.goals.length - 1)];
+        state.activeGoalId = next.id;
+      }
+      commit();
+      renderAllViews();
+      if (wasActive) {
+        animateToState(950);
+        pulseRing();
+      }
+      if (!settingsModal.hidden) renderGoalList();
+      toast('Цель удалена');
+    }
+
+    /* ---------- Сегодня и история ---------- */
+    function todayStats(g) {
+      const key = dayKey(Date.now());
+      let income = 0, expense = 0;
+      for (const t of g.transactions) {
+        if (dayKey(t.ts) === key) {
+          if (t.type === 'income') income += t.amount;
+          else expense += t.amount;
+        }
+      }
+      return { income: income, expense: expense, net: income - expense };
+    }
+
+    function renderToday() {
+      const s = todayStats(activeGoal());
+      todayIncomeEl.textContent = s.income > 0 ? '+' + formatRub(s.income) : '0 ₽';
+      todayExpenseEl.textContent = s.expense > 0 ? '−' + formatRub(s.expense) : '0 ₽';
+      todayIncomeEl.classList.toggle('zero', s.income === 0);
+      todayExpenseEl.classList.toggle('zero', s.expense === 0);
+
+      todayNetEl.textContent = (s.net > 0 ? '+' : s.net < 0 ? '−' : '') + formatRub(Math.abs(s.net));
+      todayNetEl.classList.remove('pos', 'neg', 'zero');
+      todayNetEl.classList.add(s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : 'zero');
+
+      todayDateEl.textContent = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(new Date());
+    }
+
+    function txTimeLabel(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const key = dayKey(ts);
+      let time = '';
+      try {
+        time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      if (key === dayKey(now.getTime())) return 'Сегодня, ' + time;
+      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      if (key === dayKey(yest.getTime())) return 'Вчера, ' + time;
+      const date = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+      return date + ', ' + time;
+    }
+
+    function renderHistory() {
+      historyListEl.textContent = '';
+      const g = activeGoal();
+      const sorted = g.transactions.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8);
+      historyEmptyEl.hidden = g.transactions.length > 0;
+
+      sorted.forEach(function (t) {
+        const li = document.createElement('li');
+        li.className = 'tx';
+
+        const ico = document.createElement('span');
+        ico.className = 'tx-ico ' + t.type;
+        ico.innerHTML = t.type === 'income' ? ICON_UP : ICON_DOWN;
+
+        const info = document.createElement('div');
+        info.className = 'tx-info';
+        const title = document.createElement('div');
+        title.className = 'tx-title';
+        title.textContent = t.note || (t.type === 'income' ? 'Доход' : 'Расход');
+        const time = document.createElement('div');
+        time.className = 'tx-time';
+        time.textContent = txTimeLabel(t.ts);
+        info.appendChild(title);
+        info.appendChild(time);
+
+        const amt = document.createElement('span');
+        amt.className = 'tx-amount ' + t.type;
+        amt.textContent = (t.type === 'income' ? '+' : '−') + formatRub(t.amount);
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'tx-del';
+        del.setAttribute('aria-label', 'Удалить операцию');
+        del.title = 'Удалить';
+        del.innerHTML = ICON_X;
+        del.addEventListener('click', function () { deleteTransaction(t.id); });
+
+        li.appendChild(ico);
+        li.appendChild(info);
+        li.appendChild(amt);
+        li.appendChild(del);
+        historyListEl.appendChild(li);
+      });
+    }
+
+    function renderAllViews() {
+      renderGoalTabs();
+      renderGoalMeta();
+      renderToday();
+      renderHistory();
+    }
+
+    /* ---------- Действия с деньгами ---------- */
+    function pctNow() {
+      return goalPct(activeGoal());
+    }
+
+    function addTransaction(type, amount, note) {
+      const g = activeGoal();
+      const prevPct = goalPct(g);
+      if (type === 'income') {
+        g.current = Math.min(MAX_MONEY, g.current + amount);
+      } else {
+        g.current = Math.max(0, g.current - amount);
+      }
+      g.transactions.push({ id: genId(), type: type, amount: amount, note: note, ts: Date.now() });
+      commit();
+      renderToday();
+      renderHistory();
+      animateToState(type === 'income' ? 1150 : 900);
+      pulseRing();
+      checkMilestone(prevPct, goalPct(g));
+      toast(type === 'income' ? 'Доход добавлен' : 'Расход добавлен');
+    }
+
+    function deleteTransaction(id) {
+      const g = activeGoal();
+      const idx = g.transactions.findIndex(function (t) { return t.id === id; });
+      if (idx === -1) return;
+      const t = g.transactions[idx];
+      g.transactions.splice(idx, 1);
+      if (t.type === 'income') {
+        g.current = Math.max(0, g.current - t.amount);
+      } else {
+        g.current = Math.min(MAX_MONEY, g.current + t.amount);
+      }
+      commit();
+      renderToday();
+      renderHistory();
+      animateToState(850);
+      pulseRing();
+      toast('Операция удалена');
+    }
+
+    function setCurrent(value) {
+      const g = activeGoal();
+      const prevPct = goalPct(g);
+      g.current = Math.max(0, Math.min(MAX_MONEY, Math.round(value)));
+      commit();
+      renderToday();
+      renderHistory();
+      animateToState(1200);
+      pulseRing();
+      checkMilestone(prevPct, goalPct(g));
+      toast('Сумма обновлена');
+    }
+
+    function resetAll() {
+      cancelAnimationFrame(ringRaf);
+      const g = makeFreshGoal();
+      state = { version: SCHEMA_VERSION, activeGoalId: g.id, goals: [g], updatedAt: 0 };
+      commit();
+      renderAllViews();
+      animateToState(1000);
+      pulseRing();
+      toast('Все данные сброшены');
+    }
+
+    function checkMilestone(prevPct, newPct) {
+      if (newPct <= prevPct) return;
+      if (reducedMotion.matches) return;
+      if (Math.floor(newPct / 10) > Math.floor(prevPct / 10)) {
+        const big = prevPct < 100 && newPct >= 100;
+        burstConfetti(big ? 190 : 100);
+      }
+    }
+
+    /* ---------- Сохранение: localStorage + IndexedDB + файл копии ---------- */
+    let idbTimer = 0;
+
+    function idbOpen() {
+      return new Promise(function (resolve, reject) {
+        if (!('indexedDB' in window)) { reject(new Error('no-indexeddb')); return; }
+        let req;
+        try { req = window.indexedDB.open(IDB_NAME, 1); } catch (err) { reject(err); return; }
+        req.onupgradeneeded = function () {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('idb-open-error')); };
+        req.onblocked = function () { reject(new Error('idb-blocked')); };
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await idbOpen();
+      return new Promise(function (resolve, reject) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = function () { db.close(); resolve(req.result); };
+          req.onerror = function () { db.close(); reject(req.error); };
+        } catch (err) { db.close(); reject(err); }
+      });
+    }
+
+    async function idbSet(key, value) {
+      const db = await idbOpen();
+      return new Promise(function (resolve, reject) {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = function () { db.close(); resolve(); };
+          tx.onerror = function () { db.close(); reject(tx.error); };
+          tx.onabort = function () { db.close(); reject(tx.error); };
+        } catch (err) { db.close(); reject(err); }
+      });
+    }
+
+    function scheduleIdbSave(delay) {
+      clearTimeout(idbTimer);
+      idbTimer = window.setTimeout(function () {
+        let snapshot;
+        try { snapshot = JSON.parse(JSON.stringify(state)); } catch (err) { return; }
+        idbSet('state', snapshot).catch(function () {});
+      }, typeof delay === 'number' ? delay : 180);
+    }
+
+    let fileHandle = null;
+    let fileLastJson = '';
+    let fileWriteTimer = 0;
+    let fileWriting = false;
+    let fileDirty = false;
+    let fileStatus = { kind: 'browser' };
+
+    function commit() {
+      state.updatedAt = Date.now();
+      saveLocalOnly();
+      scheduleIdbSave();
+      scheduleFileSave();
+    }
+
+    async function filePermission() {
+      if (!fileHandle) return 'denied';
+      try {
+        if (typeof fileHandle.queryPermission === 'function') {
+          return await fileHandle.queryPermission({ mode: 'readwrite' });
+        }
+        return 'granted';
+      } catch (err) {
+        return 'denied';
+      }
+    }
+
+    function describeFileError(err) {
+      if (!err) return 'неизвестная ошибка';
+      if (err.name === 'NotAllowedError' || err.name === 'SecurityError') return 'нет разрешения на запись';
+      if (err.name === 'NotFoundError') return 'файл не найден';
+      if (err.name === 'NoModificationAllowedError') return 'файл занят другой программой';
+      return err.message || 'ошибка записи';
+    }
+
+    function scheduleFileSave(delay) {
+      if (!fileHandle) return;
+      clearTimeout(fileWriteTimer);
+      fileWriteTimer = window.setTimeout(function () { writeToFileNow(); }, typeof delay === 'number' ? delay : 450);
+    }
+
+    async function writeToFileNow() {
+      if (!fileHandle) return;
+      clearTimeout(fileWriteTimer);
+      if (fileWriting) { fileDirty = true; return; }
+      fileWriting = true;
+      try {
+        const json = JSON.stringify(state, null, 2);
+        if (json === fileLastJson) {
+          if (fileStatus.kind === 'browser') {
+            fileStatus = { kind: 'file', name: fileHandle.name, at: new Date() };
+          }
+          updateBackupUI();
+          return;
+        }
+        const perm = await filePermission();
+        if (perm !== 'granted') {
+          fileStatus = { kind: 'need-permission' };
+          updateBackupUI();
+          return;
+        }
+        const writable = await fileHandle.createWritable();
+        await writable.write(json);
+        await writable.close();
+        fileLastJson = json;
+        fileStatus = { kind: 'file', name: fileHandle.name, at: new Date() };
+        updateBackupUI();
+      } catch (err) {
+        fileStatus = { kind: 'error', message: describeFileError(err) };
+        updateBackupUI();
+        toast('Файл копии не обновился: ' + describeFileError(err));
+      } finally {
+        fileWriting = false;
+        if (fileDirty) {
+          fileDirty = false;
+          writeToFileNow();
+        }
+      }
+    }
+
+    async function readStateFromHandle(handle) {
+      try {
+        const file = await handle.getFile();
+        const text = await file.text();
+        if (!text || !text.trim()) return null;
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') return null;
+        if (Array.isArray(parsed.goals)) return normalizeState(parsed);
+        if ('goal' in parsed || 'current' in parsed) return migrateLegacy(parsed);
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function timeShort(date) {
+      try {
+        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch (err) {
+        return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0') + ':' + String(date.getSeconds()).padStart(2, '0');
+      }
+    }
+
+    function updateBackupUI() {
+      const canFile = typeof window.showSaveFilePicker === 'function';
+      connectFileBtn.hidden = !canFile;
+      allowFileBtn.hidden = true;
+      let kind = 'browser';
+      let status = 'Хранится в браузере — обновление сайта данные не стирает';
+      if (fileStatus.kind === 'file' && fileHandle) {
+        kind = 'file';
+        status = 'Файл: ' + fileHandle.name + (fileStatus.at ? ' · сохранено ' + timeShort(fileStatus.at) : ' · подключён');
+      } else if (fileStatus.kind === 'need-permission' && fileHandle) {
+        kind = 'need-permission';
+        status = 'Файл ' + fileHandle.name + ' подключён — нужно разрешение на запись';
+        allowFileBtn.hidden = false;
+      } else if (fileStatus.kind === 'error' && fileHandle) {
+        kind = 'error';
+        status = 'Ошибка записи в файл: ' + (fileStatus.message || 'неизвестно');
+        allowFileBtn.hidden = false;
+      }
+      backupStatusEl.setAttribute('data-kind', kind);
+      backupStatusTextEl.textContent = status;
+      connectFileBtn.textContent = fileHandle ? 'Сменить файл' : 'Подключить файл на ноутбуке';
+      backupNoteEl.textContent = canFile
+        ? 'Автосохранение в файл работает в Chrome и Edge. В других браузерах сохраняйте и загружайте копию кнопками выше.'
+        : 'Автосохранение в файл доступно в Chrome и Edge. Здесь можно скачать и загрузить копию вручную.';
+    }
+
+    async function onConnectFile() {
+      if (typeof window.showSaveFilePicker !== 'function') return;
+      let handle;
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: 'nakopilka-backup.json',
+          types: [{ description: 'Резервная копия накоплений', accept: { 'application/json': ['.json'] } }]
+        });
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('Не удалось открыть выбор файла');
+        return;
+      }
+      try {
+        const existing = await readStateFromHandle(handle);
+        let loadExisting = false;
+        if (existing) {
+          const same = existing.updatedAt === state.updatedAt && JSON.stringify(existing) === JSON.stringify(state);
+          if (!same) {
+            if (isDefaultLike(state)) {
+              loadExisting = true;
+            } else {
+              loadExisting = window.confirm(
+                'В выбранном файле уже есть данные (' + goalsSummary(existing) + ').\n\n' +
+                'ОК — загрузить их вместо текущих данных сайта.\n' +
+                'Отмена — оставить текущие данные и перезаписать файл.'
+              );
+            }
+          }
+        }
+        fileHandle = handle;
+        try { await idbSet('fileHandle', handle); } catch (err) {}
+        if (loadExisting) {
+          state = existing;
+          state.updatedAt = Date.now();
+          saveLocalOnly();
+          scheduleIdbSave(0);
+          fileLastJson = '';
+          fileStatus = { kind: 'file', name: handle.name, at: new Date() };
+          updateBackupUI();
+          renderAllViews();
+          animateToState(950);
+          pulseRing();
+          await writeToFileNow();
+          toast('Данные загружены из файла');
+        } else {
+          fileLastJson = existing ? JSON.stringify(existing, null, 2) : '';
+          fileStatus = { kind: 'file', name: handle.name, at: null };
+          updateBackupUI();
+          await writeToFileNow();
+          toast('Файл резервной копии подключён');
+        }
+      } catch (err) {
+        toast('Не удалось подключить файл копии');
+      }
+    }
+
+    async function onAllowFile() {
+      if (!fileHandle) return;
+      try {
+        let perm = 'denied';
+        if (typeof fileHandle.requestPermission === 'function') {
+          perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+        }
+        if (perm !== 'granted') {
+          fileStatus = { kind: 'need-permission' };
+          updateBackupUI();
+          toast('Доступ к файлу не выдан');
+          return;
+        }
+        const existing = await readStateFromHandle(fileHandle);
+        if (existing && existing.updatedAt > state.updatedAt) {
+          state = existing;
+          saveLocalOnly();
+          scheduleIdbSave(0);
+          fileLastJson = JSON.stringify(state, null, 2);
+          fileStatus = { kind: 'file', name: fileHandle.name, at: new Date() };
+          updateBackupUI();
+          renderAllViews();
+          animateToState(950);
+          pulseRing();
+          toast('Данные загружены из файла');
+        } else {
+          fileLastJson = existing ? JSON.stringify(existing, null, 2) : '';
+          fileStatus = { kind: 'file', name: fileHandle.name, at: null };
+          updateBackupUI();
+          await writeToFileNow();
+          toast('Запись в файл разрешена');
+        }
+      } catch (err) {
+        fileStatus = { kind: 'error', message: describeFileError(err) };
+        updateBackupUI();
+      }
+    }
+
+    function backupFileName() {
+      return 'nakopilka-backup-' + dayKey(Date.now()) + '.json';
+    }
+
+    function onExport() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = backupFileName();
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        toast('Копия сохранена в загрузки');
+      } catch (err) {
+        toast('Не удалось скачать копию');
+      }
+    }
+
+    function onImportFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        let incoming = null;
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.goals)) incoming = normalizeState(parsed);
+            else if ('goal' in parsed || 'current' in parsed) incoming = migrateLegacy(parsed);
+          }
+        } catch (err) { incoming = null; }
+        if (!incoming) {
+          toast('Не удалось прочитать файл копии');
+          return;
+        }
+        const ok = window.confirm('Заменить текущие данные данными из файла?\nВ файле: ' + goalsSummary(incoming) + '.');
+        if (!ok) return;
+        state = incoming;
+        commit();
+        renderAllViews();
+        animateToState(1000);
+        pulseRing();
+        toast('Данные загружены из файла');
+      };
+      reader.onerror = function () { toast('Не удалось прочитать файл копии'); };
+      reader.readAsText(file);
+    }
+
+    async function bootStorage() {
+      try {
+        const stored = await idbGet('state');
+        const norm = stored ? normalizeState(stored) : null;
+        if (norm && norm.updatedAt > state.updatedAt) {
+          state = norm;
+          saveLocalOnly();
+        } else if (state.updatedAt > 0) {
+          scheduleIdbSave(0);
+        }
+      } catch (err) {}
+      try {
+        const handle = await idbGet('fileHandle');
+        if (handle && typeof handle.queryPermission === 'function') {
+          fileHandle = handle;
+          let perm = 'denied';
+          try { perm = await handle.queryPermission({ mode: 'readwrite' }); } catch (err) { perm = 'denied'; }
+          if (perm === 'granted') {
+            const fileState = await readStateFromHandle(handle);
+            if (fileState && fileState.updatedAt > state.updatedAt) {
+              state = fileState;
+              saveLocalOnly();
+              scheduleIdbSave(0);
+              fileLastJson = JSON.stringify(state, null, 2);
+              fileStatus = { kind: 'file', name: handle.name, at: new Date() };
+            } else {
+              fileLastJson = fileState ? JSON.stringify(fileState, null, 2) : '';
+              fileStatus = { kind: 'file', name: handle.name, at: null };
+              if (!fileState || fileState.updatedAt < state.updatedAt) {
+                fileLastJson = '';
+                await writeToFileNow();
+              }
+            }
+          } else {
+            fileStatus = { kind: 'need-permission' };
+          }
+        }
+      } catch (err) {}
+    }
+
+    /* ---------- Конфетти ---------- */
+    const confettiCanvas = $('#confettiCanvas');
+    const cctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRaf = 0;
+    let cw = 0, ch = 0, cdpr = 1;
+    const CONFETTI_COLORS = ['#5eead4', '#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#fbbf24', '#ffffff'];
+
+    function resizeConfetti() {
+      cdpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      confettiCanvas.width = Math.max(1, Math.floor(cw * cdpr));
+      confettiCanvas.height = Math.max(1, Math.floor(ch * cdpr));
+      cctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+    }
+
+    function burstConfetti(count) {
+      if (reducedMotion.matches) return;
+      const rect = wrap.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const baseR = rect.width * 0.34;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const rr = baseR + (Math.random() - 0.5) * rect.width * 0.08;
+        const speed = 4.5 + Math.random() * 10.5;
+        confettiParticles.push({
+          x: cx + Math.cos(a) * rr,
+          y: cy + Math.sin(a) * rr,
+          vx: Math.cos(a) * speed + (Math.random() - 0.5) * 2.5,
+          vy: Math.sin(a) * speed - 2.5,
+          gravity: 0.14 + Math.random() * 0.1,
+          drag: 0.988,
+          size: 3.5 + Math.random() * 5.5,
+          color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.35,
+          shape: Math.random() < 0.62 ? 'rect' : 'circle',
+          life: 1,
+          decay: 0.0085 + Math.random() * 0.009
+        });
+      }
+      if (!confettiRaf) confettiRaf = requestAnimationFrame(confettiTick);
+    }
+
+    function confettiTick() {
+      cctx.clearRect(0, 0, cw, ch);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y > ch + 40) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        cctx.globalAlpha = Math.min(1, p.life * 2.2);
+        cctx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+          cctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          cctx.restore();
+        } else {
+          cctx.beginPath();
+          cctx.arc(p.x, p.y, p.size * 0.42, 0, Math.PI * 2);
+          cctx.fill();
+        }
+      }
+      cctx.globalAlpha = 1;
+      if (confettiParticles.length) {
+        confettiRaf = requestAnimationFrame(confettiTick);
+      } else {
+        confettiRaf = 0;
+        cctx.clearRect(0, 0, cw, ch);
+      }
+    }
+
+    /* ---------- Тост ---------- */
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+    }
+
+    /* ---------- Модальные окна ---------- */
+    function syncBodyLock() {
+      const anyOpen = modals.some(function (m) { return !m.hidden; });
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
+    function openModal(modal, focusTarget) {
+      const prevTimer = modalTimers.get(modal);
+      if (prevTimer) {
+        clearTimeout(prevTimer);
+        modalTimers.delete(modal);
+      }
+      modal.hidden = false;
+      void modal.offsetWidth;
+      modal.classList.add('show');
+      syncBodyLock();
+      window.setTimeout(function () {
+        const target = focusTarget || modal.querySelector('input');
+        if (target) {
+          target.focus();
+          if (typeof target.select === 'function') target.select();
+        }
+      }, 90);
+    }
+
+    function closeModal(modal) {
+      if (modal.hidden) return;
+      modal.classList.remove('show');
+      const prevTimer = modalTimers.get(modal);
+      if (prevTimer) clearTimeout(prevTimer);
+      const timer = window.setTimeout(function () {
+        modal.hidden = true;
+        modalTimers.delete(modal);
+        syncBodyLock();
+      }, 240);
+      modalTimers.set(modal, timer);
+    }
+
+    function closeTopModal() {
+      for (let i = modals.length - 1; i >= 0; i--) {
+        if (!modals[i].hidden) {
+          closeModal(modals[i]);
+          return;
+        }
+      }
+    }
+
+    function showError(el, msg) {
+      el.textContent = msg;
+      el.hidden = false;
+    }
+
+    function attachMoneyInput(input, errorEl) {
+      input.addEventListener('input', function () {
+        const digits = input.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+        input.value = digits ? moneyFmt.format(Number(digits)) : '';
+        if (errorEl) errorEl.hidden = true;
+      });
+    }
+
+    function openAmountModal() {
+      currentError.hidden = true;
+      currentInput.value = formatInputMoney(activeGoal().current);
+      openModal(amountModal, currentInput);
+    }
+
+    function onAmountSubmit(e) {
+      e.preventDefault();
+      const val = parseMoney(currentInput.value);
+      closeModal(amountModal);
+      if (val === activeGoal().current) return;
+      setCurrent(val);
+    }
+
+    function openTxModal(type) {
+      txType = type;
+      const isIncome = type === 'income';
+      txTitle.textContent = isIncome ? 'Добавить доход' : 'Добавить расход';
+      txSub.textContent = isIncome ? 'Сколько вы заработали сегодня?' : 'Сколько вы потратили сегодня?';
+      txSubmit.textContent = isIncome ? 'Добавить доход' : 'Добавить расход';
+      txSubmit.classList.toggle('expense', !isIncome);
+      txIcon.className = 'modal-ico ' + (isIncome ? 'income' : 'expense');
+      txIcon.innerHTML = isIncome ? ICON_UP : ICON_DOWN;
+      txAmountInput.value = '';
+      txNoteInput.value = '';
+      txError.hidden = true;
+      openModal(txModal, txAmountInput);
+    }
+
+    function onTxSubmit(e) {
+      e.preventDefault();
+      const amount = parseMoney(txAmountInput.value);
+      if (!amount) {
+        showError(txError, 'Введите сумму больше нуля');
+        txAmountInput.focus();
+        return;
+      }
+      if (txType === 'expense' && amount > activeGoal().current) {
+        showError(txError, 'Сумма больше накопленного: ' + formatRub(activeGoal().current));
+        txAmountInput.focus();
+        return;
+      }
+      const note = txNoteInput.value.trim().slice(0, 60);
+      closeModal(txModal);
+      addTransaction(txType, amount, note);
+    }
+
+    function openGoalModal(goalId) {
+      editingGoalId = goalId || null;
+      let existing = null;
+      if (editingGoalId) {
+        existing = state.goals.find(function (g) { return g.id === editingGoalId; }) || null;
+        if (!existing) editingGoalId = null;
+      }
+      goalNameError.hidden = true;
+      goalAmountError.hidden = true;
+      goalNameInput.value = existing ? existing.name : '';
+      goalAmountInput.value = existing ? formatInputMoney(existing.goal) : '';
+      goalModalTitle.textContent = existing ? 'Изменить цель' : 'Новая цель';
+      goalModalSub.textContent = existing ? 'Название и сумма, к которой идём' : 'Дайте цели имя и укажите нужную сумму';
+      goalSubmit.textContent = existing ? 'Сохранить' : 'Добавить цель';
+      openModal(goalModal, goalNameInput);
+    }
+
+    function onGoalSubmit(e) {
+      e.preventDefault();
+      const name = goalNameInput.value.trim().replace(/\s+/g, ' ').slice(0, 32);
+      if (!name) {
+        showError(goalNameError, 'Введите название цели');
+        goalNameInput.focus();
+        return;
+      }
+      const amount = parseMoney(goalAmountInput.value);
+      if (!amount) {
+        showError(goalAmountError, 'Введите сумму больше нуля');
+        goalAmountInput.focus();
+        return;
+      }
+      if (editingGoalId) {
+        const g = state.goals.find(function (x) { return x.id === editingGoalId; });
+        if (!g) { closeModal(goalModal); return; }
+        g.name = name;
+        g.goal = amount;
+        commit();
+        renderAllViews();
+        if (g.id === state.activeGoalId) {
+          animateToState(1100);
+          pulseRing();
+        }
+        if (!settingsModal.hidden) renderGoalList();
+        closeModal(goalModal);
+        toast('Цель сохранена');
+      } else {
+        if (state.goals.length >= MAX_GOALS) {
+          showError(goalNameError, 'Больше ' + MAX_GOALS + ' целей добавлять не нужно');
+          return;
+        }
+        const g = { id: genId(), name: name, goal: amount, current: 0, transactions: [], createdAt: Date.now() };
+        state.goals.push(g);
+        state.activeGoalId = g.id;
+        commit();
+        renderAllViews();
+        animateToState(1200);
+        pulseRing();
+        if (!settingsModal.hidden) renderGoalList();
+        closeModal(goalModal);
+        toast('Цель добавлена');
+      }
+    }
+
+    function disarmReset() {
+      resetArmed = false;
+      clearTimeout(resetTimer);
+      resetBtn.classList.remove('armed');
+      resetBtn.textContent = 'Сбросить все данные';
+    }
+
+    function openSettingsModal() {
+      disarmReset();
+      disarmDelete();
+      renderGoalList();
+      updateBackupUI();
+      const focusEl = goalListEl.querySelector('.row-btn') || addGoalFromSettingsBtn;
+      openModal(settingsModal, focusEl);
+    }
+
+    function onResetClick() {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.classList.add('armed');
+        resetBtn.textContent = 'Нажмите ещё раз, чтобы сбросить всё';
+        clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(disarmReset, 3800);
+        return;
+      }
+      disarmReset();
+      closeModal(settingsModal);
+      resetAll();
+    }
+
+    /* ---------- Синхронизация и полночь ---------- */
+    function onStorage(e) {
+      if (e.key !== STORAGE_KEY) return;
+      state = loadLocalState();
+      renderAllViews();
+      animateToState(700);
+      if (!settingsModal.hidden) renderGoalList();
+      updateBackupUI();
+    }
+
+    let lastDay = dayKey(Date.now());
+    function checkDayChange() {
+      const k = dayKey(Date.now());
+      if (k !== lastDay) {
+        lastDay = k;
+        renderToday();
+        renderHistory();
+      }
+    }
+
+    /* ---------- События ---------- */
+    function bindEvents() {
+      amountRow.addEventListener('click', openAmountModal);
+      $('#settingsBtn').addEventListener('click', openSettingsModal);
+      addGoalBtn.addEventListener('click', function () { openGoalModal(null); });
+      addGoalFromSettingsBtn.addEventListener('click', function () { openGoalModal(null); });
+      addIncomeBtn.addEventListener('click', function () { openTxModal('income'); });
+      addExpenseBtn.addEventListener('click', function () { openTxModal('expense'); });
+
+      attachMoneyInput(currentInput, currentError);
+      attachMoneyInput(txAmountInput, txError);
+      attachMoneyInput(goalAmountInput, goalAmountError);
+      goalNameInput.addEventListener('input', function () { goalNameError.hidden = true; });
+
+      amountForm.addEventListener('submit', onAmountSubmit);
+      txForm.addEventListener('submit', onTxSubmit);
+      goalForm.addEventListener('submit', onGoalSubmit);
+      resetBtn.addEventListener('click', onResetClick);
+
+      connectFileBtn.addEventListener('click', onConnectFile);
+      allowFileBtn.addEventListener('click', onAllowFile);
+      exportBtn.addEventListener('click', onExport);
+      $('#importBtn').addEventListener('click', function () { importInput.click(); });
+      importInput.addEventListener('change', onImportFile);
+
+      document.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          txAmountInput.value = moneyFmt.format(Number(chip.getAttribute('data-amount')) || 0);
+          txError.hidden = true;
+          txAmountInput.focus();
+        });
+      });
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const modal = btn.closest('.modal-backdrop');
+          if (modal) closeModal(modal);
+        });
+      });
+
+      modals.forEach(function (modal) {
+        modal.addEventListener('mousedown', function (e) {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeTopModal();
+      });
+
+      window.addEventListener('storage', onStorage);
+      window.addEventListener('resize', function () {
+        fitAmount();
+        resizeConfetti();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+          saveLocalOnly();
+          if (fileHandle) writeToFileNow();
+        }
+      });
+      window.addEventListener('pagehide', function () {
+        saveLocalOnly();
+        if (fileHandle) writeToFileNow();
+      });
+      window.setInterval(checkDayChange, 30000);
+    }
+
+    /* ---------- Запуск ---------- */
+    buildTicks();
+    buildDecor();
+    progressEl.style.strokeDasharray = String(CIRC);
+    glowEl.style.strokeDasharray = String(CIRC);
+    applyRing(0, 0);
+    renderAllViews();
+    resizeConfetti();
+    bindEvents();
+    updateBackupUI();
+
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { fitAmount(); }).catch(function () {});
+    }
+
+    (async function start() {
+      try { await bootStorage(); } catch (err) {}
+      renderAllViews();
+      updateBackupUI();
+      displayed = { amount: 0, percent: 0 };
+      applyRing(0, 0);
+      requestAnimationFrame(function () {
+        window.setTimeout(function () { animateToState(1800); }, 200);
+      });
+    })();
+  })();
+  </script>
+</body>
+</html>
