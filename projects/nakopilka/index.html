@@ -1737,6 +1737,7 @@
           fileStatus = { kind: 'file', name: handle.name, at: new Date() };
           updateBackupUI();
           renderAllViews();
+          if (!settingsModal.hidden) renderGoalList();
           animateToState(950);
           pulseRing();
           await writeToFileNow();
@@ -1775,6 +1776,7 @@
           fileStatus = { kind: 'file', name: fileHandle.name, at: new Date() };
           updateBackupUI();
           renderAllViews();
+          if (!settingsModal.hidden) renderGoalList();
           animateToState(950);
           pulseRing();
           toast('Данные загружены из файла');
@@ -1835,6 +1837,7 @@
         state = incoming;
         commit();
         renderAllViews();
+        if (!settingsModal.hidden) renderGoalList();
         animateToState(1000);
         pulseRing();
         toast('Данные загружены из файла');
