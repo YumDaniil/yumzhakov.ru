@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070f">
-  <meta name="app-version" content="nakopilka-2.0.0">
-  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня.">
+  <meta name="app-version" content="nakopilka-3.0.0">
+  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня, журнал изменений.">
   <title>Накопления — мои цели</title>
+  <link rel="icon" id="faviconLink" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-dasharray='58 132' transform='rotate(-90 32 32)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
@@ -411,6 +412,34 @@
     }
     .toast.show{ opacity:1; transform:translate(-50%,0); }
 
+    /* ---------- Логотип и журнал ---------- */
+    .top-actions{ display:flex; align-items:center; gap:10px; flex:none; }
+    .icon-btn.no-spin:hover{ transform:translateY(-2px); }
+    #logoArc{ fill:none; stroke:url(#markGrad); stroke-width:4; stroke-linecap:round; filter:drop-shadow(0 0 3px rgba(56,189,248,.55)); transition:opacity .2s; }
+    #logoHead{ fill:#fff; filter:drop-shadow(0 0 3px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(56,189,248,.85)); transition:opacity .15s; }
+    .journal-filter{ display:flex; gap:7px; margin:2px 0 10px; }
+    .jf-btn{ height:30px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:#aeb9d8; font-size:12px; font-weight:700; transition:background .18s, border-color .18s, color .18s; }
+    .jf-btn:hover{ background:rgba(255,255,255,.08); color:#fff; }
+    .jf-btn.active{ background:rgba(56,189,248,.12); border-color:rgba(56,189,248,.45); color:#fff; }
+    .journal-list{ list-style:none; margin:0; padding:0 2px 0 0; max-height:56vh; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent; }
+    .journal-list::-webkit-scrollbar{ width:6px; }
+    .journal-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.14); border-radius:99px; }
+    .journal-item{ display:grid; grid-template-columns:8px minmax(0,1fr); gap:10px; padding:10px 4px; border-bottom:1px solid rgba(255,255,255,.055); }
+    .journal-item:last-child{ border-bottom:none; }
+    .j-dot{ width:8px; height:8px; border-radius:50%; margin-top:5px; background:#64708f; box-shadow:0 0 8px rgba(255,255,255,.12); }
+    .journal-item.kind-income .j-dot{ background:#34d399; box-shadow:0 0 10px rgba(52,211,153,.5); }
+    .journal-item.kind-expense .j-dot{ background:#fb7185; box-shadow:0 0 10px rgba(251,113,133,.5); }
+    .journal-item.kind-edit .j-dot{ background:#38bdf8; box-shadow:0 0 10px rgba(56,189,248,.5); }
+    .journal-item.kind-goal .j-dot{ background:#a78bfa; box-shadow:0 0 10px rgba(167,139,250,.5); }
+    .journal-item.kind-goal-del .j-dot,.journal-item.kind-danger .j-dot{ background:#94a3b8; box-shadow:0 0 8px rgba(148,163,184,.35); }
+    .j-main{ min-width:0; }
+    .j-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .j-title{ font-size:13.5px; font-weight:800; color:#eef2ff; }
+    .j-time{ font-size:11px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .j-line{ margin-top:3px; font-size:12.5px; line-height:1.45; color:#b9c4e2; overflow-wrap:anywhere; }
+    .j-line + .j-line{ margin-top:2px; }
+    .journal-empty{ padding:24px 8px 18px; text-align:center; font-size:13px; line-height:1.5; color:var(--muted); }
+
     /* ---------- Адаптив ---------- */
     @media (max-width:860px){
       .lower{ grid-template-columns:1fr; max-width:520px; }
@@ -470,14 +499,16 @@
           <svg viewBox="0 0 40 40" fill="none">
             <defs>
               <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#5eead4"/>
-                <stop offset=".5" stop-color="#38bdf8"/>
+                <stop offset="0" stop-color="#34d399"/>
+                <stop offset=".32" stop-color="#22d3ee"/>
+                <stop offset=".66" stop-color="#818cf8"/>
                 <stop offset="1" stop-color="#f472b6"/>
               </linearGradient>
             </defs>
-            <circle cx="20" cy="20" r="14" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
-            <circle cx="20" cy="20" r="14" stroke="url(#markGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="61.6 88" transform="rotate(-90 20 20)"/>
-            <circle cx="20" cy="6" r="2.4" fill="#fff"/>
+            <circle cx="20" cy="20" r="14" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+            <circle cx="20" cy="20" r="10" fill="rgba(56,189,248,.07)"/>
+            <circle id="logoArc" cx="20" cy="20" r="14" fill="none" stroke="url(#markGrad)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 20 20)"/>
+            <circle id="logoHead" cx="20" cy="6" r="2.5" fill="#ffffff" opacity="0"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -485,12 +516,17 @@
           <p>мои цели</p>
         </div>
       </div>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки" title="Настройки">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3.2"/>
-          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.12 2.5V2.4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.52 1.03Z"/>
-        </svg>
-      </button>
+      <div class="top-actions">
+        <button class="icon-btn no-spin" id="journalBtn" type="button" aria-label="Журнал изменений" title="Журнал изменений">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.2 2"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.4a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.12 2.5V2.4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03h.09a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.52 1.03Z"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main class="stage">
@@ -752,6 +788,30 @@
     </div>
   </div>
 
+  <!-- Журнал изменений -->
+  <div class="modal-backdrop" id="journalModal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+      <button class="modal-close" type="button" data-close aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <div class="modal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.2 2"/></svg>
+        </div>
+        <div>
+          <h2 class="modal-title" id="journalTitle">Журнал изменений</h2>
+          <p class="modal-sub">Цели, суммы, доходы и расходы — с точной датой и временем</p>
+        </div>
+      </div>
+      <div class="journal-filter" role="group" aria-label="Фильтр журнала">
+        <button class="jf-btn active" id="journalAllBtn" type="button">Все цели</button>
+        <button class="jf-btn" id="journalActiveBtn" type="button">Активная цель</button>
+      </div>
+      <ul class="journal-list" id="journalList"></ul>
+      <div class="journal-empty" id="journalEmpty" hidden>Пока нет записей. Любое изменение появится здесь с точным временем.</div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -761,7 +821,7 @@
     /* ---------- Константы и утилиты ---------- */
     const STORAGE_KEY = 'nakoplenie.data';
     const LEGACY_KEY = 'nakoplenie.v1';
-    const SCHEMA_VERSION = 2;
+    const SCHEMA_VERSION = 3;
     const DEFAULT_GOAL_AMOUNT = 65000000;
     const DEFAULT_GOAL_NAME = '8-местная машина';
     const MAX_GOALS = 20;
@@ -769,6 +829,8 @@
     const IDB_STORE = 'kv';
     const CX = 240, CY = 240, R = 186;
     const CIRC = 2 * Math.PI * R;
+    const LOGO_CX = 20, LOGO_CY = 20, LOGO_R = 14;
+    const LOGO_CIRC = 2 * Math.PI * LOGO_R;
     const TICK_COUNT = 60;
     const MAX_MONEY = 999999999999;
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -794,6 +856,25 @@
       if (!isFinite(p)) return '0%';
       const rounded = Math.round(p * 10) / 10;
       return rounded.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+    }
+
+    function formatFullDateTime(ts) {
+      const d = new Date(Number(ts) || 0);
+      try {
+        return d.toLocaleString('ru-RU', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      } catch (err) {
+        const p = function (n) { return String(n).padStart(2, '0'); };
+        return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' +
+          p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+      }
+    }
+
+    function numOr0(v) {
+      const n = Number(v);
+      return isFinite(n) ? n : 0;
     }
 
     function formatInputMoney(value) {
@@ -863,6 +944,39 @@
       };
     }
 
+    function normalizeEvent(ev) {
+      if (!ev || typeof ev !== 'object' || typeof ev.type !== 'string' || !ev.type || !isFinite(Number(ev.ts))) return null;
+      const data = ev.data && typeof ev.data === 'object' && !Array.isArray(ev.data) ? ev.data : {};
+      return {
+        id: typeof ev.id === 'string' && ev.id ? ev.id : genId(),
+        ts: Number(ev.ts),
+        type: ev.type,
+        goalId: typeof ev.goalId === 'string' ? ev.goalId : '',
+        goalName: typeof ev.goalName === 'string' ? ev.goalName : '',
+        data: data
+      };
+    }
+
+    function eventsFromGoals(goals) {
+      const out = [];
+      goals.forEach(function (g) {
+        const created = isFinite(Number(g.createdAt)) && Number(g.createdAt) > 0 ? Number(g.createdAt) : Date.now();
+        out.push({ id: genId(), ts: created, type: 'goal_created', goalId: g.id, goalName: g.name, data: { name: g.name, goal: g.goal, restored: true } });
+        g.transactions.forEach(function (t) {
+          out.push({
+            id: genId(),
+            ts: Number(t.ts),
+            type: t.type === 'income' ? 'income_added' : 'expense_added',
+            goalId: g.id,
+            goalName: g.name,
+            data: { amount: t.amount, note: t.note || '', txId: t.id, restored: true }
+          });
+        });
+      });
+      out.sort(function (a, b) { return a.ts - b.ts; });
+      return out;
+    }
+
     function normalizeState(raw) {
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.goals)) return null;
       const goals = raw.goals.slice(0, MAX_GOALS).map(normalizeGoal);
@@ -875,11 +989,16 @@
       const active = (typeof raw.activeGoalId === 'string' && goals.some(function (g) { return g.id === raw.activeGoalId; }))
         ? raw.activeGoalId
         : goals[0].id;
+      let events = Array.isArray(raw.events)
+        ? raw.events.map(normalizeEvent).filter(Boolean)
+        : eventsFromGoals(goals);
+      events.sort(function (a, b) { return a.ts - b.ts; });
       const up = Number(raw.updatedAt);
       return {
         version: SCHEMA_VERSION,
         activeGoalId: active,
         goals: goals,
+        events: events,
         updatedAt: isFinite(up) && up >= 0 ? up : Date.now()
       };
     }
@@ -899,7 +1018,7 @@
         transactions: Array.isArray(raw.transactions) ? raw.transactions.filter(validTx).map(normalizeTx) : [],
         createdAt: Date.now()
       };
-      return { version: SCHEMA_VERSION, activeGoalId: id, goals: [goal], updatedAt: Date.now() };
+      return { version: SCHEMA_VERSION, activeGoalId: id, goals: [goal], events: eventsFromGoals([goal]), updatedAt: Date.now() };
     }
 
     function makeFreshGoal() {
@@ -908,7 +1027,7 @@
 
     function defaultState() {
       const g = makeFreshGoal();
-      return { version: SCHEMA_VERSION, activeGoalId: g.id, goals: [g], updatedAt: 0 };
+      return { version: SCHEMA_VERSION, activeGoalId: g.id, goals: [g], events: [], updatedAt: 0 };
     }
 
     function parseStoredState(raw) {
@@ -964,6 +1083,7 @@
     let tickEls = [];
     let activeTabPctEl = null;
     let txType = 'income';
+    let journalFilter = 'all';
     let editingGoalId = null;
     let deleteArmedId = null;
     let deleteArmTimer = 0;
@@ -993,6 +1113,9 @@
     const amountRow = $('#amountRow');
     const amountText = $('#amountText');
     const percentText = $('#percentText');
+    const logoArc = $('#logoArc');
+    const logoHead = $('#logoHead');
+    const faviconLink = $('#faviconLink');
     const goalsTabsEl = $('#goalsTabs');
     const addGoalBtn = $('#addGoalBtn');
     const goalCaption = $('#goalCaption');
@@ -1035,6 +1158,12 @@
     const importInput = $('#importInput');
     const backupNoteEl = $('#backupNote');
     const resetBtn = $('#resetBtn');
+    const journalBtn = $('#journalBtn');
+    const journalModal = $('#journalModal');
+    const journalListEl = $('#journalList');
+    const journalEmptyEl = $('#journalEmpty');
+    const journalAllBtn = $('#journalAllBtn');
+    const journalActiveBtn = $('#journalActiveBtn');
 
     const goalModal = $('#goalModal');
     const goalForm = $('#goalForm');
@@ -1152,6 +1281,102 @@
       percentText.textContent = formatPercent(percent);
       if (activeTabPctEl) activeTabPctEl.textContent = formatPercent(percent);
       fitAmount();
+      applyLogo(ratio);
+      scheduleFavicon(ratio);
+    }
+
+    /* ---------- Логотип в шапке и значок вкладки ---------- */
+    function applyLogo(ratio) {
+      const visible = ratio > 0.0004;
+      logoArc.style.opacity = visible ? '' : '0';
+      logoArc.style.strokeDashoffset = String(LOGO_CIRC * (1 - ratio));
+      const showHead = ratio > 0.0004 && ratio < 0.9995;
+      logoHead.style.opacity = showHead ? '1' : '0';
+      if (showHead) {
+        const a = ratio * Math.PI * 2;
+        logoHead.setAttribute('cx', (LOGO_CX + Math.sin(a) * LOGO_R).toFixed(2));
+        logoHead.setAttribute('cy', (LOGO_CY - Math.cos(a) * LOGO_R).toFixed(2));
+      }
+    }
+
+    const favCanvas = document.createElement('canvas');
+    favCanvas.width = 128;
+    favCanvas.height = 128;
+    const fctx = favCanvas.getContext('2d');
+    let faviconTimer = 0;
+    let faviconLastAt = 0;
+    let faviconPending = 0;
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawFavicon(ratio) {
+      if (!fctx) return;
+      const s = 128, c = s / 2, r = 43, lw = 10;
+      fctx.clearRect(0, 0, s, s);
+      roundRectPath(fctx, 4, 4, s - 8, s - 8, 28);
+      fctx.fillStyle = '#070b18';
+      fctx.fill();
+      fctx.beginPath();
+      fctx.arc(c, c, r, 0, Math.PI * 2);
+      fctx.strokeStyle = 'rgba(255,255,255,.13)';
+      fctx.lineWidth = lw;
+      fctx.stroke();
+      const rr = Math.max(0, Math.min(1, ratio));
+      if (rr > 0.0005) {
+        const grad = fctx.createLinearGradient(0, 0, s, s);
+        grad.addColorStop(0, '#34d399');
+        grad.addColorStop(0.32, '#22d3ee');
+        grad.addColorStop(0.66, '#818cf8');
+        grad.addColorStop(1, '#f472b6');
+        fctx.beginPath();
+        fctx.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + rr * Math.PI * 2);
+        fctx.strokeStyle = grad;
+        fctx.lineWidth = lw;
+        fctx.lineCap = 'round';
+        fctx.stroke();
+        if (rr < 0.9995) {
+          const a = -Math.PI / 2 + rr * Math.PI * 2;
+          const hx = c + Math.cos(a) * r;
+          const hy = c + Math.sin(a) * r;
+          fctx.beginPath();
+          fctx.arc(hx, hy, 6, 0, Math.PI * 2);
+          fctx.fillStyle = '#fff';
+          fctx.shadowColor = 'rgba(56,189,248,.9)';
+          fctx.shadowBlur = 12;
+          fctx.fill();
+          fctx.shadowBlur = 0;
+        }
+      }
+      try {
+        const url = favCanvas.toDataURL('image/png');
+        faviconLink.href = url;
+        let touch = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!touch) {
+          touch = document.createElement('link');
+          touch.rel = 'apple-touch-icon';
+          document.head.appendChild(touch);
+        }
+        touch.href = url;
+      } catch (err) {}
+    }
+
+    function scheduleFavicon(ratio) {
+      faviconPending = ratio;
+      if (faviconTimer) return;
+      const wait = Math.max(0, 100 - (performance.now() - faviconLastAt));
+      faviconTimer = window.setTimeout(function () {
+        faviconTimer = 0;
+        faviconLastAt = performance.now();
+        drawFavicon(faviconPending);
+      }, wait);
     }
 
     function animateToState(duration) {
@@ -1343,7 +1568,9 @@
       if (state.goals.length <= 1) return;
       const idx = state.goals.findIndex(function (g) { return g.id === id; });
       if (idx === -1) return;
+      const g = state.goals[idx];
       const wasActive = state.activeGoalId === id;
+      logEvent('goal_deleted', g, { name: g.name, goal: g.goal, current: g.current, txCount: g.transactions.length });
       state.goals.splice(idx, 1);
       if (wasActive) {
         const next = state.goals[Math.min(idx, state.goals.length - 1)];
@@ -1425,6 +1652,7 @@
         const time = document.createElement('div');
         time.className = 'tx-time';
         time.textContent = txTimeLabel(t.ts);
+        time.title = formatFullDateTime(t.ts);
         info.appendChild(title);
         info.appendChild(time);
 
@@ -1455,20 +1683,139 @@
       renderHistory();
     }
 
+    /* ---------- Журнал изменений ---------- */
+    function eventDescription(ev) {
+      const d = ev.data || {};
+      const gName = ev.goalName || 'Цель';
+      switch (ev.type) {
+        case 'goal_created':
+          return { kind: 'goal', title: 'Создана цель', lines: ['«' + (d.name || gName) + '» · нужно ' + formatRub(numOr0(d.goal))] };
+        case 'goal_updated': {
+          const lines = [];
+          const oldName = d.oldName !== undefined ? String(d.oldName) : '';
+          const newName = d.newName !== undefined ? String(d.newName) : '';
+          const oldGoal = numOr0(d.oldGoal);
+          const newGoal = numOr0(d.newGoal);
+          if (oldName !== newName) lines.push('Название: «' + (oldName || '—') + '» → «' + (newName || '—') + '»');
+          if (oldGoal !== newGoal) lines.push('Нужно накопить: ' + formatRub(oldGoal) + ' → ' + formatRub(newGoal));
+          if (!lines.length) lines.push('«' + gName + '»');
+          return { kind: 'edit', title: 'Изменена цель', lines: lines };
+        }
+        case 'goal_deleted':
+          return { kind: 'goal-del', title: 'Удалена цель', lines: ['«' + (d.name || gName) + '» · нужно ' + formatRub(numOr0(d.goal)) + ' · операций: ' + numOr0(d.txCount)] };
+        case 'current_edited':
+          return { kind: 'edit', title: 'Изменена накопленная сумма', lines: ['«' + gName + '»: ' + formatRub(numOr0(d.oldCurrent)) + ' → ' + formatRub(numOr0(d.newCurrent))] };
+        case 'income_added':
+        case 'expense_added': {
+          const inc = ev.type === 'income_added';
+          const lines = [(inc ? '+' : '−') + formatRub(numOr0(d.amount)) + ' · «' + gName + '»' + (d.note ? ' · ' + String(d.note) : '')];
+          if (isFinite(Number(d.resultCurrent))) lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          return { kind: inc ? 'income' : 'expense', title: inc ? 'Доход' : 'Расход', lines: lines };
+        }
+        case 'transaction_deleted': {
+          const label = d.txType === 'income' ? 'Доход +' + formatRub(numOr0(d.amount)) : 'Расход −' + formatRub(numOr0(d.amount));
+          const lines = [label + ' · «' + gName + '»' + (d.note ? ' · ' + String(d.note) : '')];
+          if (isFinite(Number(d.txTs))) lines.push('Операция была от ' + formatFullDateTime(Number(d.txTs)));
+          if (isFinite(Number(d.resultCurrent))) lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          return { kind: 'expense', title: 'Удалена операция', lines: lines };
+        }
+        case 'all_reset':
+          return { kind: 'danger', title: 'Все данные сброшены', lines: ['Цели, суммы и история операций удалены'] };
+        case 'backup_loaded':
+          return { kind: 'goal', title: 'Загружена резервная копия', lines: ['Целей в копии: ' + numOr0(d.goalsCount)] };
+        default:
+          return { kind: 'edit', title: 'Изменение', lines: [] };
+      }
+    }
+
+    function renderJournal() {
+      journalAllBtn.classList.toggle('active', journalFilter === 'all');
+      journalActiveBtn.classList.toggle('active', journalFilter === 'active');
+      const all = state.events.slice().sort(function (a, b) { return b.ts - a.ts; });
+      const items = journalFilter === 'active'
+        ? all.filter(function (e) { return e.goalId === state.activeGoalId; })
+        : all;
+      journalListEl.textContent = '';
+      journalEmptyEl.hidden = items.length > 0;
+      items.forEach(function (ev) {
+        const view = eventDescription(ev);
+        const li = document.createElement('li');
+        li.className = 'journal-item kind-' + view.kind;
+
+        const dot = document.createElement('span');
+        dot.className = 'j-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const main = document.createElement('div');
+        main.className = 'j-main';
+
+        const top = document.createElement('div');
+        top.className = 'j-top';
+        const title = document.createElement('span');
+        title.className = 'j-title';
+        title.textContent = view.title;
+        const time = document.createElement('time');
+        time.className = 'j-time';
+        const dt = new Date(ev.ts);
+        try { time.dateTime = isFinite(dt.getTime()) ? dt.toISOString() : ''; } catch (err) {}
+        time.textContent = formatFullDateTime(ev.ts);
+        top.appendChild(title);
+        top.appendChild(time);
+        main.appendChild(top);
+
+        view.lines.forEach(function (line) {
+          const lineEl = document.createElement('div');
+          lineEl.className = 'j-line';
+          lineEl.textContent = line;
+          main.appendChild(lineEl);
+        });
+
+        li.appendChild(dot);
+        li.appendChild(main);
+        journalListEl.appendChild(li);
+      });
+    }
+
+    function openJournalModal() {
+      journalFilter = 'all';
+      renderJournal();
+      openModal(journalModal, journalAllBtn);
+    }
+
     /* ---------- Действия с деньгами ---------- */
     function pctNow() {
       return goalPct(activeGoal());
     }
 
+    function logEvent(type, goal, data, ts) {
+      if (!Array.isArray(state.events)) state.events = [];
+      state.events.push({
+        id: genId(),
+        ts: typeof ts === 'number' && isFinite(ts) ? ts : Date.now(),
+        type: type,
+        goalId: goal && goal.id ? goal.id : '',
+        goalName: goal && goal.name ? goal.name : '',
+        data: data || {}
+      });
+    }
+
     function addTransaction(type, amount, note) {
       const g = activeGoal();
       const prevPct = goalPct(g);
+      const now = Date.now();
+      const txId = genId();
       if (type === 'income') {
         g.current = Math.min(MAX_MONEY, g.current + amount);
       } else {
         g.current = Math.max(0, g.current - amount);
       }
-      g.transactions.push({ id: genId(), type: type, amount: amount, note: note, ts: Date.now() });
+      g.transactions.push({ id: txId, type: type, amount: amount, note: note, ts: now });
+      logEvent(type === 'income' ? 'income_added' : 'expense_added', g, {
+        amount: amount,
+        note: note,
+        txId: txId,
+        resultCurrent: g.current
+      }, now);
       commit();
       renderToday();
       renderHistory();
@@ -1489,6 +1836,14 @@
       } else {
         g.current = Math.min(MAX_MONEY, g.current + t.amount);
       }
+      logEvent('transaction_deleted', g, {
+        txId: t.id,
+        txType: t.type,
+        amount: t.amount,
+        note: t.note || '',
+        txTs: t.ts,
+        resultCurrent: g.current
+      });
       commit();
       renderToday();
       renderHistory();
@@ -1500,7 +1855,10 @@
     function setCurrent(value) {
       const g = activeGoal();
       const prevPct = goalPct(g);
-      g.current = Math.max(0, Math.min(MAX_MONEY, Math.round(value)));
+      const oldCurrent = g.current;
+      const newCurrent = Math.max(0, Math.min(MAX_MONEY, Math.round(value)));
+      g.current = newCurrent;
+      logEvent('current_edited', g, { oldCurrent: oldCurrent, newCurrent: newCurrent });
       commit();
       renderToday();
       renderHistory();
@@ -1513,7 +1871,14 @@
     function resetAll() {
       cancelAnimationFrame(ringRaf);
       const g = makeFreshGoal();
-      state = { version: SCHEMA_VERSION, activeGoalId: g.id, goals: [g], updatedAt: 0 };
+      const now = Date.now();
+      state = {
+        version: SCHEMA_VERSION,
+        activeGoalId: g.id,
+        goals: [g],
+        events: [{ id: genId(), ts: now, type: 'all_reset', goalId: g.id, goalName: g.name, data: {} }],
+        updatedAt: 0
+      };
       commit();
       renderAllViews();
       animateToState(1000);
@@ -1744,9 +2109,8 @@
         try { await idbSet('fileHandle', handle); } catch (err) {}
         if (loadExisting) {
           state = existing;
-          state.updatedAt = Date.now();
-          saveLocalOnly();
-          scheduleIdbSave(0);
+          logEvent('backup_loaded', null, { goalsCount: state.goals.length, source: 'file' });
+          commit();
           fileLastJson = '';
           fileStatus = { kind: 'file', name: handle.name, at: new Date() };
           updateBackupUI();
@@ -1784,9 +2148,9 @@
         const existing = await readStateFromHandle(fileHandle);
         if (existing && existing.updatedAt > state.updatedAt) {
           state = existing;
-          saveLocalOnly();
-          scheduleIdbSave(0);
-          fileLastJson = JSON.stringify(state, null, 2);
+          logEvent('backup_loaded', null, { goalsCount: state.goals.length, source: 'file' });
+          commit();
+          fileLastJson = '';
           fileStatus = { kind: 'file', name: fileHandle.name, at: new Date() };
           updateBackupUI();
           renderAllViews();
@@ -1849,6 +2213,7 @@
         const ok = window.confirm('Заменить текущие данные данными из файла?\nВ файле: ' + goalsSummary(incoming) + '.');
         if (!ok) return;
         state = incoming;
+        logEvent('backup_loaded', null, { goalsCount: state.goals.length, source: 'file' });
         commit();
         renderAllViews();
         if (!settingsModal.hidden) renderGoalList();
@@ -2132,8 +2497,15 @@
       if (editingGoalId) {
         const g = state.goals.find(function (x) { return x.id === editingGoalId; });
         if (!g) { closeModal(goalModal); return; }
+        if (g.name === name && g.goal === amount) {
+          closeModal(goalModal);
+          return;
+        }
+        const oldName = g.name;
+        const oldGoal = g.goal;
         g.name = name;
         g.goal = amount;
+        logEvent('goal_updated', g, { oldName: oldName, newName: name, oldGoal: oldGoal, newGoal: amount });
         commit();
         renderAllViews();
         if (g.id === state.activeGoalId) {
@@ -2151,6 +2523,7 @@
         const g = { id: genId(), name: name, goal: amount, current: 0, transactions: [], createdAt: Date.now() };
         state.goals.push(g);
         state.activeGoalId = g.id;
+        logEvent('goal_created', g, { name: name, goal: amount });
         commit();
         renderAllViews();
         animateToState(1200);
@@ -2198,6 +2571,7 @@
       renderAllViews();
       animateToState(700);
       if (!settingsModal.hidden) renderGoalList();
+      if (!journalModal.hidden) renderJournal();
       updateBackupUI();
     }
 
@@ -2229,6 +2603,9 @@
       txForm.addEventListener('submit', onTxSubmit);
       goalForm.addEventListener('submit', onGoalSubmit);
       resetBtn.addEventListener('click', onResetClick);
+      journalBtn.addEventListener('click', openJournalModal);
+      journalAllBtn.addEventListener('click', function () { journalFilter = 'all'; renderJournal(); });
+      journalActiveBtn.addEventListener('click', function () { journalFilter = 'active'; renderJournal(); });
 
       connectFileBtn.addEventListener('click', onConnectFile);
       allowFileBtn.addEventListener('click', onAllowFile);
@@ -2288,8 +2665,10 @@
     buildDecor();
     progressEl.style.strokeDasharray = String(CIRC);
     glowEl.style.strokeDasharray = String(CIRC);
+    logoArc.style.strokeDasharray = String(LOGO_CIRC);
     applyRing(0, 0);
     renderAllViews();
+    saveLocalOnly();
     resizeConfetti();
     bindEvents();
     updateBackupUI();
