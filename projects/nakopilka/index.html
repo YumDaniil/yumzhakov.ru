@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070f">
-  <meta name="app-version" content="nakopilka-3.0.0">
-  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня, журнал изменений.">
+  <meta name="app-version" content="nakopilka-4.0.0">
+  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня, журнал изменений, ввод собранной суммы.">
   <title>Накопления — мои цели</title>
   <link rel="icon" id="faviconLink" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-dasharray='58 132' transform='rotate(-90 32 32)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,6 +343,17 @@
     .chip{ border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.04); color:#c7d2ee; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; font-variant-numeric:tabular-nums; transition:background .18s, border-color .18s, color .18s, transform .18s; }
     .chip:hover{ border-color:rgba(56,189,248,.5); color:#fff; background:rgba(56,189,248,.12); transform:translateY(-1px); }
     .field-hint{ margin:8px 2px 0; font-size:12px; line-height:1.45; color:var(--muted); }
+    .tx-mode{ display:flex; gap:4px; padding:4px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; }
+    .tx-mode-btn{ flex:1; height:34px; padding:0 8px; border-radius:11px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:12.5px; font-weight:700; white-space:nowrap; transition:background .2s, color .2s, border-color .2s, box-shadow .2s; }
+    .tx-mode-btn:hover{ color:#fff; }
+    .tx-mode-btn.active{ background:rgba(56,189,248,.14); border-color:rgba(56,189,248,.4); color:#fff; box-shadow:0 0 16px rgba(56,189,248,.12); }
+    .tx-calc{ margin-top:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); display:flex; flex-direction:column; gap:6px; }
+    .tx-calc-now{ display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--muted); }
+    .tx-calc-now strong{ color:#cdd6ef; font-weight:700; font-variant-numeric:tabular-nums; }
+    .tx-calc-result{ font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; color:#aeb9d8; line-height:1.35; }
+    .tx-calc-result.income{ color:var(--green); }
+    .tx-calc-result.expense{ color:var(--pink); }
+    .tx-calc-result.zero{ color:var(--muted); }
     .field-error{ margin:9px 2px 0; font-size:12.5px; font-weight:600; color:#ff9dac; }
     .modal-actions{ display:flex; gap:10px; margin-top:20px; }
     .btn-ghost{ flex:1; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#c7d2ee; font-weight:800; font-size:14px; transition:background .2s, color .2s, border-color .2s; }
@@ -687,12 +698,20 @@
         </div>
       </div>
       <form id="txForm" novalidate>
-        <label class="field-label" for="txAmountInput">Сумма</label>
+        <div class="tx-mode" role="group" aria-label="Способ ввода суммы">
+          <button class="tx-mode-btn active" id="txModeAmount" type="button" aria-pressed="true">Сумма операции</button>
+          <button class="tx-mode-btn" id="txModeTotal" type="button" aria-pressed="false">Собрано всего</button>
+        </div>
+        <label class="field-label" for="txAmountInput" id="txAmountLabel">Сумма</label>
         <div class="money-field">
           <input class="money-input" id="txAmountInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="txError">
           <span class="money-suffix">₽</span>
         </div>
-        <div class="chips" aria-label="Быстрый выбор суммы">
+        <div class="tx-calc" id="txCalc" hidden>
+          <div class="tx-calc-now"><span>Сейчас в копилке</span><strong id="txCalcCurrent">0 ₽</strong></div>
+          <div class="tx-calc-result zero" id="txCalcResult">Введите собранную сумму</div>
+        </div>
+        <div class="chips" id="txChips" aria-label="Быстрый выбор суммы">
           <button class="chip" type="button" data-amount="100000">100 000</button>
           <button class="chip" type="button" data-amount="500000">500 000</button>
           <button class="chip" type="button" data-amount="1000000">1 000 000</button>
@@ -821,6 +840,7 @@
     /* ---------- Константы и утилиты ---------- */
     const STORAGE_KEY = 'nakoplenie.data';
     const LEGACY_KEY = 'nakoplenie.v1';
+    const UI_PREF_KEY = 'nakoplenie.ui';
     const SCHEMA_VERSION = 3;
     const DEFAULT_GOAL_AMOUNT = 65000000;
     const DEFAULT_GOAL_NAME = '8-местная машина';
@@ -1067,6 +1087,21 @@
       } catch (err) {}
     }
 
+    function loadUiPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(UI_PREF_KEY) || '{}');
+        return p && typeof p === 'object' ? p : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveUiPrefs() {
+      try {
+        localStorage.setItem(UI_PREF_KEY, JSON.stringify(uiPrefs));
+      } catch (err) {}
+    }
+
     function isDefaultLike(s) {
       return s && s.updatedAt === 0 && s.goals.length === 1 &&
         s.goals[0].current === 0 && s.goals[0].transactions.length === 0;
@@ -1090,6 +1125,8 @@
     let resetArmed = false;
     let resetTimer = 0;
     let toastTimer = 0;
+    const uiPrefs = loadUiPrefs();
+    let txInputMode = uiPrefs.txMode === 'total' ? 'total' : 'amount';
 
     function activeGoal() {
       let g = state.goals.find(function (x) { return x.id === state.activeGoalId; });
@@ -1143,6 +1180,13 @@
     const txTitle = $('#txTitle');
     const txSub = $('#txSub');
     const txAmountInput = $('#txAmountInput');
+    const txAmountLabel = $('#txAmountLabel');
+    const txModeAmount = $('#txModeAmount');
+    const txModeTotal = $('#txModeTotal');
+    const txCalc = $('#txCalc');
+    const txCalcCurrent = $('#txCalcCurrent');
+    const txCalcResult = $('#txCalcResult');
+    const txChips = $('#txChips');
     const txNoteInput = $('#txNoteInput');
     const txError = $('#txError');
     const txSubmit = $('#txSubmit');
@@ -1185,6 +1229,7 @@
     const ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10"/><path d="M17 9v8H9"/></svg>';
     const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const ICON_TOTAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg>';
 
     /* ---------- Декор ---------- */
     function buildTicks() {
@@ -2430,37 +2475,118 @@
       setCurrent(val);
     }
 
-    function openTxModal(type) {
-      txType = type;
-      const isIncome = type === 'income';
+    function updateTxHeader() {
+      if (txInputMode === 'total') {
+        txTitle.textContent = 'Новая собранная сумма';
+        txSub.textContent = 'Введите общую сумму в копилке — разница станет доходом или расходом';
+        txIcon.className = 'modal-ico';
+        txIcon.innerHTML = ICON_TOTAL;
+        return;
+      }
+      const isIncome = txType === 'income';
       txTitle.textContent = isIncome ? 'Добавить доход' : 'Добавить расход';
       txSub.textContent = isIncome ? 'Сколько вы заработали сегодня?' : 'Сколько вы потратили сегодня?';
       txSubmit.textContent = isIncome ? 'Добавить доход' : 'Добавить расход';
       txSubmit.classList.toggle('expense', !isIncome);
       txIcon.className = 'modal-ico ' + (isIncome ? 'income' : 'expense');
       txIcon.innerHTML = isIncome ? ICON_UP : ICON_DOWN;
+    }
+
+    function totalDeltaFromInput() {
+      const digits = txAmountInput.value.replace(/\D/g, '');
+      if (!digits.length) return null;
+      return Math.min(Number(digits), MAX_MONEY) - activeGoal().current;
+    }
+
+    function updateTxCalc() {
+      if (txInputMode !== 'total') return;
+      const cur = activeGoal().current;
+      txCalcCurrent.textContent = formatRub(cur);
+      const delta = totalDeltaFromInput();
+      txCalcResult.classList.remove('income', 'expense', 'zero');
+      txSubmit.classList.remove('expense');
+      if (delta === null) {
+        txCalcResult.classList.add('zero');
+        txCalcResult.textContent = 'Введите собранную сумму';
+        txSubmit.textContent = 'Сохранить';
+      } else if (delta > 0) {
+        txCalcResult.classList.add('income');
+        txCalcResult.textContent = 'Доход: +' + formatRub(delta) + ' · станет ' + formatRub(cur + delta);
+        txSubmit.textContent = 'Добавить доход';
+      } else if (delta < 0) {
+        txCalcResult.classList.add('expense');
+        txCalcResult.textContent = 'Расход: −' + formatRub(-delta) + ' · станет ' + formatRub(cur + delta);
+        txSubmit.textContent = 'Добавить расход';
+        txSubmit.classList.add('expense');
+      } else {
+        txCalcResult.classList.add('zero');
+        txCalcResult.textContent = 'Сумма не изменилась';
+        txSubmit.textContent = 'Сохранить';
+      }
+    }
+
+    function setTxMode(mode) {
+      txInputMode = mode === 'total' ? 'total' : 'amount';
+      uiPrefs.txMode = txInputMode;
+      saveUiPrefs();
+      const total = txInputMode === 'total';
+      txModeAmount.classList.toggle('active', !total);
+      txModeTotal.classList.toggle('active', total);
+      txModeAmount.setAttribute('aria-pressed', !total ? 'true' : 'false');
+      txModeTotal.setAttribute('aria-pressed', total ? 'true' : 'false');
+      txAmountLabel.textContent = total ? 'Собранная сумма (итог в копилке)' : 'Сумма';
+      txCalc.hidden = !total;
+      txChips.hidden = total;
+      updateTxHeader();
+      if (total) updateTxCalc();
+    }
+
+    function openTxModal(type) {
+      txType = type;
       txAmountInput.value = '';
       txNoteInput.value = '';
       txError.hidden = true;
+      setTxMode(txInputMode);
       openModal(txModal, txAmountInput);
     }
 
     function onTxSubmit(e) {
       e.preventDefault();
-      const amount = parseMoney(txAmountInput.value);
-      if (!amount) {
-        showError(txError, 'Введите сумму больше нуля');
-        txAmountInput.focus();
-        return;
-      }
-      if (txType === 'expense' && amount > activeGoal().current) {
-        showError(txError, 'Сумма больше накопленного: ' + formatRub(activeGoal().current));
-        txAmountInput.focus();
-        return;
+      const g = activeGoal();
+      const digits = txAmountInput.value.replace(/\D/g, '');
+      let type = txType;
+      let amount = 0;
+      if (txInputMode === 'total') {
+        if (!digits.length) {
+          showError(txError, 'Введите собранную сумму');
+          txAmountInput.focus();
+          return;
+        }
+        const total = Math.min(Number(digits), MAX_MONEY);
+        const delta = total - g.current;
+        if (delta === 0) {
+          showError(txError, 'Сумма не изменилась — введите другую собранную сумму');
+          txAmountInput.focus();
+          return;
+        }
+        type = delta > 0 ? 'income' : 'expense';
+        amount = Math.abs(delta);
+      } else {
+        amount = parseMoney(txAmountInput.value);
+        if (!amount) {
+          showError(txError, 'Введите сумму больше нуля');
+          txAmountInput.focus();
+          return;
+        }
+        if (txType === 'expense' && amount > g.current) {
+          showError(txError, 'Сумма больше накопленного: ' + formatRub(g.current));
+          txAmountInput.focus();
+          return;
+        }
       }
       const note = txNoteInput.value.trim().slice(0, 60);
       closeModal(txModal);
-      addTransaction(txType, amount, note);
+      addTransaction(type, amount, note);
     }
 
     function openGoalModal(goalId) {
@@ -2597,6 +2723,17 @@
       attachMoneyInput(currentInput, currentError);
       attachMoneyInput(txAmountInput, txError);
       attachMoneyInput(goalAmountInput, goalAmountError);
+      txAmountInput.addEventListener('input', updateTxCalc);
+      txModeAmount.addEventListener('click', function () {
+        setTxMode('amount');
+        txError.hidden = true;
+        txAmountInput.focus();
+      });
+      txModeTotal.addEventListener('click', function () {
+        setTxMode('total');
+        txError.hidden = true;
+        txAmountInput.focus();
+      });
       goalNameInput.addEventListener('input', function () { goalNameError.hidden = true; });
 
       amountForm.addEventListener('submit', onAmountSubmit);
