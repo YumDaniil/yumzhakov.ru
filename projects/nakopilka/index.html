@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070f">
-  <meta name="app-version" content="nakopilka-4.0.0">
-  <meta name="description" content="Накопления: несколько целей, круг прогресса, доходы и расходы за сегодня, журнал изменений, ввод собранной суммы.">
+  <meta name="app-version" content="nakopilka-5.0.0">
+  <meta name="description" content="Накопления: несколько целей, счета внутри цели, круг прогресса, доходы и расходы за сегодня, журнал изменений, ввод собранной суммы.">
   <title>Накопления — мои цели</title>
   <link rel="icon" id="faviconLink" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-dasharray='58 132' transform='rotate(-90 32 32)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -270,7 +270,7 @@
     .tx-ico.expense{ background:rgba(251,113,133,.12); color:var(--pink); }
     .tx-info{ min-width:0; }
     .tx-title{ font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .tx-time{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+    .tx-time{ font-size:11.5px; color:var(--muted); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .tx-amount{ font-size:14.5px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .tx-amount.income{ color:var(--green); }
     .tx-amount.expense{ color:var(--pink); }
@@ -354,6 +354,35 @@
     .tx-calc-result.income{ color:var(--green); }
     .tx-calc-result.expense{ color:var(--pink); }
     .tx-calc-result.zero{ color:var(--muted); }
+    .acc-field{ margin-top:2px; }
+    .acc-select{ width:100%; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:14px; color:#fff; font-family:var(--font-body); font-weight:700; font-size:14px; padding:11px 12px; transition:border-color .2s, box-shadow .2s; }
+    .acc-select:focus{ outline:none; border-color:rgba(56,189,248,.65); box-shadow:0 0 0 4px rgba(56,189,248,.12); }
+    .acc-select option{ background:#111731; color:#f2f5ff; }
+    .goal-accounts{ margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,.08); }
+    .acc-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+    .acc-head .section-title{ margin:0; }
+    .acc-head-hint{ font-size:11px; line-height:1.35; color:var(--muted); }
+    .acc-self{ padding:9px 11px; margin-bottom:8px; border-radius:13px; background:rgba(56,189,248,.06); border:1px solid rgba(56,189,248,.18); }
+    .acc-self-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .acc-self-name{ font-size:13px; font-weight:800; color:#eef2ff; }
+    .acc-self-balance{ font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:2px; }
+    .acc-checks{ display:flex; gap:10px; flex-wrap:wrap; }
+    .acc-check{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; color:#b9c4e2; cursor:pointer; user-select:none; -webkit-user-select:none; white-space:nowrap; }
+    .acc-check input{ width:15px; height:15px; accent-color:#38bdf8; margin:0; flex:none; }
+    .acc-check.disabled{ opacity:.4; pointer-events:none; }
+    .acc-list{ display:flex; flex-direction:column; gap:7px; max-height:176px; overflow-y:auto; padding-right:2px; margin-bottom:8px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.16) transparent; }
+    .acc-list::-webkit-scrollbar{ width:6px; }
+    .acc-list::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.14); border-radius:99px; }
+    .acc-row{ display:grid; grid-template-columns:minmax(0,1fr) auto 28px; align-items:center; gap:8px; padding:7px 8px 7px 10px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); }
+    .acc-row-main{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .acc-name-input{ width:100%; background:transparent; border:1px solid transparent; border-radius:7px; color:#eef2ff; font:inherit; font-size:13px; font-weight:800; padding:2px 5px; margin-left:-5px; transition:border-color .2s, background .2s; }
+    .acc-name-input:hover{ background:rgba(255,255,255,.04); }
+    .acc-name-input:focus{ outline:none; border-color:rgba(56,189,248,.55); background:rgba(56,189,248,.06); }
+    .acc-meta{ font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .acc-del{ width:28px; height:28px; padding:0; }
+    .btn-add-acc{ width:100%; height:36px; border-radius:11px; border:1px dashed rgba(255,255,255,.18); background:rgba(255,255,255,.025); color:#c7d2ee; font-weight:700; font-size:12.5px; transition:background .2s, border-color .2s, color .2s; }
+    .btn-add-acc:hover{ border-color:rgba(56,189,248,.55); color:#fff; background:rgba(56,189,248,.1); }
+    .acc-error{ margin:8px 2px 0; font-size:12px; font-weight:600; color:#ff9dac; }
     .field-error{ margin:9px 2px 0; font-size:12.5px; font-weight:600; color:#ff9dac; }
     .modal-actions{ display:flex; gap:10px; margin-top:20px; }
     .btn-ghost{ flex:1; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#c7d2ee; font-weight:800; font-size:14px; transition:background .2s, color .2s, border-color .2s; }
@@ -670,6 +699,10 @@
         </div>
       </div>
       <form id="amountForm" novalidate>
+        <div class="acc-field" id="amountAccountBlock" hidden>
+          <label class="field-label" for="amountAccountSelect">Счёт</label>
+          <select class="acc-select" id="amountAccountSelect"></select>
+        </div>
         <label class="field-label" for="currentInput">Текущая сумма</label>
         <div class="money-field">
           <input class="money-input" id="currentInput" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="currentError">
@@ -701,6 +734,10 @@
         <div class="tx-mode" role="group" aria-label="Способ ввода суммы">
           <button class="tx-mode-btn active" id="txModeAmount" type="button" aria-pressed="true">Сумма операции</button>
           <button class="tx-mode-btn" id="txModeTotal" type="button" aria-pressed="false">Собрано всего</button>
+        </div>
+        <div class="acc-field" id="txAccountBlock" hidden>
+          <label class="field-label" for="txAccountSelect">Счёт</label>
+          <select class="acc-select" id="txAccountSelect"></select>
         </div>
         <label class="field-label" for="txAmountInput" id="txAmountLabel">Сумма</label>
         <div class="money-field">
@@ -776,7 +813,7 @@
 
   <!-- Новая / изменить цель -->
   <div class="modal-backdrop" id="goalModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
       <button class="modal-close" type="button" data-close aria-label="Закрыть">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -799,6 +836,16 @@
           <span class="money-suffix">₽</span>
         </div>
         <p class="field-error" id="goalAmountError" hidden></p>
+        <div class="goal-accounts" id="goalAccounts" hidden>
+          <div class="acc-head">
+            <span class="section-title">Счета цели</span>
+            <span class="acc-head-hint">Каждый счёт независим; в круге — только отмеченные «в итоге»</span>
+          </div>
+          <div class="acc-self" id="accSelf"></div>
+          <div class="acc-list" id="accList"></div>
+          <p class="acc-error" id="accError" hidden></p>
+          <button class="btn-add-acc" id="addAccountBtn" type="button">+ Добавить счёт</button>
+        </div>
         <div class="modal-actions">
           <button class="btn-ghost" type="button" data-close>Отмена</button>
           <button class="btn-submit" id="goalSubmit" type="submit">Добавить цель</button>
@@ -841,10 +888,12 @@
     const STORAGE_KEY = 'nakoplenie.data';
     const LEGACY_KEY = 'nakoplenie.v1';
     const UI_PREF_KEY = 'nakoplenie.ui';
-    const SCHEMA_VERSION = 3;
+    const SCHEMA_VERSION = 4;
     const DEFAULT_GOAL_AMOUNT = 65000000;
     const DEFAULT_GOAL_NAME = '8-местная машина';
+    const SELF_ACCOUNT_NAME = 'Общий счёт цели';
     const MAX_GOALS = 20;
+    const MAX_ACCOUNTS = 20;
     const IDB_NAME = 'nakoplenie-store';
     const IDB_STORE = 'kv';
     const CX = 240, CY = 240, R = 186;
@@ -922,8 +971,66 @@
       return 'linear-gradient(135deg,' + pair[0] + ',' + pair[1] + ')';
     }
 
+    function goalAccounts(g) {
+      return g && Array.isArray(g.accounts) ? g.accounts : [];
+    }
+
+    function goalTotal(g) {
+      if (!g) return 0;
+      let total = 0;
+      if (g.selfAccount !== false && g.selfIncluded !== false) total += Number(g.current) || 0;
+      goalAccounts(g).forEach(function (a) {
+        if (a.includeInTotal !== false) total += Number(a.current) || 0;
+      });
+      return total;
+    }
+
     function goalPct(g) {
-      return g && g.goal > 0 ? (g.current / g.goal) * 100 : 0;
+      return g && g.goal > 0 ? (goalTotal(g) / g.goal) * 100 : 0;
+    }
+
+    function accountById(g, id) {
+      return goalAccounts(g).find(function (a) { return a.id === id; }) || null;
+    }
+
+    function targetBalance(g, targetId) {
+      if (targetId === 'self') return g.current || 0;
+      const a = accountById(g, targetId);
+      return a ? (a.current || 0) : 0;
+    }
+
+    function setTargetBalance(g, targetId, value) {
+      if (targetId === 'self') { g.current = value; return; }
+      const a = accountById(g, targetId);
+      if (a) a.current = value;
+    }
+
+    function targetTransactions(g, targetId) {
+      if (targetId === 'self') return g.transactions;
+      const a = accountById(g, targetId);
+      return a ? a.transactions : g.transactions;
+    }
+
+    function targetName(g, targetId) {
+      if (targetId === 'self') return SELF_ACCOUNT_NAME;
+      const a = accountById(g, targetId);
+      return a ? a.name : SELF_ACCOUNT_NAME;
+    }
+
+    function goalTargets(g) {
+      const list = [];
+      if (g.selfAccount !== false) list.push({ id: 'self', name: SELF_ACCOUNT_NAME, current: g.current || 0 });
+      goalAccounts(g).forEach(function (a) {
+        list.push({ id: a.id, name: a.name, current: a.current || 0 });
+      });
+      return list;
+    }
+
+    function goalTxCount(g) {
+      let n = 0;
+      if (g.selfAccount !== false) n += g.transactions.length;
+      goalAccounts(g).forEach(function (a) { n += a.transactions.length; });
+      return n;
     }
 
     function goalsWord(n) {
@@ -949,17 +1056,42 @@
       };
     }
 
+    function normalizeAccount(a, idx) {
+      const src = a && typeof a === 'object' ? a : {};
+      const nameRaw = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 24) : '';
+      const cNum = Number(src.current);
+      return {
+        id: typeof src.id === 'string' && src.id ? src.id : genId(),
+        name: nameRaw || 'Счёт ' + (idx + 1),
+        current: isFinite(cNum) && cNum >= 0 ? Math.min(Math.round(cNum), MAX_MONEY) : 0,
+        transactions: Array.isArray(src.transactions) ? src.transactions.filter(validTx).map(normalizeTx) : [],
+        includeInTotal: src.includeInTotal !== false,
+        createdAt: isFinite(Number(src.createdAt)) ? Number(src.createdAt) : Date.now()
+      };
+    }
+
     function normalizeGoal(g, idx) {
       const src = g && typeof g === 'object' ? g : {};
       const rawName = typeof src.name === 'string' ? src.name.trim().replace(/\s+/g, ' ').slice(0, 32) : '';
       const gNum = Number(src.goal);
       const cNum = Number(src.current);
+      const accounts = Array.isArray(src.accounts)
+        ? src.accounts.slice(0, MAX_ACCOUNTS).filter(function (x) { return x && typeof x === 'object'; }).map(normalizeAccount)
+        : [];
+      const seenAcc = new Set();
+      accounts.forEach(function (a) {
+        while (a.id === 'self' || seenAcc.has(a.id)) a.id = genId();
+        seenAcc.add(a.id);
+      });
       return {
         id: typeof src.id === 'string' && src.id ? src.id : genId(),
         name: rawName || (idx === 0 ? DEFAULT_GOAL_NAME : 'Цель ' + (idx + 1)),
         goal: isFinite(gNum) && gNum > 0 ? Math.min(Math.round(gNum), MAX_MONEY) : DEFAULT_GOAL_AMOUNT,
         current: isFinite(cNum) && cNum >= 0 ? Math.min(Math.round(cNum), MAX_MONEY) : 0,
         transactions: Array.isArray(src.transactions) ? src.transactions.filter(validTx).map(normalizeTx) : [],
+        accounts: accounts,
+        selfAccount: src.selfAccount === false && accounts.length > 0 ? false : true,
+        selfIncluded: src.selfIncluded !== false,
         createdAt: isFinite(Number(src.createdAt)) ? Number(src.createdAt) : Date.now()
       };
     }
@@ -990,6 +1122,18 @@
             goalId: g.id,
             goalName: g.name,
             data: { amount: t.amount, note: t.note || '', txId: t.id, restored: true }
+          });
+        });
+        (Array.isArray(g.accounts) ? g.accounts : []).forEach(function (a) {
+          a.transactions.forEach(function (t) {
+            out.push({
+              id: genId(),
+              ts: Number(t.ts),
+              type: t.type === 'income' ? 'income_added' : 'expense_added',
+              goalId: g.id,
+              goalName: g.name,
+              data: { amount: t.amount, note: t.note || '', txId: t.id, accountId: a.id, accountName: a.name, restored: true }
+            });
           });
         });
       });
@@ -1036,13 +1180,16 @@
         goal: isFinite(gNum) && gNum > 0 ? Math.min(Math.round(gNum), MAX_MONEY) : DEFAULT_GOAL_AMOUNT,
         current: isFinite(cNum) && cNum >= 0 ? Math.min(Math.round(cNum), MAX_MONEY) : 0,
         transactions: Array.isArray(raw.transactions) ? raw.transactions.filter(validTx).map(normalizeTx) : [],
+        accounts: [],
+        selfAccount: true,
+        selfIncluded: true,
         createdAt: Date.now()
       };
       return { version: SCHEMA_VERSION, activeGoalId: id, goals: [goal], events: eventsFromGoals([goal]), updatedAt: Date.now() };
     }
 
     function makeFreshGoal() {
-      return { id: genId(), name: DEFAULT_GOAL_NAME, goal: DEFAULT_GOAL_AMOUNT, current: 0, transactions: [], createdAt: Date.now() };
+      return { id: genId(), name: DEFAULT_GOAL_NAME, goal: DEFAULT_GOAL_AMOUNT, current: 0, transactions: [], accounts: [], selfAccount: true, selfIncluded: true, createdAt: Date.now() };
     }
 
     function defaultState() {
@@ -1102,6 +1249,21 @@
       } catch (err) {}
     }
 
+    function rememberAccount(g, targetId) {
+      if (!g || !targetId) return;
+      if (!uiPrefs.lastAccount || typeof uiPrefs.lastAccount !== 'object') uiPrefs.lastAccount = {};
+      uiPrefs.lastAccount[g.id] = targetId;
+      saveUiPrefs();
+    }
+
+    function preferredAccountId(g) {
+      const map = uiPrefs.lastAccount && typeof uiPrefs.lastAccount === 'object' ? uiPrefs.lastAccount : {};
+      if (map[g.id]) return map[g.id];
+      if (g.selfAccount !== false) return 'self';
+      const first = goalAccounts(g)[0];
+      return first ? first.id : 'self';
+    }
+
     function isDefaultLike(s) {
       return s && s.updatedAt === 0 && s.goals.length === 1 &&
         s.goals[0].current === 0 && s.goals[0].transactions.length === 0;
@@ -1127,6 +1289,8 @@
     let toastTimer = 0;
     const uiPrefs = loadUiPrefs();
     let txInputMode = uiPrefs.txMode === 'total' ? 'total' : 'amount';
+    let txAccountTarget = 'self';
+    let amountAccountTarget = 'self';
 
     function activeGoal() {
       let g = state.goals.find(function (x) { return x.id === state.activeGoalId; });
@@ -1170,7 +1334,11 @@
     const historyEmptyEl = $('#historyEmpty');
 
     const amountModal = $('#amountModal');
+    const amountModalTitle = $('#amountModalTitle');
+    const amountModalSub = $('#amountModalSub');
     const amountForm = $('#amountForm');
+    const amountAccountBlock = $('#amountAccountBlock');
+    const amountAccountSelect = $('#amountAccountSelect');
     const currentInput = $('#currentInput');
     const currentError = $('#currentError');
 
@@ -1181,6 +1349,8 @@
     const txSub = $('#txSub');
     const txAmountInput = $('#txAmountInput');
     const txAmountLabel = $('#txAmountLabel');
+    const txAccountBlock = $('#txAccountBlock');
+    const txAccountSelect = $('#txAccountSelect');
     const txModeAmount = $('#txModeAmount');
     const txModeTotal = $('#txModeTotal');
     const txCalc = $('#txCalc');
@@ -1217,6 +1387,11 @@
     const goalNameError = $('#goalNameError');
     const goalAmountInput = $('#goalAmountInput');
     const goalAmountError = $('#goalAmountError');
+    const goalAccountsEl = $('#goalAccounts');
+    const accSelfEl = $('#accSelf');
+    const accListEl = $('#accList');
+    const accErrorEl = $('#accError');
+    const addAccountBtn = $('#addAccountBtn');
     const goalSubmit = $('#goalSubmit');
 
     const toastEl = $('#toast');
@@ -1430,7 +1605,7 @@
       const g = activeGoal();
       const from = { amount: displayed.amount, percent: displayed.percent };
       const to = {
-        amount: g.current,
+        amount: goalTotal(g),
         percent: goalPct(g)
       };
       if (reducedMotion.matches || duration <= 0) {
@@ -1534,7 +1709,7 @@
         nm.textContent = g.name;
         const meta = document.createElement('span');
         meta.className = 'goal-row-meta';
-        meta.textContent = formatRub(g.current) + ' из ' + formatRub(g.goal) + ' · ' + formatPercent(goalPct(g));
+        meta.textContent = formatRub(goalTotal(g)) + ' из ' + formatRub(g.goal) + ' · ' + formatPercent(goalPct(g)) + (goalAccounts(g).length ? ' · счетов: ' + goalAccounts(g).length : '');
 
         info.appendChild(nm);
         info.appendChild(meta);
@@ -1615,7 +1790,7 @@
       if (idx === -1) return;
       const g = state.goals[idx];
       const wasActive = state.activeGoalId === id;
-      logEvent('goal_deleted', g, { name: g.name, goal: g.goal, current: g.current, txCount: g.transactions.length });
+      logEvent('goal_deleted', g, { name: g.name, goal: g.goal, current: goalTotal(g), txCount: goalTxCount(g), accounts: goalAccounts(g).length });
       state.goals.splice(idx, 1);
       if (wasActive) {
         const next = state.goals[Math.min(idx, state.goals.length - 1)];
@@ -1635,12 +1810,17 @@
     function todayStats(g) {
       const key = dayKey(Date.now());
       let income = 0, expense = 0;
-      for (const t of g.transactions) {
-        if (dayKey(t.ts) === key) {
-          if (t.type === 'income') income += t.amount;
-          else expense += t.amount;
-        }
-      }
+      const lists = [];
+      if (g.selfAccount !== false) lists.push(g.transactions);
+      goalAccounts(g).forEach(function (a) { lists.push(a.transactions); });
+      lists.forEach(function (list) {
+        list.forEach(function (t) {
+          if (dayKey(t.ts) === key) {
+            if (t.type === 'income') income += t.amount;
+            else expense += t.amount;
+          }
+        });
+      });
       return { income: income, expense: expense, net: income - expense };
     }
 
@@ -1678,10 +1858,20 @@
     function renderHistory() {
       historyListEl.textContent = '';
       const g = activeGoal();
-      const sorted = g.transactions.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8);
-      historyEmptyEl.hidden = g.transactions.length > 0;
+      const entries = [];
+      if (g.selfAccount !== false) {
+        g.transactions.forEach(function (t) { entries.push({ tx: t, accountName: SELF_ACCOUNT_NAME }); });
+      }
+      goalAccounts(g).forEach(function (a) {
+        a.transactions.forEach(function (t) { entries.push({ tx: t, accountName: a.name }); });
+      });
+      entries.sort(function (a, b) { return b.tx.ts - a.tx.ts; });
+      const sorted = entries.slice(0, 8);
+      historyEmptyEl.hidden = entries.length > 0;
+      const showAccount = goalAccounts(g).length > 0 || g.selfAccount === false;
 
-      sorted.forEach(function (t) {
+      sorted.forEach(function (entry) {
+        const t = entry.tx;
         const li = document.createElement('li');
         li.className = 'tx';
 
@@ -1696,8 +1886,8 @@
         title.textContent = t.note || (t.type === 'income' ? 'Доход' : 'Расход');
         const time = document.createElement('div');
         time.className = 'tx-time';
-        time.textContent = txTimeLabel(t.ts);
-        time.title = formatFullDateTime(t.ts);
+        time.textContent = txTimeLabel(t.ts) + (showAccount ? ' · ' + entry.accountName : '');
+        time.title = formatFullDateTime(t.ts) + (showAccount ? ' · ' + entry.accountName : '');
         info.appendChild(title);
         info.appendChild(time);
 
@@ -1747,23 +1937,61 @@
           return { kind: 'edit', title: 'Изменена цель', lines: lines };
         }
         case 'goal_deleted':
-          return { kind: 'goal-del', title: 'Удалена цель', lines: ['«' + (d.name || gName) + '» · нужно ' + formatRub(numOr0(d.goal)) + ' · операций: ' + numOr0(d.txCount)] };
-        case 'current_edited':
-          return { kind: 'edit', title: 'Изменена накопленная сумма', lines: ['«' + gName + '»: ' + formatRub(numOr0(d.oldCurrent)) + ' → ' + formatRub(numOr0(d.newCurrent))] };
+          return {
+            kind: 'goal-del',
+            title: 'Удалена цель',
+            lines: ['«' + (d.name || gName) + '» · нужно ' + formatRub(numOr0(d.goal)) + ' · накоплено ' + formatRub(numOr0(d.current)) + ' · операций: ' + numOr0(d.txCount) + (numOr0(d.accounts) ? ' · счетов: ' + numOr0(d.accounts) : '')]
+          };
+        case 'current_edited': {
+          const where = d.accountName ? ' · счёт «' + String(d.accountName) + '»' : '';
+          return { kind: 'edit', title: 'Изменена накопленная сумма', lines: ['«' + gName + '»' + where + ': ' + formatRub(numOr0(d.oldCurrent)) + ' → ' + formatRub(numOr0(d.newCurrent))] };
+        }
         case 'income_added':
         case 'expense_added': {
           const inc = ev.type === 'income_added';
-          const lines = [(inc ? '+' : '−') + formatRub(numOr0(d.amount)) + ' · «' + gName + '»' + (d.note ? ' · ' + String(d.note) : '')];
-          if (isFinite(Number(d.resultCurrent))) lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          const where = d.accountName ? ' · счёт «' + String(d.accountName) + '»' : '';
+          const lines = [(inc ? '+' : '−') + formatRub(numOr0(d.amount)) + ' · «' + gName + '»' + where + (d.note ? ' · ' + String(d.note) : '')];
+          if (d.accountName && isFinite(Number(d.resultAccount))) {
+            lines.push('На счёте: ' + formatRub(Number(d.resultAccount)) + (isFinite(Number(d.resultCurrent)) ? ' · всего в цели: ' + formatRub(Number(d.resultCurrent)) : ''));
+          } else if (isFinite(Number(d.resultCurrent))) {
+            lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          }
           return { kind: inc ? 'income' : 'expense', title: inc ? 'Доход' : 'Расход', lines: lines };
         }
         case 'transaction_deleted': {
+          const where = d.accountName ? ' · счёт «' + String(d.accountName) + '»' : '';
           const label = d.txType === 'income' ? 'Доход +' + formatRub(numOr0(d.amount)) : 'Расход −' + formatRub(numOr0(d.amount));
-          const lines = [label + ' · «' + gName + '»' + (d.note ? ' · ' + String(d.note) : '')];
+          const lines = [label + ' · «' + gName + '»' + where + (d.note ? ' · ' + String(d.note) : '')];
           if (isFinite(Number(d.txTs))) lines.push('Операция была от ' + formatFullDateTime(Number(d.txTs)));
-          if (isFinite(Number(d.resultCurrent))) lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          if (d.accountName && isFinite(Number(d.resultAccount))) {
+            lines.push('На счёте: ' + formatRub(Number(d.resultAccount)) + (isFinite(Number(d.resultCurrent)) ? ' · всего в цели: ' + formatRub(Number(d.resultCurrent)) : ''));
+          } else if (isFinite(Number(d.resultCurrent))) {
+            lines.push('Сумма в копилке: ' + formatRub(Number(d.resultCurrent)));
+          }
           return { kind: 'expense', title: 'Удалена операция', lines: lines };
         }
+        case 'account_created':
+          return {
+            kind: 'goal',
+            title: 'Создан счёт',
+            lines: ['«' + String(d.name || '') + '» · цель «' + gName + '»' + (d.movedFromSelf ? ' · деньги перенесены с общего счёта' : ' · сейчас ' + formatRub(numOr0(d.current)))]
+          };
+        case 'account_renamed':
+          return { kind: 'edit', title: 'Переименован счёт', lines: ['«' + String(d.oldName || '') + '» → «' + String(d.newName || '') + '» · цель «' + gName + '»'] };
+        case 'account_visibility':
+          return {
+            kind: 'edit',
+            title: 'Показ счёта в общей сумме',
+            lines: ['«' + String(d.name || '') + '» · цель «' + gName + '»: ' + (d.oldIncluded ? 'в общей сумме' : 'не в общей сумме') + ' → ' + (d.newIncluded ? 'в общей сумме' : 'не в общей сумме')]
+          };
+        case 'account_deleted':
+          return { kind: 'goal-del', title: 'Удалён счёт', lines: ['«' + String(d.name || '') + '» · цель «' + gName + '» · было ' + formatRub(numOr0(d.current)) + ' · операций: ' + numOr0(d.txCount)] };
+        case 'self_account_changed':
+          return {
+            kind: 'edit',
+            title: 'Общий счёт цели',
+            lines: ['«' + gName + '» · отдельный счёт: ' + (d.enabled ? 'включён' : 'выключен') + (d.movedTo ? ' · деньги перенесены на счёт «' + String(d.movedTo) + '»' : '')]
+          };
         case 'all_reset':
           return { kind: 'danger', title: 'Все данные сброшены', lines: ['Цели, суммы и история операций удалены'] };
         case 'backup_loaded':
@@ -1844,72 +2072,103 @@
       });
     }
 
-    function addTransaction(type, amount, note) {
+    function addTransaction(type, amount, note, targetId) {
       const g = activeGoal();
       const prevPct = goalPct(g);
+      const tid = targetId || 'self';
+      const name = targetName(g, tid);
+      const before = targetBalance(g, tid);
       const now = Date.now();
       const txId = genId();
-      if (type === 'income') {
-        g.current = Math.min(MAX_MONEY, g.current + amount);
-      } else {
-        g.current = Math.max(0, g.current - amount);
-      }
-      g.transactions.push({ id: txId, type: type, amount: amount, note: note, ts: now });
+      const next = type === 'income' ? Math.min(MAX_MONEY, before + amount) : Math.max(0, before - amount);
+      setTargetBalance(g, tid, next);
+      targetTransactions(g, tid).push({ id: txId, type: type, amount: amount, note: note, ts: now });
       logEvent(type === 'income' ? 'income_added' : 'expense_added', g, {
         amount: amount,
         note: note,
         txId: txId,
-        resultCurrent: g.current
+        accountId: tid,
+        accountName: name,
+        resultAccount: next,
+        resultCurrent: goalTotal(g)
       }, now);
+      rememberAccount(g, tid);
       commit();
       renderToday();
       renderHistory();
       animateToState(type === 'income' ? 1150 : 900);
       pulseRing();
       checkMilestone(prevPct, goalPct(g));
+      if (!settingsModal.hidden) renderGoalList();
+      if (!goalModal.hidden) renderGoalAccounts();
       toast(type === 'income' ? 'Доход добавлен' : 'Расход добавлен');
     }
 
     function deleteTransaction(id) {
       const g = activeGoal();
-      const idx = g.transactions.findIndex(function (t) { return t.id === id; });
-      if (idx === -1) return;
-      const t = g.transactions[idx];
-      g.transactions.splice(idx, 1);
-      if (t.type === 'income') {
-        g.current = Math.max(0, g.current - t.amount);
-      } else {
-        g.current = Math.min(MAX_MONEY, g.current + t.amount);
+      let targetId = null;
+      let list = null;
+      let idx = -1;
+      if (g.selfAccount !== false) {
+        const j = g.transactions.findIndex(function (t) { return t.id === id; });
+        if (j !== -1) { targetId = 'self'; list = g.transactions; idx = j; }
       }
+      if (idx === -1) {
+        for (const a of goalAccounts(g)) {
+          const j = a.transactions.findIndex(function (t) { return t.id === id; });
+          if (j !== -1) { targetId = a.id; list = a.transactions; idx = j; break; }
+        }
+      }
+      if (idx === -1 || !list || !targetId) return;
+      const t = list[idx];
+      list.splice(idx, 1);
+      const before = targetBalance(g, targetId);
+      const next = t.type === 'income' ? Math.max(0, before - t.amount) : Math.min(MAX_MONEY, before + t.amount);
+      setTargetBalance(g, targetId, next);
       logEvent('transaction_deleted', g, {
         txId: t.id,
         txType: t.type,
         amount: t.amount,
         note: t.note || '',
         txTs: t.ts,
-        resultCurrent: g.current
+        accountId: targetId,
+        accountName: targetName(g, targetId),
+        resultAccount: next,
+        resultCurrent: goalTotal(g)
       });
       commit();
       renderToday();
       renderHistory();
       animateToState(850);
       pulseRing();
+      if (!settingsModal.hidden) renderGoalList();
+      if (!goalModal.hidden) renderGoalAccounts();
       toast('Операция удалена');
     }
 
-    function setCurrent(value) {
+    function setCurrent(value, targetId) {
       const g = activeGoal();
       const prevPct = goalPct(g);
-      const oldCurrent = g.current;
+      const tid = targetId || 'self';
+      const oldCurrent = targetBalance(g, tid);
       const newCurrent = Math.max(0, Math.min(MAX_MONEY, Math.round(value)));
-      g.current = newCurrent;
-      logEvent('current_edited', g, { oldCurrent: oldCurrent, newCurrent: newCurrent });
+      setTargetBalance(g, tid, newCurrent);
+      logEvent('current_edited', g, {
+        oldCurrent: oldCurrent,
+        newCurrent: newCurrent,
+        accountId: tid,
+        accountName: targetName(g, tid),
+        resultAccount: newCurrent,
+        resultCurrent: goalTotal(g)
+      });
       commit();
       renderToday();
       renderHistory();
       animateToState(1200);
       pulseRing();
       checkMilestone(prevPct, goalPct(g));
+      if (!settingsModal.hidden) renderGoalList();
+      if (!goalModal.hidden) renderGoalAccounts();
       toast('Сумма обновлена');
     }
 
@@ -2461,24 +2720,47 @@
       });
     }
 
+    function fillAccountSelect(selectEl, g, preferred) {
+      selectEl.textContent = '';
+      const targets = goalTargets(g);
+      targets.forEach(function (t) {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = t.name + ' — ' + formatRub(t.current);
+        selectEl.appendChild(opt);
+      });
+      let chosen = preferred;
+      if (!targets.some(function (t) { return t.id === chosen; })) chosen = targets[0] ? targets[0].id : 'self';
+      selectEl.value = chosen;
+      return chosen;
+    }
+
     function openAmountModal() {
+      const g = activeGoal();
       currentError.hidden = true;
-      currentInput.value = formatInputMoney(activeGoal().current);
+      amountAccountTarget = fillAccountSelect(amountAccountSelect, g, preferredAccountId(g));
+      const count = amountAccountSelect.options.length;
+      amountAccountBlock.hidden = count <= 1;
+      amountModalTitle.textContent = count > 1 ? 'Сколько на счёте сейчас?' : (amountAccountTarget === 'self' ? 'Сколько у вас сейчас?' : 'Сколько на счёте сейчас?');
+      amountModalSub.textContent = count > 1 ? 'Выберите счёт и введите сумму на нём' : 'Введите сумму, которая уже накоплена';
+      currentInput.value = formatInputMoney(targetBalance(g, amountAccountTarget));
       openModal(amountModal, currentInput);
     }
 
     function onAmountSubmit(e) {
       e.preventDefault();
+      const g = activeGoal();
       const val = parseMoney(currentInput.value);
+      const targetId = amountAccountTarget;
       closeModal(amountModal);
-      if (val === activeGoal().current) return;
-      setCurrent(val);
+      if (val === targetBalance(g, targetId)) return;
+      setCurrent(val, targetId);
     }
 
     function updateTxHeader() {
       if (txInputMode === 'total') {
-        txTitle.textContent = 'Новая собранная сумма';
-        txSub.textContent = 'Введите общую сумму в копилке — разница станет доходом или расходом';
+        txTitle.textContent = 'Новая сумма на счёте';
+        txSub.textContent = 'Введите итог на выбранном счёте — разница станет доходом или расходом';
         txIcon.className = 'modal-ico';
         txIcon.innerHTML = ICON_TOTAL;
         return;
@@ -2495,12 +2777,12 @@
     function totalDeltaFromInput() {
       const digits = txAmountInput.value.replace(/\D/g, '');
       if (!digits.length) return null;
-      return Math.min(Number(digits), MAX_MONEY) - activeGoal().current;
+      return Math.min(Number(digits), MAX_MONEY) - targetBalance(activeGoal(), txAccountTarget);
     }
 
     function updateTxCalc() {
       if (txInputMode !== 'total') return;
-      const cur = activeGoal().current;
+      const cur = targetBalance(activeGoal(), txAccountTarget);
       txCalcCurrent.textContent = formatRub(cur);
       const delta = totalDeltaFromInput();
       txCalcResult.classList.remove('income', 'expense', 'zero');
@@ -2546,6 +2828,9 @@
       txAmountInput.value = '';
       txNoteInput.value = '';
       txError.hidden = true;
+      const g = activeGoal();
+      txAccountTarget = fillAccountSelect(txAccountSelect, g, preferredAccountId(g));
+      txAccountBlock.hidden = txAccountSelect.options.length <= 1;
       setTxMode(txInputMode);
       openModal(txModal, txAmountInput);
     }
@@ -2553,6 +2838,8 @@
     function onTxSubmit(e) {
       e.preventDefault();
       const g = activeGoal();
+      const targetId = txAccountTarget;
+      const cur = targetBalance(g, targetId);
       const digits = txAmountInput.value.replace(/\D/g, '');
       let type = txType;
       let amount = 0;
@@ -2563,7 +2850,7 @@
           return;
         }
         const total = Math.min(Number(digits), MAX_MONEY);
-        const delta = total - g.current;
+        const delta = total - cur;
         if (delta === 0) {
           showError(txError, 'Сумма не изменилась — введите другую собранную сумму');
           txAmountInput.focus();
@@ -2578,15 +2865,285 @@
           txAmountInput.focus();
           return;
         }
-        if (txType === 'expense' && amount > g.current) {
-          showError(txError, 'Сумма больше накопленного: ' + formatRub(g.current));
+        if (txType === 'expense' && amount > cur) {
+          showError(txError, 'Сумма больше на счёте: ' + formatRub(cur));
           txAmountInput.focus();
           return;
         }
       }
       const note = txNoteInput.value.trim().slice(0, 60);
       closeModal(txModal);
-      addTransaction(type, amount, note);
+      addTransaction(type, amount, note, targetId);
+    }
+
+    function accountError(msg) {
+      accErrorEl.textContent = msg || '';
+      accErrorEl.hidden = !msg;
+    }
+
+    function uniqueAccountName(g, base) {
+      const names = goalAccounts(g).map(function (a) { return a.name.toLowerCase(); });
+      let name = base;
+      let n = 1;
+      while (names.indexOf(name.toLowerCase()) !== -1) {
+        n++;
+        name = base + ' ' + n;
+      }
+      return name;
+    }
+
+    function nextAccountName(g) {
+      const names = goalAccounts(g).map(function (a) { return a.name.toLowerCase(); });
+      let n = goalAccounts(g).length + 1;
+      while (names.indexOf(('счёт ' + n).toLowerCase()) !== -1) n++;
+      return 'Счёт ' + n;
+    }
+
+    function refreshAfterAccountEdit(goalId, pulse) {
+      renderAllViews();
+      if (goalId === state.activeGoalId) {
+        animateToState(900);
+        if (pulse !== false) pulseRing();
+      }
+      if (!settingsModal.hidden) renderGoalList();
+      renderGoalAccounts();
+    }
+
+    function renderGoalAccounts() {
+      const g = editingGoalId ? state.goals.find(function (x) { return x.id === editingGoalId; }) : null;
+      if (!g) {
+        goalAccountsEl.hidden = true;
+        accSelfEl.textContent = '';
+        accListEl.textContent = '';
+        accountError('');
+        return;
+      }
+      goalAccountsEl.hidden = false;
+      accountError('');
+
+      accSelfEl.textContent = '';
+      const selfRow = document.createElement('div');
+      selfRow.className = 'acc-self-row';
+
+      const selfMain = document.createElement('div');
+      const selfName = document.createElement('div');
+      selfName.className = 'acc-self-name';
+      selfName.textContent = SELF_ACCOUNT_NAME;
+      const selfBal = document.createElement('div');
+      selfBal.className = 'acc-self-balance';
+      selfBal.textContent = g.selfAccount !== false
+        ? ('сейчас ' + formatRub(g.current) + ' · операций: ' + g.transactions.length)
+        : 'выключен — деньги лежат только на счетах';
+      selfMain.appendChild(selfName);
+      selfMain.appendChild(selfBal);
+
+      const checks = document.createElement('div');
+      checks.className = 'acc-checks';
+
+      const lab1 = document.createElement('label');
+      lab1.className = 'acc-check';
+      const cb1 = document.createElement('input');
+      cb1.type = 'checkbox';
+      cb1.id = 'accSelfAccount';
+      cb1.checked = g.selfAccount !== false;
+      const sp1 = document.createElement('span');
+      sp1.textContent = 'отдельный счёт';
+      lab1.appendChild(cb1);
+      lab1.appendChild(sp1);
+      cb1.addEventListener('change', function () { onSelfAccountToggle(cb1.checked); });
+
+      const lab2 = document.createElement('label');
+      lab2.className = 'acc-check' + (g.selfAccount === false ? ' disabled' : '');
+      const cb2 = document.createElement('input');
+      cb2.type = 'checkbox';
+      cb2.id = 'accSelfIncluded';
+      cb2.checked = g.selfIncluded !== false;
+      cb2.disabled = g.selfAccount === false;
+      const sp2 = document.createElement('span');
+      sp2.textContent = 'в общей сумме';
+      lab2.appendChild(cb2);
+      lab2.appendChild(sp2);
+      cb2.addEventListener('change', function () { onSelfIncludedToggle(cb2.checked); });
+
+      checks.appendChild(lab1);
+      checks.appendChild(lab2);
+      selfRow.appendChild(selfMain);
+      selfRow.appendChild(checks);
+      accSelfEl.appendChild(selfRow);
+
+      accListEl.textContent = '';
+      goalAccounts(g).forEach(function (a) {
+        const row = document.createElement('div');
+        row.className = 'acc-row';
+
+        const main = document.createElement('div');
+        main.className = 'acc-row-main';
+        const nameInput = document.createElement('input');
+        nameInput.className = 'acc-name-input';
+        nameInput.type = 'text';
+        nameInput.maxLength = 24;
+        nameInput.value = a.name;
+        nameInput.setAttribute('aria-label', 'Название счёта');
+        nameInput.addEventListener('change', function () { onAccountRename(g.id, a.id, nameInput); });
+        nameInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); }
+        });
+        const meta = document.createElement('div');
+        meta.className = 'acc-meta';
+        meta.textContent = formatRub(a.current) + ' · операций: ' + a.transactions.length;
+        main.appendChild(nameInput);
+        main.appendChild(meta);
+
+        const lab = document.createElement('label');
+        lab.className = 'acc-check';
+        lab.title = 'Учитывать сумму счёта в общей сумме';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = a.includeInTotal !== false;
+        const sp = document.createElement('span');
+        sp.textContent = 'в итоге';
+        lab.appendChild(cb);
+        lab.appendChild(sp);
+        cb.addEventListener('change', function () { onAccountIncludedToggle(g.id, a.id, cb.checked); });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'row-btn danger acc-del';
+        del.title = 'Удалить счёт';
+        del.setAttribute('aria-label', 'Удалить счёт');
+        del.innerHTML = ICON_X;
+        del.addEventListener('click', function () { onAccountDelete(g.id, a.id); });
+
+        row.appendChild(main);
+        row.appendChild(lab);
+        row.appendChild(del);
+        accListEl.appendChild(row);
+      });
+    }
+
+    function addAccountToEditingGoal() {
+      const g = editingGoalId ? state.goals.find(function (x) { return x.id === editingGoalId; }) : null;
+      if (!g) return;
+      if (goalAccounts(g).length >= MAX_ACCOUNTS) {
+        accountError('Больше ' + MAX_ACCOUNTS + ' счетов на одну цель не нужно');
+        return;
+      }
+      const a = { id: genId(), name: nextAccountName(g), current: 0, transactions: [], includeInTotal: true, createdAt: Date.now() };
+      g.accounts.push(a);
+      logEvent('account_created', g, { accountId: a.id, name: a.name, current: 0 });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, true);
+      const inputs = accListEl.querySelectorAll('.acc-name-input');
+      const last = inputs[inputs.length - 1];
+      if (last) { last.focus(); last.select(); }
+    }
+
+    function onAccountRename(goalId, accountId, input) {
+      const g = state.goals.find(function (x) { return x.id === goalId; });
+      if (!g) return;
+      const a = accountById(g, accountId);
+      if (!a) return;
+      const oldName = a.name;
+      const newName = input.value.trim().replace(/\s+/g, ' ').slice(0, 24);
+      if (!newName) {
+        input.value = oldName;
+        accountError('Название счёта не может быть пустым');
+        return;
+      }
+      if (newName === oldName) { input.value = oldName; return; }
+      a.name = newName;
+      logEvent('account_renamed', g, { accountId: a.id, oldName: oldName, newName: newName });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, false);
+    }
+
+    function onAccountIncludedToggle(goalId, accountId, checked) {
+      const g = state.goals.find(function (x) { return x.id === goalId; });
+      if (!g) return;
+      const a = accountById(g, accountId);
+      if (!a) return;
+      const old = a.includeInTotal !== false;
+      if (old === checked) return;
+      a.includeInTotal = checked;
+      logEvent('account_visibility', g, { accountId: a.id, name: a.name, oldIncluded: old, newIncluded: checked });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, true);
+    }
+
+    function onAccountDelete(goalId, accountId) {
+      const g = state.goals.find(function (x) { return x.id === goalId; });
+      if (!g) return;
+      const idx = goalAccounts(g).findIndex(function (x) { return x.id === accountId; });
+      if (idx === -1) return;
+      if (g.selfAccount === false && g.accounts.length <= 1) {
+        accountError('Нельзя удалить последний счёт: общий счёт цели выключен');
+        return;
+      }
+      const a = g.accounts[idx];
+      const ok = window.confirm(
+        'Удалить счёт «' + a.name + '»?\nНа нём ' + formatRub(a.current) + ' ₽, операций: ' + a.transactions.length + '. Счёт и его операции удалятся без возврата.'
+      );
+      if (!ok) return;
+      g.accounts.splice(idx, 1);
+      logEvent('account_deleted', g, { accountId: a.id, name: a.name, current: a.current, txCount: a.transactions.length });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, true);
+    }
+
+    function onSelfAccountToggle(enabled) {
+      const g = editingGoalId ? state.goals.find(function (x) { return x.id === editingGoalId; }) : null;
+      if (!g) return;
+      const was = g.selfAccount !== false;
+      if (was === enabled) return;
+      if (!enabled) {
+        const hasMoney = g.current > 0 || g.transactions.length > 0;
+        if (hasMoney) {
+          const name = uniqueAccountName(g, 'Основной счёт');
+          const moved = { id: genId(), name: name, current: g.current, transactions: g.transactions, includeInTotal: g.selfIncluded !== false, createdAt: Date.now() };
+          g.accounts.push(moved);
+          g.current = 0;
+          g.transactions = [];
+          g.selfAccount = false;
+          logEvent('account_created', g, { accountId: moved.id, name: moved.name, current: moved.current, movedFromSelf: true });
+          logEvent('self_account_changed', g, { enabled: false, movedTo: name });
+          commit();
+          accountError('');
+          refreshAfterAccountEdit(g.id, true);
+          return;
+        }
+        if (goalAccounts(g).length === 0) {
+          accountError('Сначала добавьте хотя бы один счёт');
+          renderGoalAccounts();
+          return;
+        }
+        g.selfAccount = false;
+        logEvent('self_account_changed', g, { enabled: false });
+        commit();
+        accountError('');
+        refreshAfterAccountEdit(g.id, true);
+        return;
+      }
+      g.selfAccount = true;
+      logEvent('self_account_changed', g, { enabled: true });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, true);
+    }
+
+    function onSelfIncludedToggle(checked) {
+      const g = editingGoalId ? state.goals.find(function (x) { return x.id === editingGoalId; }) : null;
+      if (!g || g.selfAccount === false) return;
+      const old = g.selfIncluded !== false;
+      if (old === checked) return;
+      g.selfIncluded = checked;
+      logEvent('account_visibility', g, { accountId: 'self', name: SELF_ACCOUNT_NAME, oldIncluded: old, newIncluded: checked, isSelf: true });
+      commit();
+      accountError('');
+      refreshAfterAccountEdit(g.id, true);
     }
 
     function openGoalModal(goalId) {
@@ -2601,8 +3158,9 @@
       goalNameInput.value = existing ? existing.name : '';
       goalAmountInput.value = existing ? formatInputMoney(existing.goal) : '';
       goalModalTitle.textContent = existing ? 'Изменить цель' : 'Новая цель';
-      goalModalSub.textContent = existing ? 'Название и сумма, к которой идём' : 'Дайте цели имя и укажите нужную сумму';
+      goalModalSub.textContent = existing ? 'Название, сумма и счета цели' : 'Дайте цели имя и укажите нужную сумму';
       goalSubmit.textContent = existing ? 'Сохранить' : 'Добавить цель';
+      renderGoalAccounts();
       openModal(goalModal, goalNameInput);
     }
 
@@ -2646,7 +3204,7 @@
           showError(goalNameError, 'Больше ' + MAX_GOALS + ' целей добавлять не нужно');
           return;
         }
-        const g = { id: genId(), name: name, goal: amount, current: 0, transactions: [], createdAt: Date.now() };
+        const g = { id: genId(), name: name, goal: amount, current: 0, transactions: [], accounts: [], selfAccount: true, selfIncluded: true, createdAt: Date.now() };
         state.goals.push(g);
         state.activeGoalId = g.id;
         logEvent('goal_created', g, { name: name, goal: amount });
@@ -2697,6 +3255,7 @@
       renderAllViews();
       animateToState(700);
       if (!settingsModal.hidden) renderGoalList();
+      if (!goalModal.hidden) renderGoalAccounts();
       if (!journalModal.hidden) renderJournal();
       updateBackupUI();
     }
@@ -2735,6 +3294,21 @@
         txAmountInput.focus();
       });
       goalNameInput.addEventListener('input', function () { goalNameError.hidden = true; });
+      amountAccountSelect.addEventListener('change', function () {
+        const g = activeGoal();
+        amountAccountTarget = amountAccountSelect.value;
+        rememberAccount(g, amountAccountTarget);
+        currentError.hidden = true;
+        currentInput.value = formatInputMoney(targetBalance(g, amountAccountTarget));
+      });
+      txAccountSelect.addEventListener('change', function () {
+        const g = activeGoal();
+        txAccountTarget = txAccountSelect.value;
+        rememberAccount(g, txAccountTarget);
+        txError.hidden = true;
+        updateTxCalc();
+      });
+      addAccountBtn.addEventListener('click', addAccountToEditingGoal);
 
       amountForm.addEventListener('submit', onAmountSubmit);
       txForm.addEventListener('submit', onTxSubmit);
