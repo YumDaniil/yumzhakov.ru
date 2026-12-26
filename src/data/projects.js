@@ -126,13 +126,16 @@ export const projects = [
       'LoRA-дообучение модели Qwen 3.6 35B A3B: модель «сменила» имя на «Альфа» и убрала цензуру. Скачивание модели пока не предусмотрено — она есть только на Яндекс Диске; загрузка появится позже.',
     links: [],
   },
-  ...Array.from({ length: 1 }, (_, index) => ({
-    id: `slot-${index + 6}`,
-    status: 'soon',
-    monogram: '+',
-    badge: 'Скоро',
-    title: 'Скоро здесь появится проект',
-    site: null,
-    url: null,
-  })),
+  {
+    id: 'mindsheet',
+    status: 'live',
+    kind: 'project',
+    monogram: 'MS',
+    badge: 'Приложение',
+    title: 'MindSheet',
+    site: 'mindsheet.ru · mind-sheet.ru',
+    description:
+      'Приложение для создания интеллект-карт. Домены mindsheet.ru и mind-sheet.ru есть, но сайта на них пока нет — сайт не создан; GitHub-репозитория тоже нет.',
+    links: [],
+  },
 ];
