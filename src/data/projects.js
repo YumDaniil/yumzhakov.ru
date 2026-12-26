@@ -114,7 +114,19 @@ export const projects = [
       },
     ],
   },
-  ...Array.from({ length: 2 }, (_, index) => ({
+  {
+    id: 'alpha-ai',
+    status: 'live',
+    kind: 'project',
+    monogram: 'AL',
+    badge: 'Модель',
+    title: 'Проект Альфа ИИ v1.1',
+    site: 'Яндекс Диск · скачивание скоро',
+    description:
+      'LoRA-дообучение модели Qwen 3.6 35B A3B: модель «сменила» имя на «Альфа» и убрала цензуру. Скачивание модели пока не предусмотрено — она есть только на Яндекс Диске; загрузка появится позже.',
+    links: [],
+  },
+  ...Array.from({ length: 1 }, (_, index) => ({
     id: `slot-${index + 6}`,
     status: 'soon',
     monogram: '+',

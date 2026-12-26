@@ -30,7 +30,7 @@ export function renderProjects() {
     .map((project, index) => {
       const style = `--i:${index}`;
 
-      if (project.status !== 'live' || !project.links || !project.links.length) {
+      if (project.status !== 'live') {
         return `
           <div class="card card--soon" style="${style}">
             <span class="card__glow" aria-hidden="true"></span>
