@@ -1,7 +1,6 @@
-// Карточки проектов.
-// Пока сайтов два — остальные шесть слотов оформлены заглушками.
-// Когда появится новый проект: поменяйте у слота status на 'live',
-// впишите title, site и url (у остальных слотов ничего менять не нужно).
+// Карточки на главной странице.
+// live — карточка с ссылками (links), soon — заглушка «Скоро здесь появится проект».
+// Ссылки внутри сайта — относительные, чтобы открываться и по http://yumzhakov.ru, и локально.
 export const projects = [
   {
     id: 'daniilprojects',
@@ -10,7 +9,15 @@ export const projects = [
     badge: 'Сайт',
     title: 'Лаборатория разработки бесплатных проектов «DaniilProjects»',
     site: 'yumzhakov.ru/projects/daniilprojects',
-    url: 'https://yumzhakov.ru/projects/daniilprojects',
+    description:
+      'Бесплатные веб-инструменты: генератор паролей, финансовые трекеры, калькуляторы, работа с текстом и другие.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'yumzhakov.ru/projects/daniilprojects',
+        url: 'projects/daniilprojects/',
+      },
+    ],
   },
   {
     id: 'dlab',
@@ -19,10 +26,73 @@ export const projects = [
     badge: 'Сайт',
     title: 'Лаборатория разработки «DLab»',
     site: 'yumzhakov.ru/projects/dlab',
-    url: 'https://yumzhakov.ru/projects/dlab',
+    description:
+      'Приложения для macOS: Flow, NAnalit, EthernetSpeedTest, TimeScreenGame и Clean.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'yumzhakov.ru/projects/dlab',
+        url: 'projects/dlab/',
+      },
+    ],
   },
-  ...Array.from({ length: 6 }, (_, index) => ({
-    id: `slot-${index + 3}`,
+  {
+    id: 'prism',
+    status: 'live',
+    monogram: 'PR',
+    badge: 'Сайт',
+    title: 'Экосистема «Prism»',
+    site: 'prism.net.ru',
+    description:
+      'Экосистема проектов Prism: приложения, инструменты и плагин для Hermes Agent.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'prism.net.ru',
+        url: 'https://prism.net.ru',
+      },
+      {
+        label: 'Копия на yumzhakov.ru',
+        text: 'yumzhakov.ru/projects/prism',
+        url: 'projects/prism/',
+      },
+    ],
+  },
+  {
+    id: 'prism-agent',
+    status: 'live',
+    monogram: 'PA',
+    badge: 'Программа',
+    title: 'Prism Agent',
+    site: 'prism-agent.ru · сайт не создан',
+    description:
+      'ИИ-агент для macOS: пять режимов, работа с файлами и документами, подтверждения перед действиями. Домен prism-agent.ru есть, но сайта на нём пока нет — сайт не создан; установка и описание в GitHub-репозитории.',
+    links: [
+      {
+        label: 'GitHub',
+        text: 'github.com/YumDaniil/prism-agent',
+        url: 'https://github.com/YumDaniil/prism-agent',
+      },
+    ],
+  },
+  {
+    id: 'blackusa',
+    status: 'live',
+    monogram: 'BU',
+    badge: 'Игра',
+    title: 'BlackUSA',
+    site: 'yumzhakov.ru/projects/blackusa',
+    description: 'Прототип игры, основанный на игре BlackRussia.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'yumzhakov.ru/projects/blackusa',
+        url: 'projects/blackusa/',
+      },
+    ],
+  },
+  ...Array.from({ length: 3 }, (_, index) => ({
+    id: `slot-${index + 6}`,
     status: 'soon',
     monogram: '+',
     badge: 'Скоро',

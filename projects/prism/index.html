@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101112">
+  <meta name="description" content="Prism: От идеи до работающего продукта.">
+  <title>Prism — От идеи до работающего продукта</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./project-modal.css">
+  <link rel="stylesheet" href="./contacts.css">
+  <link rel="stylesheet" href="./youtube.css">
+  <link rel="stylesheet" href="./hero-download.css">
+  <script src="./site.js" defer></script>
+  <script src="./project-modal.js" defer></script>
+  <script src="./contacts.js" defer></script>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114206908', 'ym');
+
+      ym(114206908, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/114206908" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <div id="page-progress" aria-hidden="true">
+    <span class="page-progress__fill"></span>
+  </div>
+
+  <canvas class="motion-world" id="prism-scene" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#hero" aria-label="Prism — на главную">
+      <svg class="brand__mark" viewBox="0 0 40 40" role="img" aria-labelledby="brand-mark-title">
+        <title id="brand-mark-title">Знак Prism</title>
+        <path d="M20 3.5 36.5 32H3.5L20 3.5Z" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="m20 3.5 5.3 28.5M20 3.5 14.7 32" fill="none" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+      <span class="brand__word">PRISM</span>
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Открыть меню">
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+      <span class="menu-toggle__line" aria-hidden="true"></span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+      <a class="site-nav__link" href="#idea">Идея</a>
+      <a class="site-nav__link" href="#projects">Проекты</a>
+      <a class="site-nav__link" href="#youtube">YouTube</a>
+      <a class="site-nav__link" href="#contacts">Контакты</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__copy" data-reveal>
+        <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span>Разработка технологий и продуктов</p>
+        <h1 class="hero__title" id="hero-title">От идеи<br><span class="hero__title-accent">до работающего</span><br>продукта.</h1>
+        <p class="hero__description">Prism — самостоятельная инициатива по разработке технологических продуктов. Важны техническая проработка и удобство готового решения.</p>
+        <div class="hero__actions">
+          <a class="hero-download" href="./downloads/Prism-Hub-macOS-10.0.zip" download>
+            <span class="hero-download__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" focusable="false"><path d="M10 3v9m-4-4 4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span class="hero-download__copy">
+              <strong>Скачать Prism Hub</strong>
+              <small>macOS · 3.0</small>
+            </span>
+          </a>
+          <a class="text-link text-link--primary" href="#idea">
+            <span>Почувствовать идею</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+          <a class="text-link text-link--quiet" href="#projects">Проекты Prism</a>
+        </div>
+      </div>
+
+      <figure class="hero__visual" data-reveal>
+        <svg class="prism-art" id="scroll-prism" viewBox="0 0 1000 760" role="img" aria-labelledby="prism-title prism-description" focusable="false">
+          <title id="prism-title">Свет проходит сквозь призму</title>
+          <desc id="prism-description">Абстрактная стеклянная призма преломляет тонкий луч, который расходится спектром в темноте.</desc>
+          <defs>
+            <linearGradient id="beam-spectrum" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f6f0df" stop-opacity=".2" />
+              <stop offset=".45" stop-color="#f6f0df" stop-opacity=".9" />
+              <stop offset=".7" stop-color="#b2d8d8" />
+              <stop offset="1" stop-color="#f0a7b8" stop-opacity=".65" />
+            </linearGradient>
+            <linearGradient id="prism-glass" x1=".18" y1=".1" x2=".84" y2=".92">
+              <stop offset="0" stop-color="#f8f5ea" stop-opacity=".13" />
+              <stop offset=".48" stop-color="#c6d7d2" stop-opacity=".035" />
+              <stop offset="1" stop-color="#d8a8ba" stop-opacity=".12" />
+            </linearGradient>
+            <linearGradient id="prism-edge" x1=".05" y1=".1" x2=".92" y2=".9">
+              <stop offset="0" stop-color="#f8f1dc" stop-opacity=".74" />
+              <stop offset=".46" stop-color="#b5d1d1" stop-opacity=".46" />
+              <stop offset="1" stop-color="#df9eb0" stop-opacity=".7" />
+            </linearGradient>
+            <radialGradient id="light-halo">
+              <stop offset="0" stop-color="#e4d8b8" stop-opacity=".16" />
+              <stop offset="1" stop-color="#e4d8b8" stop-opacity="0" />
+            </radialGradient>
+            <filter id="beam-glow" x="-30%" y="-100%" width="160%" height="300%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+
+          <g class="prism-art__field" data-parallax="0.12" aria-hidden="true">
+            <circle cx="505" cy="370" r="330" fill="url(#light-halo)" />
+            <path d="M76 615H925M128 576H873" fill="none" stroke="#e9e4d7" stroke-opacity=".1" stroke-width="1" />
+            <path d="M180 124v30m-15-15h30M832 542v24m-12-12h24" fill="none" stroke="#eee8d9" stroke-opacity=".34" stroke-width="1" />
+            <circle cx="180" cy="139" r="2" fill="#eee8d9" fill-opacity=".7" />
+            <circle cx="832" cy="554" r="2" fill="#eee8d9" fill-opacity=".7" />
+          </g>
+
+          <g class="prism-art__rays" data-parallax="0.2" aria-hidden="true">
+            <path d="M38 390 424 390" fill="none" stroke="#f1ead7" stroke-opacity=".22" stroke-width="13" filter="url(#beam-glow)" />
+            <path d="M38 390 424 390" fill="none" stroke="#f4efdf" stroke-opacity=".76" stroke-width="1.5" />
+            <path d="M574 390 930 262" fill="none" stroke="#eaa6b5" stroke-opacity=".28" stroke-width="1" />
+            <path d="M574 390 930 306" fill="none" stroke="#e9c49d" stroke-opacity=".36" stroke-width="1" />
+            <path d="M574 390 930 350" fill="none" stroke="#d9d9b5" stroke-opacity=".52" stroke-width="1" />
+            <path d="M574 390 930 394" fill="none" stroke="#a9c9c9" stroke-opacity=".7" stroke-width="1.2" />
+            <path d="M574 390 930 438" fill="none" stroke="#b2b2d0" stroke-opacity=".44" stroke-width="1" />
+            <path d="M574 390 930 482" fill="none" stroke="#d5a9c2" stroke-opacity=".35" stroke-width="1" />
+            <path id="beam-path" d="M38 390H424L574 390 930 394" fill="none" stroke="url(#beam-spectrum)" stroke-width="2" />
+          </g>
+
+          <g class="prism-art__object" data-parallax="0.08" aria-hidden="true">
+            <path d="M424 177 614 514 234 514 424 177Z" fill="url(#prism-glass)" stroke="url(#prism-edge)" stroke-width="1.5" />
+            <path d="M424 177 424 514M424 177 614 514M424 514 234 514" fill="none" stroke="#f2eee2" stroke-opacity=".28" stroke-width="1" />
+            <path d="M424 177 401 486 424 514" fill="none" stroke="#fff9e8" stroke-opacity=".18" stroke-width="1" />
+            <path d="M424 177 614 514 424 514" fill="#d9e0d9" fill-opacity=".025" />
+          </g>
+        </svg>
+        <figcaption class="hero__caption">
+          <span class="hero__caption-label"><span aria-hidden="true">01</span> Одна идея — множество граней</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="idea section" id="idea" aria-labelledby="idea-title">
+      <div class="section__index" data-reveal aria-hidden="true">01 <span></span> ПОДХОД</div>
+      <div class="idea__layout">
+        <h2 class="section__title idea__title" id="idea-title" data-reveal>От идеи<br><em>к продукту.</em></h2>
+        <div class="idea__text" data-reveal>
+          <p class="idea__lead">Prism развивается через разработку собственных технологических продуктов.</p>
+          <p>В работе важны техническая основа и удобство готового решения.</p>
+        </div>
+      </div>
+      <div class="idea__aside" data-reveal>
+        <span class="idea__aside-mark" aria-hidden="true">P</span>
+        <p>Серьёзная работа над идеей.<br>Внимание к готовому продукту.</p>
+      </div>
+    </section>
+
+    <section class="projects section" id="projects" aria-labelledby="projects-title">
+      <div class="section__index" data-reveal aria-hidden="true">02 <span></span> ПРОЕКТЫ</div>
+      <div class="projects__heading" data-reveal>
+        <h2 class="section__title" id="projects-title">Разные идеи.<br>Один Prism.</h2>
+      </div>
+      <article class="project-card" data-reveal aria-labelledby="project-compare-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>01</span> / ИНСТРУМЕНТ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-compare-title">Prism Site Compare</h3>
+          <p class="project-card__description">Сравнивайте снимки экранов и веб-страницы — рядом, в наложении или переключаясь между ними.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Снимки экрана</li>
+            <li>Веб-страницы</li>
+            <li>Три режима сравнения</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="compare" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="preview-a" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d7bd8c" stop-opacity=".34" />
+                <stop offset="1" stop-color="#a9c6c3" stop-opacity=".08" />
+              </linearGradient>
+              <linearGradient id="preview-b" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#a9c6c3" stop-opacity=".28" />
+                <stop offset="1" stop-color="#d89a88" stop-opacity=".1" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#e8c486" font-size="11" letter-spacing="2.2">PRISM / COMPARE</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+            <rect x="22" y="70" width="304" height="282" fill="#1a1b17" stroke="rgba(240,238,231,.14)" />
+            <rect x="354" y="70" width="304" height="282" fill="#1a1b17" stroke="rgba(240,238,231,.14)" />
+            <rect x="22" y="70" width="304" height="32" fill="rgba(240,238,231,.035)" />
+            <rect x="354" y="70" width="304" height="32" fill="rgba(240,238,231,.035)" />
+            <text x="38" y="91" fill="#a09f96" font-size="10" letter-spacing="1.8">ВАРИАНТ A</text>
+            <text x="370" y="91" fill="#a09f96" font-size="10" letter-spacing="1.8">ВАРИАНТ B</text>
+            <rect x="39" y="119" width="270" height="128" fill="url(#preview-a)" />
+            <path d="M39 226 112 168l51 37 55-62 91 88v16H39Z" fill="rgba(16,17,15,.48)" />
+            <circle cx="249" cy="151" r="15" fill="rgba(240,238,231,.3)" />
+            <path d="M39 266H252M39 284H286M39 302H212" stroke="rgba(240,238,231,.2)" stroke-width="3" />
+            <rect x="371" y="119" width="270" height="128" fill="url(#preview-b)" />
+            <path d="M371 225 446 183l55 29 55-72 85 78v29H371Z" fill="rgba(16,17,15,.48)" />
+            <circle cx="583" cy="151" r="15" fill="rgba(240,238,231,.3)" />
+            <path d="M371 266H585M371 284H624M371 302H552" stroke="rgba(240,238,231,.2)" stroke-width="3" />
+            <path d="M340 70V352" stroke="#e8c486" stroke-opacity=".75" />
+            <circle cx="340" cy="211" r="19" fill="#171815" stroke="#e8c486" stroke-opacity=".78" />
+            <path d="m336 205-6 6 6 6m8-12 6 6-6 6" fill="none" stroke="#f0eee7" stroke-opacity=".78" stroke-width="1.2" />
+            <text x="24" y="379" fill="#a09f96" font-size="9" letter-spacing="1.7">СРАВНЕНИЕ ДВУХ ВАРИАНТОВ</text>
+            <text x="656" y="379" text-anchor="end" fill="#a09f96" font-size="9" letter-spacing="1.7">01 — 02</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 01</span>
+      </article>
+
+      <article class="project-card project-card--reverse" data-reveal aria-labelledby="project-exif-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>02</span> / ИНСТРУМЕНТ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-exif-title">Prism Photo EXIF</h3>
+          <p class="project-card__description">Смотрите EXIF, GPS и служебные данные фотографии. Убирайте лишнее перед публикацией — оригинал остаётся нетронутым.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Просмотр EXIF и GPS</li>
+            <li>Очистка JPEG и PNG</li>
+            <li>Локально, без загрузки</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="exif" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="exif-sky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d7bd8c" stop-opacity=".34" />
+                <stop offset=".55" stop-color="#a9c6c3" stop-opacity=".14" />
+                <stop offset="1" stop-color="#d89a88" stop-opacity=".12" />
+              </linearGradient>
+              <linearGradient id="exif-horizon" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e8c486" stop-opacity=".2" />
+                <stop offset="1" stop-color="#10110f" stop-opacity=".7" />
+              </linearGradient>
+              <linearGradient id="exif-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1c18" />
+                <stop offset="1" stop-color="#121310" />
+              </linearGradient>
+            </defs>
+
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#e8c486" font-size="11" letter-spacing="2.2" font-family="Helvetica Neue, Arial, sans-serif">PRISM / PHOTO EXIF</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="304" height="282" fill="#1a1b17" stroke="rgba(240,238,231,.14)" />
+            <rect x="22" y="70" width="304" height="32" fill="rgba(240,238,231,.035)" />
+            <text x="38" y="91" fill="#a09f96" font-size="10" letter-spacing="1.8" font-family="Helvetica Neue, Arial, sans-serif">ФОТО</text>
+            <text x="310" y="91" text-anchor="end" fill="#e8c486" font-size="9" letter-spacing="1.4" font-family="Helvetica Neue, Arial, sans-serif">GPS</text>
+
+            <rect x="39" y="119" width="270" height="140" fill="url(#exif-sky)" />
+            <path d="M39 224 102 170l48 35 53-58 106 77v35H39Z" fill="rgba(16,17,15,.58)" />
+            <path d="M39 235 118 188l46 30 61-65 84 82v24H39Z" fill="url(#exif-horizon)" opacity=".8" />
+            <circle cx="252" cy="151" r="14" fill="rgba(240,238,231,.34)" />
+            <path d="M39 278H252M39 294H286M39 310H214" stroke="rgba(240,238,231,.22)" stroke-width="3" />
+            <path d="M39 259h270" stroke="#e8c486" stroke-opacity=".5" stroke-width="1" stroke-dasharray="3 6" />
+            <path d="M39 259h270" stroke="#e8c486" stroke-opacity=".22" stroke-width="7" stroke-dasharray="1 15" />
+            <path d="M48 128v-8m0 8h8M300 128v-8m0 8h-8M48 250v8m0-8h8M300 250v8m0-8h-8" stroke="#e8c486" stroke-opacity=".7" fill="none" stroke-width="1" />
+            <text x="39" y="338" fill="#e8c486" font-size="10" letter-spacing="1.4" font-family="Helvetica Neue, Arial, sans-serif">59.4370° N · 24.7536° E</text>
+
+            <rect x="354" y="70" width="304" height="282" fill="url(#exif-panel)" stroke="rgba(240,238,231,.14)" />
+            <rect x="354" y="70" width="304" height="32" fill="rgba(240,238,231,.035)" />
+            <text x="370" y="91" fill="#a09f96" font-size="10" letter-spacing="1.8" font-family="Helvetica Neue, Arial, sans-serif">EXIF / ДАННЫЕ</text>
+
+            <text x="370" y="128" fill="#a09f96" font-size="9" letter-spacing="1.4" font-family="Helvetica Neue, Arial, sans-serif">УСТРОЙСТВО</text>
+            <text x="370" y="146" fill="#f0eee7" font-size="15" font-family="Helvetica Neue, Arial, sans-serif">iPhone 18 Pro Max</text>
+            <path d="M370 160h272" stroke="rgba(240,238,231,.13)" />
+
+            <text x="370" y="185" fill="#a09f96" font-size="9" letter-spacing="1.4" font-family="Helvetica Neue, Arial, sans-serif">СНЯТО</text>
+            <text x="370" y="203" fill="#f0eee7" font-size="15" font-family="Helvetica Neue, Arial, sans-serif">1 января 2015 · 12:34</text>
+            <path d="M370 217h272" stroke="rgba(240,238,231,.13)" />
+
+            <text x="370" y="242" fill="#a09f96" font-size="9" letter-spacing="1.4" font-family="Helvetica Neue, Arial, sans-serif">ГЕОДАННЫЕ</text>
+            <text x="370" y="260" fill="#e8c486" font-size="15" font-family="Helvetica Neue, Arial, sans-serif">Таллин, Эстония</text>
+            <text x="370" y="279" fill="#a9c6c3" font-size="10" font-family="Helvetica Neue, Arial, sans-serif">Высота 20 м · 327°</text>
+            <path d="M370 293h272" stroke="rgba(240,238,231,.13)" />
+
+            <rect x="370" y="309" width="109" height="22" fill="rgba(232,196,134,.09)" stroke="rgba(232,196,134,.3)" />
+            <text x="381" y="324" fill="#e8c486" font-size="9" letter-spacing="1.1" font-family="Helvetica Neue, Arial, sans-serif">EXIF · GPS</text>
+            <rect x="487" y="309" width="155" height="22" fill="rgba(169,198,195,.07)" stroke="rgba(169,198,195,.2)" />
+            <text x="498" y="324" fill="#a9c6c3" font-size="9" letter-spacing="1.1" font-family="Helvetica Neue, Arial, sans-serif">ЛОКАЛЬНО</text>
+
+            <path d="M340 70V352" stroke="#e8c486" stroke-opacity=".6" />
+            <circle cx="340" cy="211" r="19" fill="#171815" stroke="#e8c486" stroke-opacity=".78" />
+            <path d="M340 201v20m-10-10h20" stroke="#f0eee7" stroke-opacity=".78" stroke-width="1.2" />
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 02</span>
+      </article>
+
+      <article class="project-card" data-reveal aria-labelledby="project-renew-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>03</span> / ТРЕКЕР</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-renew-title">Prism Renew</h3>
+          <p class="project-card__description">Держите подписки и автопродления под контролем. Смотрите реальную сумму списаний, количество оплаченных периодов и ближайшие платежи — в браузере или отдельным приложением для macOS и Windows.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Автопродление и разовые оплаты</li>
+            <li>Периоды оплаты и суммы</li>
+            <li>Приложения macOS и Windows</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="renew" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="renew-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+              <linearGradient id="renew-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e8c486" stop-opacity=".22" />
+                <stop offset="1" stop-color="#9bc5be" stop-opacity=".04" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#e8c486" font-size="11" letter-spacing="2.2">PRISM / RENEW</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="304" height="282" fill="url(#renew-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="42" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">СЕЙЧАС</text>
+            <text x="42" y="130" fill="#e8c486" font-size="10" letter-spacing="1.4">В МЕСЯЦ</text>
+            <text x="42" y="174" fill="#f0eee7" font-size="34" font-family="Georgia, serif">2 193 ₽</text>
+            <path d="M42 202H306" stroke="rgba(240,238,231,.14)" />
+            <rect x="42" y="222" width="52" height="74" fill="#e8c486" opacity=".82" />
+            <rect x="106" y="246" width="52" height="50" fill="#d89a88" opacity=".66" />
+            <rect x="170" y="235" width="52" height="61" fill="#a9c6c3" opacity=".62" />
+            <rect x="234" y="258" width="52" height="38" fill="#e8c486" opacity=".4" />
+            <path d="M42 314H306" stroke="rgba(240,238,231,.12)" />
+            <text x="42" y="334" fill="#a09f96" font-size="9" letter-spacing="1.2">7 ПОДПИСОК · 1 ОПЛАЧЕНО</text>
+
+            <rect x="354" y="70" width="304" height="282" fill="url(#renew-glow)" stroke="rgba(240,238,231,.14)" />
+            <text x="374" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">БЛИЖАЙШИЕ</text>
+            <circle cx="382" cy="124" r="8" fill="#e8c486" opacity=".8" />
+            <text x="400" y="128" fill="#f0eee7" font-size="10">Яндекс Плюс</text>
+            <text x="626" y="128" text-anchor="end" fill="#e8c486" font-size="10">399 ₽</text>
+            <path d="M374 142H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="170" r="8" fill="#a9c6c3" opacity=".8" />
+            <text x="400" y="174" fill="#f0eee7" font-size="10">Figma</text>
+            <text x="626" y="174" text-anchor="end" fill="#a09f96" font-size="10">за 2 месяца</text>
+            <path d="M374 188H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="216" r="8" fill="#d89a88" opacity=".8" />
+            <text x="400" y="220" fill="#f0eee7" font-size="10">Notion Plus</text>
+            <text x="626" y="220" text-anchor="end" fill="#e8c486" font-size="10">960 ₽</text>
+            <path d="M374 234H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="262" r="8" fill="#b9a7d0" opacity=".7" />
+            <text x="400" y="266" fill="#f0eee7" font-size="10">Практикум</text>
+            <text x="626" y="266" text-anchor="end" fill="#a9c6c3" font-size="9">ОПЛАЧЕНО</text>
+            <rect x="374" y="292" width="264" height="30" fill="rgba(232,196,134,.06)" stroke="rgba(232,196,134,.22)" />
+            <text x="386" y="311" fill="#e8c486" font-size="9" letter-spacing="1">БЕЗ ОБЛАКА · ТОЛЬКО ЛОКАЛЬНО</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 03</span>
+      </article>
+
+      <article class="project-card project-card--reverse" data-reveal aria-labelledby="project-tidy-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>04</span> / ФАЙЛЫ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Beta</span>
+          </div>
+          <h3 class="project-card__title" id="project-tidy-title">Prism Tidy</h3>
+          <p class="project-card__description">Разложите завалы файлов по папкам на macOS и Windows. Prism Tidy предлагает план и ждёт подтверждения — ничего не удаляется автоматически.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Порядок в «Загрузках»</li>
+            <li>Предложения по папкам</li>
+            <li>Приложения macOS и Windows</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="tidy" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="tidy-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+              <linearGradient id="tidy-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e8c486" stop-opacity=".16" />
+                <stop offset="1" stop-color="#a9c6c3" stop-opacity=".04" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#e8c486" font-size="11" letter-spacing="2.2">PRISM / TIDY</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="304" height="282" fill="url(#tidy-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="42" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">ЗАГРУЗКИ</text>
+            <text x="42" y="130" fill="#e8c486" font-size="10" letter-spacing="1.4">ФАЙЛОВ</text>
+            <text x="42" y="174" fill="#f0eee7" font-size="36" font-family="Georgia, serif">200</text>
+            <path d="M42 202H306" stroke="rgba(240,238,231,.14)" />
+            <rect x="42" y="222" width="264" height="24" fill="rgba(232,196,134,.08)" />
+            <text x="52" y="238" fill="#e8c486" font-size="9">Презентации · 48</text>
+            <rect x="42" y="254" width="264" height="24" fill="rgba(169,198,195,.06)" />
+            <text x="52" y="270" fill="#a9c6c3" font-size="9">Документы · 36</text>
+            <rect x="42" y="286" width="264" height="24" fill="rgba(216,154,136,.06)" />
+            <text x="52" y="302" fill="#d89a88" font-size="9">Установщики · 19</text>
+            <text x="42" y="334" fill="#a09f96" font-size="9" letter-spacing="1.2">БЕЗ УДАЛЕНИЯ · ТОЛЬКО ПРЕДЛОЖЕНИЯ</text>
+
+            <rect x="354" y="70" width="304" height="282" fill="url(#tidy-glow)" stroke="rgba(240,238,231,.14)" />
+            <text x="374" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">ПЛАН</text>
+            <text x="374" y="128" fill="#f0eee7" font-size="11">Разложить по папкам</text>
+            <circle cx="382" cy="158" r="8" fill="#e8c486" opacity=".8" />
+            <text x="400" y="162" fill="#f0eee7" font-size="10">Презентации</text>
+            <text x="626" y="162" text-anchor="end" fill="#e8c486" font-size="9">48</text>
+            <path d="M374 176H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="204" r="8" fill="#a9c6c3" opacity=".8" />
+            <text x="400" y="208" fill="#f0eee7" font-size="10">Документы</text>
+            <text x="626" y="208" text-anchor="end" fill="#a9c6c3" font-size="9">36</text>
+            <path d="M374 222H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="250" r="8" fill="#d89a88" opacity=".8" />
+            <text x="400" y="254" fill="#f0eee7" font-size="10">Установщики</text>
+            <text x="626" y="254" text-anchor="end" fill="#d89a88" font-size="9">19</text>
+            <path d="M374 270H638" stroke="rgba(240,238,231,.1)" />
+            <rect x="374" y="292" width="264" height="30" fill="rgba(232,196,134,.07)" stroke="rgba(232,196,134,.28)" />
+            <text x="386" y="311" fill="#e8c486" font-size="9" letter-spacing="1">ПОДТВЕРДИТЬ ПЕРЕД ДЕЙСТВИЕМ</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 04</span>
+      </article>
+      <article class="project-card" data-reveal aria-labelledby="project-preflight-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>05</span> / ПРОВЕРКА</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Прототип</span>
+          </div>
+          <h3 class="project-card__title" id="project-preflight-title">Prism Preflight</h3>
+          <p class="project-card__description">Предсдачная проверка сайта до 20 страниц: битые ссылки, SSL, security-заголовки, мобильный скриншот, вес страниц. Отчёт с брендом агентства.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Обход до 20 страниц</li>
+            <li>SSL, security-заголовки, битые ссылки</li>
+            <li>Мобильный скриншот, вес страницы</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="preflight" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="preflight-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+              <linearGradient id="preflight-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#e8c486" stop-opacity=".16" />
+                <stop offset="1" stop-color="#a9c6c3" stop-opacity=".04" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#e8c486" font-size="11" letter-spacing="2.2">PRISM / PREFLIGHT</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="304" height="282" fill="url(#preflight-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="42" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">ПРОВЕРКА</text>
+            <text x="42" y="130" fill="#e8c486" font-size="10" letter-spacing="1.4">САЙТА</text>
+            <text x="42" y="174" fill="#f0eee7" font-size="36" font-family="Georgia, serif">20</text>
+            <path d="M42 202H306" stroke="rgba(240,238,231,.14)" />
+            <rect x="42" y="222" width="264" height="24" fill="rgba(232,196,134,.08)" />
+            <text x="52" y="238" fill="#e8c486" font-size="9">SSL · Заголовки</text>
+            <rect x="42" y="254" width="264" height="24" fill="rgba(169,198,195,.06)" />
+            <text x="52" y="270" fill="#a9c6c3" font-size="9">Битые ссылки · 40</text>
+            <rect x="42" y="286" width="264" height="24" fill="rgba(216,154,136,.06)" />
+            <text x="52" y="302" fill="#d89a88" font-size="9">Мобильный снимок</text>
+            <text x="42" y="334" fill="#a09f96" font-size="9" letter-spacing="1.2">ДО 20 СТРАНИЦ · ОТЧЁТ С БРЕНДОМ</text>
+
+            <rect x="354" y="70" width="304" height="282" fill="url(#preflight-glow)" stroke="rgba(240,238,231,.14)" />
+            <text x="374" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">ОТЧЁТ</text>
+            <text x="374" y="128" fill="#f0eee7" font-size="11">Оценка 72 / 100</text>
+            <circle cx="382" cy="158" r="8" fill="#e8c486" opacity=".8" />
+            <text x="400" y="162" fill="#f0eee7" font-size="10">SSL валиден</text>
+            <text x="626" y="162" text-anchor="end" fill="#e8c486" font-size="9">✓</text>
+            <path d="M374 176H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="204" r="8" fill="#a9c6c3" opacity=".8" />
+            <text x="400" y="208" fill="#f0eee7" font-size="10">Мобильный 390×844</text>
+            <text x="626" y="208" text-anchor="end" fill="#e8c486" font-size="9">✓</text>
+            <path d="M374 222H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="250" r="8" fill="#d89a88" opacity=".8" />
+            <text x="400" y="254" fill="#f0eee7" font-size="10">Битые ссылки: 3</text>
+            <text x="626" y="254" text-anchor="end" fill="#d89a88" font-size="9">⚠</text>
+            <path d="M374 270H638" stroke="rgba(240,238,231,.1)" />
+            <rect x="374" y="292" width="264" height="30" fill="rgba(232,196,134,.07)" stroke="rgba(232,196,134,.28)" />
+            <text x="386" y="311" fill="#e8c486" font-size="9" letter-spacing="1">JSON · CSV · PDF ЭКСПОРТ</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 05</span>
+      </article>
+      <article class="project-card project-card--reverse" data-reveal aria-labelledby="project-lanwatch-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>06</span> / СЕТЬ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-lanwatch-title">Prism LanWatch</h3>
+          <p class="project-card__description">Следите за устройствами в своей локальной сети. Prism LanWatch замечает новое подключение и сразу присылает системное уведомление — на macOS, на Windows или прямо в браузере.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Уведомления о новых устройствах</li>
+            <li>История подключений и отчёты</li>
+            <li>macOS, Windows и веб-версия</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="lanwatch" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="lanwatch-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+              <linearGradient id="lanwatch-glow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#a9c6c3" stop-opacity=".18" />
+                <stop offset="1" stop-color="#e8c486" stop-opacity=".04" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#a9c6c3" font-size="11" letter-spacing="2.2">PRISM / LANWATCH</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="304" height="282" fill="url(#lanwatch-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="42" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">УСТРОЙСТВ</text>
+            <text x="42" y="130" fill="#a9c6c3" font-size="10" letter-spacing="1.4">В СЕТИ</text>
+            <text x="42" y="174" fill="#f0eee7" font-size="36" font-family="Georgia, serif">12</text>
+            <path d="M42 202H306" stroke="rgba(240,238,231,.14)" />
+            <rect x="42" y="222" width="264" height="24" fill="rgba(232,196,134,.08)" />
+            <text x="52" y="238" fill="#e8c486" font-size="9">Телефон · 192.168.1.42</text>
+            <rect x="42" y="254" width="264" height="24" fill="rgba(169,198,195,.06)" />
+            <text x="52" y="270" fill="#a9c6c3" font-size="9">Ноутбук · 192.168.1.17</text>
+            <rect x="42" y="286" width="264" height="24" fill="rgba(216,154,136,.06)" />
+            <text x="52" y="302" fill="#d89a88" font-size="9">Телевизор · ушёл</text>
+            <text x="42" y="334" fill="#a09f96" font-size="9" letter-spacing="1.2">ЛОКАЛЬНАЯ СЕТЬ · БЕЗ ОБЛАКА</text>
+
+            <rect x="354" y="70" width="304" height="282" fill="url(#lanwatch-glow)" stroke="rgba(240,238,231,.14)" />
+            <text x="374" y="98" fill="#a09f96" font-size="9" letter-spacing="1.6">УВЕДОМЛЕНИЕ</text>
+            <text x="374" y="128" fill="#f0eee7" font-size="11">Новое устройство в сети</text>
+            <circle cx="382" cy="158" r="8" fill="#e8c486" opacity=".8" />
+            <text x="400" y="162" fill="#f0eee7" font-size="10">Телефон</text>
+            <text x="626" y="162" text-anchor="end" fill="#e8c486" font-size="9">новое</text>
+            <path d="M374 176H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="204" r="8" fill="#a9c6c3" opacity=".8" />
+            <text x="400" y="208" fill="#f0eee7" font-size="10">Ноутбук</text>
+            <text x="626" y="208" text-anchor="end" fill="#a9c6c3" font-size="9">знакомо</text>
+            <path d="M374 222H638" stroke="rgba(240,238,231,.1)" />
+            <circle cx="382" cy="250" r="8" fill="#d89a88" opacity=".8" />
+            <text x="400" y="254" fill="#f0eee7" font-size="10">Телевизор</text>
+            <text x="626" y="254" text-anchor="end" fill="#d89a88" font-size="9">ушёл</text>
+            <path d="M374 270H638" stroke="rgba(240,238,231,.1)" />
+            <rect x="374" y="292" width="264" height="30" fill="rgba(169,198,195,.07)" stroke="rgba(169,198,195,.28)" />
+            <text x="386" y="311" fill="#a9c6c3" font-size="9" letter-spacing="1">macOS · WINDOWS · ВЕБ</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 06</span>
+      </article>
+      <article class="project-card" data-reveal aria-labelledby="project-timeline-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>07</span> / ВРЕМЯ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-timeline-title">Prism Timeline</h3>
+          <p class="project-card__description">Приложение живёт в строке меню и в фоне записывает, сколько длился день с включённым экраном и какое приложение было открыто. День выглядит как карта по часам, неделя собирается в отдельный экран.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Дорожки по часам и линия «сейчас»</li>
+            <li>Неделя: ритм, переключения, самое частое</li>
+            <li>macOS и Windows, данные только локально</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="timeline" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="timeline-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#a9c6c3" font-size="11" letter-spacing="2.2">PRISM / TIMELINE</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="176" height="282" fill="url(#timeline-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="40" y="96" fill="#a09f96" font-size="9" letter-spacing="1.6">ВРЕМЯ НА ЭКРАНЕ</text>
+            <circle cx="110" cy="168" r="46" fill="none" stroke="rgba(240,238,231,.12)" stroke-width="7" />
+            <path d="M110 122a46 46 0 0 1 42 64" fill="none" stroke="#e8c486" stroke-width="7" stroke-linecap="round" />
+            <text x="110" y="172" text-anchor="middle" fill="#f0eee7" font-size="21" font-family="Georgia, serif">6:40</text>
+            <text x="110" y="188" text-anchor="middle" fill="#a09f96" font-size="8">с 9:12</text>
+            <path d="M40 232H180" stroke="rgba(240,238,231,.12)" />
+            <text x="40" y="256" fill="#a09f96" font-size="9" letter-spacing="1.4">ПРИЛОЖЕНИЙ</text>
+            <text x="40" y="286" fill="#f0eee7" font-size="26" font-family="Georgia, serif">12</text>
+            <text x="40" y="330" fill="#a09f96" font-size="8" letter-spacing="1.1">ЛОКАЛЬНО · БЕЗ ОБЛАКА</text>
+
+            <rect x="214" y="70" width="444" height="282" fill="url(#timeline-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="234" y="96" fill="#a09f96" font-size="9" letter-spacing="1.6">АКТИВНОСТЬ</text>
+            <text x="638" y="96" text-anchor="end" fill="#a09f96" font-size="8">сводка дня</text>
+            <text x="234" y="118" fill="#a09f96" font-size="7">09:00</text>
+            <text x="336" y="118" fill="#a09f96" font-size="7">13:00</text>
+            <text x="438" y="118" fill="#a09f96" font-size="7">17:00</text>
+            <text x="540" y="118" fill="#a09f96" font-size="7">21:00</text>
+            <path d="M234 128H638" stroke="rgba(240,238,231,.1)" />
+
+            <rect x="234" y="140" width="130" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="234" y="140" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="392" y="140" width="104" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="392" y="140" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="234" y="164" width="168" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="234" y="164" width="4" height="14" rx="2" fill="#9bc5be" />
+            <rect x="430" y="164" width="96" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="430" y="164" width="4" height="14" rx="2" fill="#9bc5be" />
+            <rect x="268" y="188" width="212" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="268" y="188" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="512" y="188" width="86" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="512" y="188" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="234" y="212" width="76" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="330" y="212" width="188" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="330" y="212" width="4" height="14" rx="2" fill="#9bc5be" />
+            <rect x="234" y="236" width="150" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="234" y="236" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="406" y="236" width="132" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="406" y="236" width="4" height="14" rx="2" fill="#9bc5be" />
+            <rect x="234" y="260" width="108" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="234" y="260" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="364" y="260" width="164" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="364" y="260" width="4" height="14" rx="2" fill="#e8d6ab" />
+            <rect x="234" y="284" width="196" height="14" rx="3" fill="#6f8a83" opacity=".8" />
+            <rect x="234" y="284" width="4" height="14" rx="2" fill="#9bc5be" />
+            <rect x="452" y="284" width="118" height="14" rx="3" fill="#c9ad7c" opacity=".85" />
+            <rect x="452" y="284" width="4" height="14" rx="2" fill="#e8d6ab" />
+
+            <path d="M498 128V318" stroke="#e8c486" stroke-width="1.4" opacity=".9" />
+            <circle cx="498" cy="128" r="3.4" fill="#e8c486" />
+            <text x="504" y="332" fill="#e8c486" font-size="8" letter-spacing="1.2">сейчас</text>
+            <text x="234" y="332" fill="#a09f96" font-size="8" letter-spacing="1.1">ДАННЫЕ НА ЭТОМ УСТРОЙСТВЕ</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 07</span>
+      </article>
+      <article class="project-card" data-reveal aria-labelledby="project-facet-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>08</span> / ПЛАГИН</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-facet-title">Prism Facet</h3>
+          <p class="project-card__description">Грань Prism для Hermes Agent. Подсказывает модели, когда ответ выиграет от таблицы, графика или плана — и молчит, когда уместнее короткий текст.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Ставится одной фразой в чате</li>
+            <li>Ничего не рисует сам</li>
+            <li>Открытый код, лицензия MIT</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="facet" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Как установить</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <defs>
+              <linearGradient id="facet-panel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1b1d17" />
+                <stop offset="1" stop-color="#11130f" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#a9c6c3" font-size="11" letter-spacing="2.2">PRISM / FACET</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="22" y="70" width="300" height="282" fill="url(#facet-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="42" y="96" fill="#a09f96" font-size="9" letter-spacing="1.6">БЕЗ ПЛАГИНА</text>
+            <text x="42" y="122" fill="#f0eee7" font-size="10">Что выбрать на выходные?</text>
+            <path d="M42 136H302" stroke="rgba(240,238,231,.1)" />
+            <text x="42" y="158" fill="#a09f96" font-size="8.5">Всё зависит сразу от нескольких</text>
+            <text x="42" y="174" fill="#a09f96" font-size="8.5">вещей, и лучше идти по порядку.</text>
+            <text x="42" y="190" fill="#a09f96" font-size="8.5">Сначала стоит определиться с</text>
+            <text x="42" y="206" fill="#a09f96" font-size="8.5">главным: нужен отдых, смена</text>
+            <text x="42" y="222" fill="#a09f96" font-size="8.5">обстановки или поездка по часам.</text>
+            <text x="42" y="238" fill="#a09f96" font-size="8.5">От этого зависит всё остальное.</text>
+            <text x="42" y="254" fill="#a09f96" font-size="8.5">Дальше имеет смысл смотреть на</text>
+            <text x="42" y="270" fill="#a09f96" font-size="8.5">транспорт и жильё, потому что</text>
+            <text x="42" y="286" fill="#a09f96" font-size="8.5">они сильнее всего влияют на график.</text>
+            <text x="42" y="330" fill="#7f7a70" font-size="8" letter-spacing="1.1">СПЛОШНОЙ ТЕКСТ</text>
+
+            <rect x="338" y="70" width="320" height="282" fill="url(#facet-panel)" stroke="rgba(240,238,231,.14)" />
+            <text x="358" y="96" fill="#a09f96" font-size="9" letter-spacing="1.6">С ПЛАГИНОМ</text>
+            <text x="358" y="122" fill="#f0eee7" font-size="10">Что выбрать на выходные?</text>
+            <path d="M358 136H638" stroke="rgba(240,238,231,.1)" />
+            <rect x="358" y="148" width="280" height="26" fill="#343a2c" stroke="rgba(240,238,231,.22)" />
+            <text x="368" y="165" fill="#f6e2ba" font-size="8.5">Вариант</text>
+            <text x="470" y="165" fill="#f6e2ba" font-size="8.5">Сильные стороны</text>
+            <text x="596" y="165" fill="#f6e2ba" font-size="8.5">Срок</text>
+            <rect x="358" y="174" width="280" height="24" fill="#2a2e24" stroke="rgba(240,238,231,.14)" />
+            <text x="368" y="190" fill="#eae7de" font-size="8.5">Ближний</text>
+            <text x="470" y="190" fill="#eae7de" font-size="8.5">Без дороги</text>
+            <text x="596" y="190" fill="#eae7de" font-size="8.5">1 день</text>
+            <rect x="358" y="198" width="280" height="24" fill="#262a1f" stroke="rgba(240,238,231,.14)" />
+            <text x="368" y="214" fill="#eae7de" font-size="8.5">Поездка</text>
+            <text x="470" y="214" fill="#eae7de" font-size="8.5">Смена обстановки</text>
+            <text x="596" y="214" fill="#eae7de" font-size="8.5">2 дня</text>
+            <rect x="358" y="222" width="280" height="24" fill="#2a2e24" stroke="rgba(240,238,231,.14)" />
+            <text x="368" y="238" fill="#eae7de" font-size="8.5">У воды</text>
+            <text x="470" y="238" fill="#eae7de" font-size="8.5">Тишина и воздух</text>
+            <text x="596" y="238" fill="#eae7de" font-size="8.5">2 дня</text>
+            <text x="358" y="270" fill="#9b968c" font-size="8">3 строки · 3 столбца</text>
+            <text x="358" y="330" fill="#e8c486" font-size="8" letter-spacing="1.1">КОРОТКО И ПО ТЕМЕ</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 08</span>
+      </article>
+      <article class="project-card" data-reveal aria-labelledby="project-xnote-title">
+        <div class="project-card__copy">
+          <div class="project-card__meta">
+            <span class="project-card__number"><span>09</span> / КАРТЫ</span>
+            <span class="project-card__status"><span class="project-card__status-dot" aria-hidden="true"></span>Доступен</span>
+          </div>
+          <h3 class="project-card__title" id="project-xnote-title">Prism XNote</h3>
+          <p class="project-card__description">Интеллект-карты для macOS. Темы с клавиатуры, несколько листов на одну карту, шесть цветовых гамм. Каждая карта — обычный файл на диске.</p>
+          <ul class="project-card__features" aria-label="Возможности проекта">
+            <li>Темы и подтемы с клавиатуры</li>
+            <li>Несколько листов на карту</li>
+            <li>Карты — файлы .xnote на диске</li>
+          </ul>
+          <button class="project-card__link project-card__open" type="button" data-project-open="xnote" aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+            <span>Карточка проекта</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+        <div class="project-card__visual" aria-hidden="true">
+          <svg class="project-preview" viewBox="0 0 680 400" focusable="false">
+            <rect x="1" y="1" width="678" height="398" fill="#141512" stroke="rgba(240,238,231,.24)" />
+            <path d="M1 49.5H679" stroke="rgba(240,238,231,.15)" />
+            <text x="25" y="32" fill="#a9c6c3" font-size="11" letter-spacing="2.2">PRISM / XNOTE</text>
+            <circle cx="635" cy="25" r="3" fill="#e8c486" opacity=".75" />
+            <circle cx="650" cy="25" r="3" fill="#a9c6c3" opacity=".65" />
+            <circle cx="665" cy="25" r="3" fill="#d89a88" opacity=".65" />
+
+            <rect x="40" y="110" width="600" height="230" rx="10" fill="#111410" stroke="rgba(240,238,231,.14)" />
+
+            <g stroke="#d4884a" stroke-width="1.5" opacity=".8">
+              <path d="M340 225 C 390 225, 410 170, 470 170" />
+              <path d="M340 225 C 390 225, 410 225, 470 225" />
+              <path d="M340 225 C 390 225, 410 280, 470 280" />
+            </g>
+            <g stroke="#5f8f88" stroke-width="1.5" opacity=".8">
+              <path d="M340 225 C 290 225, 270 170, 210 170" />
+              <path d="M340 225 C 290 225, 270 225, 210 225" />
+              <path d="M340 225 C 290 225, 270 280, 210 280" />
+            </g>
+
+            <rect x="288" y="208" width="104" height="34" rx="8" fill="#232720" stroke="rgba(232,196,134,.42)" />
+            <text x="340" y="230" text-anchor="middle" fill="#f3f0e7" font-size="14" font-family="Georgia, serif">Карта</text>
+
+            <rect x="470" y="138" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <rect x="480" y="120" width="34" height="16" rx="3" fill="rgba(232,196,134,.45)" />
+            <text x="513" y="158" text-anchor="middle" fill="#e8c486" font-size="10">Идея</text>
+
+            <rect x="470" y="210" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <text x="513" y="230" text-anchor="middle" fill="#e8c486" font-size="10">План</text>
+
+            <rect x="470" y="265" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <text x="513" y="285" text-anchor="middle" fill="#e8c486" font-size="10">Сроки</text>
+
+            <rect x="124" y="138" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <text x="167" y="158" text-anchor="middle" fill="#9bc5be" font-size="10">Заметки</text>
+
+            <rect x="124" y="210" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <text x="167" y="230" text-anchor="middle" fill="#9bc5be" font-size="10">Вопросы</text>
+
+            <rect x="124" y="265" width="86" height="30" rx="7" fill="#1b1e18" stroke="rgba(240,238,231,.16)" />
+            <text x="167" y="285" text-anchor="middle" fill="#9bc5be" font-size="10">Ссылки</text>
+          </svg>
+        </div>
+        <span class="project-card__coordinate" aria-hidden="true">PRISM / 09</span>
+      </article>
+    </section>
+
+    <section class="youtube section" id="youtube" aria-labelledby="youtube-title">
+      <div class="section__index" data-reveal aria-hidden="true">03 <span></span> ВИДЕО</div>
+      <div class="youtube__layout">
+        <div class="youtube__intro" data-reveal>
+          <p class="eyebrow">YouTube</p>
+          <h2 class="section__title youtube__title" id="youtube-title">Prism<br><em>в движении.</em></h2>
+          <p class="youtube__lead">Короткие ролики о том, как идея превращается в готовый продукт: разработка, демонстрации и разборы инструментов Prism.</p>
+        </div>
+
+        <a class="youtube-card" href="https://www.youtube.com/@prismnetru" target="_blank" rel="noopener noreferrer" data-reveal aria-label="Открыть YouTube-канал Prism">
+          <span class="youtube-card__play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="m9 6 9 6-9 6V6Z" fill="currentColor" /></svg>
+          </span>
+          <span class="youtube-card__copy">
+            <span class="youtube-card__label">Канал Prism</span>
+            <strong>@prismnetru</strong>
+            <span>Смотреть ролики на YouTube</span>
+          </span>
+          <span class="youtube-card__arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <!-- Дзен: текстовые материалы Prism на русской платформе.
+           Стоит в той же секции, что и YouTube, но отдельной карточкой:
+           это другой формат — читать, а не смотреть. -->
+      <a class="youtube-card youtube-card--dzen" href="https://dzen.ru/id/6ae394dda9ed440223985a81" target="_blank" rel="noopener noreferrer" data-reveal aria-label="Открыть канал Prism в Яндекс Дзене">
+        <span class="youtube-card__play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M6 4h9l3 3v13H6V4Zm2 5v2h8V9H8Zm0 4v2h8v-2H8Zm0 4v2h5v-2H8Z" fill="currentColor" /></svg>
+        </span>
+        <span class="youtube-card__copy">
+          <span class="youtube-card__label">Яндекс Дзен</span>
+          <strong>Канал Prism</strong>
+          <span>Читать посты о разработке и продуктах</span>
+        </span>
+        <span class="youtube-card__arrow" aria-hidden="true">↗</span>
+      </a>
+    </section>
+
+    <section class="contacts section" id="contacts" aria-labelledby="contacts-title">
+      <div class="section__index" data-reveal aria-hidden="true">04 <span></span> КОНТАКТЫ</div>
+      <div class="contacts__heading" data-reveal>
+        <p class="eyebrow">Контакты и обратная связь</p>
+        <h2 class="section__title contacts__title" id="contacts-title">Напишите<br><em>напрямую.</em></h2>
+      </div>
+      <div class="contacts__grid">
+        <article class="contact-card contact-card--general">
+          <div class="contact-card__head">
+            <span class="contact-card__label">Общая почта</span>
+          </div>
+          <div class="contact-card__email-row">
+            <a class="contact-card__email" href="mailto:hello@prism.net.ru">hello@prism.net.ru</a>
+            <button class="contact-help" type="button" data-contact-help aria-label="Пояснение к общей почте" aria-describedby="contact-help-tip" aria-controls="contact-help-tip" aria-expanded="false">?</button>
+            <div class="contact-tooltip" id="contact-help-tip" role="tooltip" hidden>
+              <p><strong>Можно писать с любым вопросом.</strong> На общую почту можно обратиться и за информацией, и за поддержкой — ответят.</p>
+              <p>Для вопросов по конкретной теме есть отдельные адреса: info@prism.net.ru — информация, support@prism.net.ru — поддержка.</p>
+            </div>
+          </div>
+          <p class="contact-card__description">Любой вопрос о Prism, проектах и приложениях.</p>
+          <p class="contact-card__footer">Общий адрес для обратной связи</p>
+        </article>
+
+        <article class="contact-card">
+          <div class="contact-card__head">
+            <span class="contact-card__label">Информация</span>
+          </div>
+          <a class="contact-card__email" href="mailto:info@prism.net.ru">info@prism.net.ru</a>
+          <p class="contact-card__description">Материалы, сотрудничество и вопросы о проектах.</p>
+          <p class="contact-card__footer">Для запросов по конкретной теме</p>
+        </article>
+
+        <article class="contact-card">
+          <div class="contact-card__head">
+            <span class="contact-card__label">Поддержка</span>
+          </div>
+          <a class="contact-card__email" href="mailto:support@prism.net.ru">support@prism.net.ru</a>
+          <p class="contact-card__description">Помощь с приложениями и сайтами Prism.</p>
+          <p class="contact-card__footer">Для обращений о работе продуктов</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="project-modal" id="project-modal" hidden>
+    <div class="project-modal__backdrop" data-project-close></div>
+    <section class="project-modal__panel" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description" tabindex="-1">
+      <button class="project-modal__close" type="button" data-project-close aria-label="Закрыть карточку проекта">
+        <span aria-hidden="true">×</span>
+      </button>
+      <div class="project-modal__meta">
+        <span class="project-modal__index" id="project-modal-index">01</span>
+        <span class="project-modal__kind" id="project-modal-kind">ИНСТРУМЕНТ</span>
+        <span class="project-modal__status"><span class="project-modal__status-dot" aria-hidden="true"></span><span id="project-modal-status">Доступен</span></span>
+      </div>
+      <h2 class="project-modal__title" id="project-modal-title">Prism Site Compare</h2>
+      <p class="project-modal__description" id="project-modal-description">—</p>
+      <ul class="project-modal__features" id="project-modal-features" aria-label="Возможности проекта"></ul>
+      <div class="project-modal__actions">
+        <a class="project-modal__site" id="project-modal-site" href="./projects/prism-site-compare/" target="_blank" rel="noopener noreferrer">
+          <span id="project-modal-site-label">Открыть сайт проекта</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+        <div class="project-modal__download">
+          <button class="project-modal__demo" id="project-modal-demo" type="button" aria-expanded="false" aria-controls="project-download-menu">
+            <span id="project-modal-demo-label">Скачать приложение</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 4v8m-4-4 4 4 4-4M5 16h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="project-download-menu" id="project-download-menu" role="menu" aria-label="Выберите способ установки" hidden>
+            <p class="project-download-menu__title">Установить</p>
+            <button type="button" role="menuitem" data-platform="macOS">
+              <span>macOS</span>
+              <small>zip · приложение</small>
+            </button>
+            <button type="button" role="menuitem" data-platform="Windows">
+              <span>Windows</span>
+              <small>zip · приложение</small>
+            </button>
+            <button type="button" role="menuitem" data-platform="web">
+              <span>Веб-версия</span>
+              <small>браузер</small>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="project-modal__install" id="project-modal-install" hidden>
+        <p class="project-modal__install-title">Установка в чате Hermes</p>
+        <p class="project-modal__install-lede">Скачивать архив не нужно. Напишите это сообщение в чат Hermes — он сам скачает плагин с GitHub, поставит и включит.</p>
+        <div class="project-modal__code">
+          <code id="project-modal-install-code">Установи плагин YumDaniil/prism-facet</code>
+          <button class="project-modal__copy" id="project-modal-install-copy" type="button">Скопировать</button>
+        </div>
+        <p class="project-modal__install-title">Или вручную в терминале</p>
+        <div class="project-modal__code project-modal__code--wide">
+          <code id="project-modal-install-shell">git clone https://github.com/YumDaniil/prism-facet.git "$HOME/.hermes/plugins/prism-facet"
+hermes plugins enable prism-facet</code>
+          <button class="project-modal__copy" id="project-modal-install-copy-shell" type="button">Скопировать</button>
+        </div>
+        <p class="project-modal__install-foot">Потом перезапустите Hermes. Нужен Hermes Agent 0.22.5 или новее. Код открыт, лицензия MIT.</p>
+      </div>
+      <p class="project-modal__note" id="project-modal-note" role="status" aria-live="polite">Демо-сборки пока не загружены.</p>
+    </section>
+  </div>
+
+  <footer class="site-footer" id="footer">
+    <a class="brand brand--footer" href="#hero" aria-label="Prism — в начало страницы">
+      <svg class="brand__mark" viewBox="0 0 40 40" role="img" aria-labelledby="footer-brand-mark-title">
+        <title id="footer-brand-mark-title">Знак Prism</title>
+        <path d="M20 3.5 36.5 32H3.5L20 3.5Z" fill="none" stroke="currentColor" stroke-width="1.4" />
+        <path d="m20 3.5 5.3 28.5M20 3.5 14.7 32" fill="none" stroke="currentColor" stroke-width="1.1" />
+      </svg>
+      <span class="brand__word">PRISM</span>
+    </a>
+    <p class="site-footer__note">Технологии и продукты</p>
+    <nav class="site-footer__nav" aria-label="Навигация в подвале">
+      <a href="#idea">Идея</a>
+      <a href="#projects">Проекты</a>
+      <a href="#youtube">YouTube</a>
+      <a href="#contacts">Контакты</a>
+      <a href="#hero">В начало <span aria-hidden="true">↑</span></a>
+    </nav>
+    <p class="site-footer__signature">От идеи до работающего продукта.</p>
+  </footer>
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Вернуться к началу страницы" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+</body>
+</html>

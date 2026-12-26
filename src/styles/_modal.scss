@@ -88,6 +88,17 @@
   letter-spacing: -0.01em;
 }
 
+.modal__desc {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.modal__desc[hidden] {
+  display: none;
+}
+
 .modal__row {
   margin-top: clamp(20px, 3vh, 26px);
   padding-top: clamp(16px, 2.4vh, 20px);

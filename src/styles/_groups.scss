@@ -1,0 +1,90 @@
+// Разделы под главной сеткой: «Проекты Prism», «Проекты DLab Hub», «Проекты DaniilProjects».
+
+.group {
+  position: relative;
+  padding: 0 clamp(22px, 5vw, 80px) clamp(64px, 9vh, 110px);
+}
+
+.group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 28px;
+  margin-bottom: clamp(22px, 3.5vh, 36px);
+}
+
+.group__heading {
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+.group__hint {
+  color: var(--dim);
+  font-size: 0.86rem;
+}
+
+.group__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+}
+
+/* ---------- Карточка раздела ---------- */
+
+.card--group {
+  cursor: default;
+}
+
+.card__desc {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.card__note {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.card__links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.card__link {
+  display: block;
+  max-width: 100%;
+  padding-bottom: 2px;
+  border-bottom: 1px dashed rgba(159, 176, 255, 0.35);
+  color: #a9bcff;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.card__link:hover {
+  color: #d3ddff;
+  border-color: rgba(211, 221, 255, 0.7);
+}
+
+.card__link--download {
+  color: #7fe3ff;
+  border-color: rgba(72, 214, 255, 0.35);
+}
+
+.card__link--download:hover {
+  color: #c3f2ff;
+  border-color: rgba(195, 242, 255, 0.7);
+}

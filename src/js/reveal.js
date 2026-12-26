@@ -1,6 +1,8 @@
 // Появление карточек при прокрутке — с задержкой по порядку.
 export function initReveal() {
-  const items = Array.from(document.querySelectorAll('[data-reveal], [data-projects-grid] .card'));
+  const items = Array.from(
+    document.querySelectorAll('[data-reveal], [data-projects-grid] .card, [data-groups] .card'),
+  );
   if (!items.length) return;
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -2,24 +2,64 @@ import { projects } from '../data/projects.js';
 
 const CLOSE_ANIMATION_MS = 280;
 
+const LINK_ARROW = `
+  <svg class="modal__link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 17 17 7" />
+    <path d="M8 7h9v9" />
+  </svg>`;
+
 export function initProjectModal() {
   const modal = document.querySelector('[data-modal]');
   if (!modal) return;
 
   const windowEl = modal.querySelector('.modal__window');
   const titleEl = modal.querySelector('[data-modal-title]');
-  const linkEl = modal.querySelector('[data-modal-link]');
-  const urlEl = modal.querySelector('[data-modal-url]');
+  const descEl = modal.querySelector('[data-modal-desc]');
+  const linksEl = modal.querySelector('[data-modal-links]');
   const closeButton = modal.querySelector('.modal__close');
 
   let lastFocused = null;
   let closeTimer = 0;
 
+  const renderLinks = (links) => {
+    linksEl.textContent = '';
+
+    links.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'modal__row';
+
+      const label = document.createElement('span');
+      label.className = 'modal__label';
+      label.textContent = item.label || 'Ссылка';
+
+      const link = document.createElement('a');
+      link.className = 'modal__link';
+      link.href = item.url;
+      if (/^https?:\/\//.test(item.url)) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+
+      const text = document.createElement('span');
+      text.textContent = item.text || item.url;
+      link.appendChild(text);
+      link.insertAdjacentHTML('beforeend', LINK_ARROW);
+
+      row.append(label, link);
+      linksEl.appendChild(row);
+    });
+  };
+
   const open = (project, trigger) => {
     lastFocused = trigger || document.activeElement;
     titleEl.textContent = project.title;
-    linkEl.href = project.url;
-    urlEl.textContent = project.site;
+
+    if (descEl) {
+      descEl.textContent = project.description || '';
+      descEl.hidden = !project.description;
+    }
+
+    renderLinks(project.links || []);
 
     window.clearTimeout(closeTimer);
     modal.hidden = false;

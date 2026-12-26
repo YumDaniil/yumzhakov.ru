@@ -3,6 +3,7 @@ import './styles/main.scss';
 import { initStars } from './js/stars.js';
 import { initTypewriter } from './js/typewriter.js';
 import { renderProjects } from './js/cards.js';
+import { renderGroups } from './js/groups.js';
 import { initProjectModal } from './js/modal.js';
 import { initReveal } from './js/reveal.js';
 import { initTilt } from './js/tilt.js';
@@ -11,6 +12,7 @@ function boot() {
   initStars();
   initTypewriter();
   renderProjects();
+  renderGroups();
   initProjectModal();
   initReveal();
   initTilt();
