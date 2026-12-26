@@ -1,5 +1,5 @@
 // Счётчик проектов на обложке.
-// Считается из данных: основные проекты + лаборатории/экосистемы + их проекты.
+// Считается из данных: живые карточки главной плюс все карточки трёх разделов.
 import { projects } from '../data/projects.js';
 import { groups } from '../data/groups.js';
 
@@ -8,13 +8,11 @@ export function renderStats() {
   const labs = live.filter(
     (project) => project.kind === 'lab' || project.kind === 'ecosystem',
   ).length;
-  const main = live.length - labs;
   const theirProjects = groups.reduce((total, group) => total + group.items.length, 0);
 
   const values = {
-    total: labs + main + theirProjects,
+    total: live.length + theirProjects,
     labs,
-    main,
   };
 
   document.querySelectorAll('[data-stat]').forEach((el) => {

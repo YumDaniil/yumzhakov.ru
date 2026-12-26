@@ -96,7 +96,25 @@ export const projects = [
       },
     ],
   },
-  ...Array.from({ length: 3 }, (_, index) => ({
+  {
+    id: 'byok-dock',
+    status: 'live',
+    kind: 'project',
+    monogram: 'BD',
+    badge: 'Сервис',
+    title: 'BYOK Dock',
+    site: 'github.com/YumDaniil/byok-dock',
+    description:
+      'Сервис для управления API-ключами и использования BYOK-функций: локальный шлюз с ключами разных провайдеров и OpenAI-совместимым API.',
+    links: [
+      {
+        label: 'GitHub',
+        text: 'github.com/YumDaniil/byok-dock',
+        url: 'https://github.com/YumDaniil/byok-dock',
+      },
+    ],
+  },
+  ...Array.from({ length: 2 }, (_, index) => ({
     id: `slot-${index + 6}`,
     status: 'soon',
     monogram: '+',
