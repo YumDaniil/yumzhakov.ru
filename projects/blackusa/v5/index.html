@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlackUSA v5 — прототип</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ======================= HUD ======================= -->
+<div id="hud" class="hidden">
+  <div id="minimapWrap">
+    <canvas id="minimap" width="460" height="460"></canvas>
+    <div id="minimapN">С</div>
+  </div>
+
+  <button id="tabletBtn" title="Планшет (Tab)" aria-label="Планшет">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4.6" y="2.4" width="14.8" height="19.2" rx="2.8"></rect>
+      <line x1="10.2" y1="18.5" x2="13.8" y2="18.5"></line>
+      <path d="M8.6 5.6h6.8" opacity=".55"></path>
+    </svg>
+  </button>
+
+  <canvas id="speedo" width="440" height="440" class="hidden"></canvas>
+
+  <div id="hint" class="hint hidden"></div>
+  <div id="toast"></div>
+  <div id="keyHelp">
+    <span><b>WASD</b> идти / ехать</span><span><b>Пробел</b> ручник</span><span><b>E</b> сесть / выйти</span><span><b>Tab</b> планшет</span><span><b>H</b> сигнал</span><span><b>M</b> звук</span>
+  </div>
+</div>
+
+<!-- ======================= ПЛАНШЕТ ======================= -->
+<div id="tablet" class="hidden">
+  <div id="tabletBackdrop"></div>
+  <div id="tabletFrame">
+    <div id="tabletTop">
+      <span id="tabClock">--:--</span>
+      <span id="tabTitle">BlackUSA</span>
+      <span id="tabBattery">▮▮▮ 86%</span>
+    </div>
+
+    <!-- главный экран -->
+    <div id="tabHome" class="tabScreen">
+      <button id="openCars" class="tabTile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.6 11.4l1.5-4.1A1.7 1.7 0 0 1 7.7 6.2h8.6a1.7 1.7 0 0 1 1.6 1.1l1.5 4.1"></path>
+          <path d="M3.8 11.4h16.4a.9.9 0 0 1 .9.9v4.4h-2.3M5.2 16.7H2.9v-4.4a.9.9 0 0 1 .9-.9"></path>
+          <circle cx="7.4" cy="16.7" r="1.7"></circle>
+          <circle cx="16.6" cy="16.7" r="1.7"></circle>
+          <path d="M9.1 16.7h5.8"></path>
+        </svg>
+        <span>Автомобили</span>
+      </button>
+      <div class="tabDate" id="tabDate"></div>
+    </div>
+
+    <!-- меню автомобилей -->
+    <div id="tabCars" class="tabScreen hidden">
+      <div class="tabHead">
+        <button id="carsBack" class="tabBtn">← Назад</button>
+        <h2>Автомобили</h2>
+        <button id="tabletClose2" class="tabBtn tabBtnClose">✕</button>
+      </div>
+      <div class="tabBody">
+        <div id="catalogWrap">
+          <div id="classTabs"></div>
+          <div id="catalogGrid"></div>
+        </div>
+        <div id="serverWrap">
+          <h3>На сервере <span id="serverCount">0</span></h3>
+          <div id="serverList"></div>
+        </div>
+      </div>
+    </div>
+
+    <button id="tabletClose" class="tabClose" title="Закрыть (Esc)">✕</button>
+  </div>
+</div>
+
+<!-- ======================= СТАРТ ======================= -->
+<div id="start">
+  <div class="startCard">
+    <h1><span>BLACK</span><b>USA</b></h1>
+    <p class="sub">прототип · графика v5 · свободная езда по городу</p>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>ходьба · газ и руль</span></div>
+      <div><kbd>Пробел</kbd><span>ручник</span></div>
+      <div><kbd>E</kbd><span>сесть в машину / выйти</span></div>
+      <div><kbd>Tab</kbd><span>планшет (автомобили)</span></div>
+      <div><kbd>Мышь</kbd><span>камера (клик — захват, Esc — отпустить)</span></div>
+      <div><kbd>Shift</kbd><span>бег</span> <kbd>H</kbd><span>сигнал</span> <kbd>M</kbd><span>звук</span></div>
+    </div>
+    <button id="playBtn">Играть</button>
+    <p class="note">Персонаж — Стас Ветров · 30 автомобилей · 3 класса · город, холмы и серпантин</p>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/carmodel.js"></script>
+<script src="js/car.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
