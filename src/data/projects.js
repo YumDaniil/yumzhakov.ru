@@ -5,12 +5,13 @@ export const projects = [
   {
     id: 'daniilprojects',
     status: 'live',
+    kind: 'lab',
     monogram: 'DP',
-    badge: 'Сайт',
+    badge: 'Лаборатория',
     title: 'Лаборатория разработки бесплатных проектов «DaniilProjects»',
     site: 'yumzhakov.ru/projects/daniilprojects',
     description:
-      'Бесплатные веб-инструменты: генератор паролей, финансовые трекеры, калькуляторы, работа с текстом и другие.',
+      'Лаборатория разработки бесплатных проектов. Бесплатные веб-инструменты: генератор паролей, финансовые трекеры, калькуляторы, работа с текстом и другие.',
     links: [
       {
         label: 'Сайт',
@@ -22,12 +23,13 @@ export const projects = [
   {
     id: 'dlab',
     status: 'live',
+    kind: 'lab',
     monogram: 'DL',
-    badge: 'Сайт',
+    badge: 'Лаборатория',
     title: 'Лаборатория разработки «DLab»',
     site: 'yumzhakov.ru/projects/dlab',
     description:
-      'Приложения для macOS: Flow, NAnalit, EthernetSpeedTest, TimeScreenGame и Clean.',
+      'Лаборатория разработки macOS проектов. Приложения для macOS: Flow, NAnalit, EthernetSpeedTest, TimeScreenGame и Clean.',
     links: [
       {
         label: 'Сайт',
@@ -39,8 +41,9 @@ export const projects = [
   {
     id: 'prism',
     status: 'live',
+    kind: 'ecosystem',
     monogram: 'PR',
-    badge: 'Сайт',
+    badge: 'Экосистема',
     title: 'Экосистема «Prism»',
     site: 'prism.net.ru',
     description:
@@ -61,6 +64,7 @@ export const projects = [
   {
     id: 'prism-agent',
     status: 'live',
+    kind: 'project',
     monogram: 'PA',
     badge: 'Программа',
     title: 'Prism Agent',
@@ -78,6 +82,7 @@ export const projects = [
   {
     id: 'blackusa',
     status: 'live',
+    kind: 'project',
     monogram: 'BU',
     badge: 'Игра',
     title: 'BlackUSA',

@@ -84,6 +84,52 @@
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.32s both;
 }
 
+/* Счётчик проектов — справа от заголовка на обложке */
+
+.hero__stats {
+  position: absolute;
+  top: 50%;
+  right: clamp(22px, 5vw, 80px);
+  display: grid;
+  gap: 12px;
+  min-width: 240px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(8, 10, 20, 0.5);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 26px 50px -38px rgba(0, 0, 0, 0.95);
+  transform: translateY(-50%);
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.44s both;
+}
+
+.hero__stats-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hero__stats-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+.hero__stats-value {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #dfe6ff;
+  text-shadow: 0 0 22px rgba(124, 140, 255, 0.45);
+}
+
 .scroll-hint {
   position: absolute;
   left: 50%;

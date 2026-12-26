@@ -5,6 +5,15 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .hero__stats {
+    position: static;
+    width: min(320px, 100%);
+    margin-top: 8px;
+    transform: none;
+  }
+}
+
 @media (max-width: 760px) {
   .hero {
     padding-top: clamp(88px, 18vh, 130px);

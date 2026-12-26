@@ -4,6 +4,7 @@ import { initStars } from './js/stars.js';
 import { initTypewriter } from './js/typewriter.js';
 import { renderProjects } from './js/cards.js';
 import { renderGroups } from './js/groups.js';
+import { renderStats } from './js/stats.js';
 import { initProjectModal } from './js/modal.js';
 import { initReveal } from './js/reveal.js';
 import { initTilt } from './js/tilt.js';
@@ -13,6 +14,7 @@ function boot() {
   initTypewriter();
   renderProjects();
   renderGroups();
+  renderStats();
   initProjectModal();
   initReveal();
   initTilt();
