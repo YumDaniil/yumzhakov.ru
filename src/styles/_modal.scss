@@ -99,6 +99,17 @@
   display: none;
 }
 
+.modal__note {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.modal__note[hidden] {
+  display: none;
+}
+
 .modal__row {
   margin-top: clamp(20px, 3vh, 26px);
   padding-top: clamp(16px, 2.4vh, 20px);

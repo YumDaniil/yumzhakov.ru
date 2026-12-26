@@ -1,6 +1,6 @@
 // Три раздела под главной сеткой проектов:
 // «Проекты Prism», «Проекты DLab Hub», «Проекты DaniilProjects».
-// Порядок разделов и карточек — как договорились.
+// Карточки разделов открывают окно проекта: title, description, note, links.
 
 const prism = 'https://prism.net.ru/projects/';
 const prismCopy = 'projects/prism/projects/';
@@ -9,10 +9,19 @@ const prismProject = (slug, data) => ({
   title: data.title,
   mono: data.mono,
   badge: data.badge,
-  desc: data.desc,
+  site: 'prism.net.ru',
+  description: data.desc,
   links: [
-    { text: `prism.net.ru/projects/${slug}/`, url: `${prism}${slug}/` },
-    { text: `yumzhakov.ru/projects/prism/projects/${slug}/`, url: `${prismCopy}${slug}/` },
+    {
+      label: 'Оригинал на prism.net.ru',
+      text: `prism.net.ru/projects/${slug}/`,
+      url: `${prism}${slug}/`,
+    },
+    {
+      label: 'Копия на yumzhakov.ru',
+      text: `yumzhakov.ru/projects/prism/projects/${slug}/`,
+      url: `${prismCopy}${slug}/`,
+    },
   ],
 });
 
@@ -20,10 +29,16 @@ const dlabApp = (data) => ({
   title: data.title,
   mono: data.mono,
   badge: 'macOS',
-  desc: data.desc,
+  site: `${data.file} · ${data.size}`,
+  description: data.desc,
   note: 'Сайта у проекта не было — только приложение для macOS.',
   links: [
-    { text: `Скачать ${data.file} · ${data.size}`, url: `projects/dlab/${data.file}`, download: true },
+    {
+      label: 'Скачать для macOS',
+      text: `${data.file} · ${data.size}`,
+      url: `projects/dlab/${data.file}`,
+      download: true,
+    },
   ],
 });
 
@@ -31,9 +46,11 @@ const daniilProject = (slug, data) => ({
   title: data.title,
   mono: data.mono,
   badge: 'Инструмент',
-  desc: data.desc,
+  site: 'yumzhakov.ru/projects/daniilprojects',
+  description: data.desc,
   links: [
     {
+      label: 'Копия на yumzhakov.ru',
       text: `yumzhakov.ru/projects/daniilprojects/${slug}/`,
       url: `projects/daniilprojects/${slug}/`,
     },
@@ -92,11 +109,21 @@ export const groups = [
         title: 'Prism Facet',
         mono: 'FT',
         badge: 'Плагин',
-        desc: 'Плагин для Hermes Agent: подсказывает модели, когда ответ выиграет от таблицы, графика, плана или чек-листа.',
+        site: 'github.com/YumDaniil/prism-facet',
+        description:
+          'Плагин для Hermes Agent: подсказывает модели, когда ответ выиграет от таблицы, графика, плана или чек-листа.',
         note: 'Скачай плагин Prism Facet с GitHub-репозитория или из папки prism-facet в репозитории yumzhakov.ru. Это два одинаковых источника: если один не отвечает — используй второй; если при скачивании будут ошибки — сверься со вторым источником.',
         links: [
-          { text: 'github.com/YumDaniil/prism-facet', url: 'https://github.com/YumDaniil/prism-facet' },
-          { text: 'yumzhakov.ru/projects/prism/projects/prism-facet/', url: 'projects/prism/projects/prism-facet/' },
+          {
+            label: 'GitHub — репозиторий плагина',
+            text: 'github.com/YumDaniil/prism-facet',
+            url: 'https://github.com/YumDaniil/prism-facet',
+          },
+          {
+            label: 'Копия на yumzhakov.ru',
+            text: 'yumzhakov.ru/projects/prism/projects/prism-facet/',
+            url: 'projects/prism/projects/prism-facet/',
+          },
         ],
       },
       prismProject('prism-xnote', {

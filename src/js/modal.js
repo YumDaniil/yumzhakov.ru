@@ -1,4 +1,10 @@
 import { projects } from '../data/projects.js';
+import { groups } from '../data/groups.js';
+
+const groupItems = new Map();
+for (const group of groups) {
+  group.items.forEach((item, index) => groupItems.set(`${group.id}:${index}`, item));
+}
 
 const CLOSE_ANIMATION_MS = 280;
 
@@ -15,6 +21,7 @@ export function initProjectModal() {
   const windowEl = modal.querySelector('.modal__window');
   const titleEl = modal.querySelector('[data-modal-title]');
   const descEl = modal.querySelector('[data-modal-desc]');
+  const noteEl = modal.querySelector('[data-modal-note]');
   const linksEl = modal.querySelector('[data-modal-links]');
   const closeButton = modal.querySelector('.modal__close');
 
@@ -39,6 +46,7 @@ export function initProjectModal() {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }
+      if (item.download) link.setAttribute('download', '');
 
       const text = document.createElement('span');
       text.textContent = item.text || item.url;
@@ -57,6 +65,11 @@ export function initProjectModal() {
     if (descEl) {
       descEl.textContent = project.description || '';
       descEl.hidden = !project.description;
+    }
+
+    if (noteEl) {
+      noteEl.textContent = project.note || '';
+      noteEl.hidden = !project.note;
     }
 
     renderLinks(project.links || []);
@@ -97,6 +110,13 @@ export function initProjectModal() {
     if (trigger) {
       const project = projects.find((item) => item.id === trigger.dataset.projectId);
       if (project) open(project, trigger);
+      return;
+    }
+
+    const groupTrigger = target.closest('[data-group-item]');
+    if (groupTrigger) {
+      const item = groupItems.get(groupTrigger.dataset.groupItem);
+      if (item) open(item, groupTrigger);
       return;
     }
 
