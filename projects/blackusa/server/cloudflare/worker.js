@@ -17,6 +17,8 @@ const MAX_CARS = 80;
 const ROOM_DEFAULT = 'gorod';
 // ключ для административного удаления игроков из комнаты: GET /kick?room=gorod&ids=2,3&key=...
 const KICK_KEY = 'busa-kick-7f3a9c2e';
+// 4-значный код служебной панели в планшете
+const ADMIN_CODE = '8632';
 const BAN_MINUTES = 15;   // на сколько минут закрывать вход выгнанному по имени
 
 export default {
@@ -100,7 +102,7 @@ export class Room {
       const pair = new WebSocketPair();
       const client = pair[0], server = pair[1];
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ id: 0, name: '', room: url.searchParams.get('room') || ROOM_DEFAULT, st: null, cars: [] });
+      server.serializeAttachment({ id: 0, name: '', g: 'm', room: url.searchParams.get('room') || ROOM_DEFAULT, st: null, cars: [], adm: 0 });
       this.stats.connections++;
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -167,7 +169,7 @@ export class Room {
     const nowT = Date.now();
     if (a.name) {
       const bannedUntil = await this.ctx.storage.get('ban:' + a.name);
-      if (bannedUntil && bannedUntil > nowT) {
+      if (bannedUntil && (bannedUntil < 0 || bannedUntil > nowT)) {
         sendJsonTo(ws, { t: 'error', m: 'banned' });
         try { ws.close(4003, 'banned'); } catch (e) {}
         return;
@@ -181,34 +183,37 @@ export class Room {
         const b2 = w.deserializeAttachment();
         if (!b2 || !b2.name) continue;
         const until2 = await this.ctx.storage.get('ban:' + b2.name);
-        if (until2 && until2 > nowT) {
+        if (until2 && (until2 < 0 || until2 > nowT)) {
           sendJsonTo(w, { t: 'error', m: 'banned' });
           try { w.close(4003, 'banned'); } catch (e) {}
         }
       }
     }
 
+    if (t === 'adm') { await this.handleAdm(ws, a, msg); return; }
+
     if (t === 'join') {
       if (!a.id) a.id = this.maxId() + 1;
       a.name = String(msg.name || 'Игрок').slice(0, 20);
+      a.g = msg.g === 'f' ? 'f' : 'm';
       const banUntil = await this.ctx.storage.get('ban:' + a.name);
-      if (banUntil && banUntil > Date.now()) {
+      if (banUntil && (banUntil < 0 || banUntil > Date.now())) {
         sendJsonTo(ws, { t: 'error', m: 'banned' });
         try { ws.close(4003, 'banned'); } catch (e) {}
         return;
       }
-      a.st = msg.st && typeof msg.st === 'object' ? { p: msg.st.p, a: msg.st.a, car: msg.st.car, d: msg.st.d ? 1 : undefined } : null;
+      a.st = msg.st && typeof msg.st === 'object' ? { p: msg.st.p, a: msg.st.a, car: msg.st.car, d: msg.st.d ? 1 : undefined, h: msg.st.h ? 1 : undefined } : null;
       this.setAtt(ws, a);
       const players = [], cars = [];
       for (const other of this.ctx.getWebSockets()) {
         if (other === ws) continue;
         const b = other.deserializeAttachment();
         if (!b || !b.id) continue;
-        players.push({ id: b.id, name: b.name, st: b.st });
+        players.push({ id: b.id, name: b.name, g: b.g || 'm', st: b.st });
         if (b.cars) for (const c of b.cars) cars.push({ n: c.n, o: b.id, c: c.c, st: c.st || null, l: c.l || 0 });
       }
       this.send(ws, { t: 'welcome', id: a.id, room: a.room, players: players, cars: cars });
-      this.broadcast({ t: 'join', id: a.id, name: a.name, st: a.st }, ws);
+      this.broadcast({ t: 'join', id: a.id, name: a.name, g: a.g, st: a.st }, ws);
       return;
     }
     if (!a.id) return;
@@ -216,6 +221,7 @@ export class Room {
     if (t === 'st') {
       a.st = { p: msg.p, a: msg.a };
       if (msg.d) a.st.d = 1;
+      if (msg.h) a.st.h = 1;
       if (msg.car && typeof msg.car === 'object') a.st.car = msg.car;
       this.setAtt(ws, a);
       this.broadcast({ t: 'st', id: a.id, st: a.st }, ws);
@@ -249,6 +255,138 @@ export class Room {
     } else if (t === 'ping') {
       this.send(ws, { t: 'pong', k: msg.k });
     }
+  }
+
+  /* ---------- служебная панель (админ) ---------- */
+  async handleAdm(ws, a, msg) {
+    if (!a.adm) {
+      if (msg.cmd === 'auth') {
+        if (String(msg.code) === ADMIN_CODE) {
+          a.adm = 1; this.setAtt(ws, a);
+          sendJsonTo(ws, { t: 'admOk' });
+          this.sendAdmPlayers(ws); this.sendAdmCars(ws); await this.sendAdmBans(ws);
+        } else sendJsonTo(ws, { t: 'admErr', m: 'code' });
+      } else sendJsonTo(ws, { t: 'admErr', m: 'auth' });
+      return;
+    }
+    const cmd = msg.cmd;
+    if (cmd === 'players') { this.sendAdmPlayers(ws); return; }
+    if (cmd === 'cars') { this.sendAdmCars(ws); return; }
+    if (cmd === 'bans') { await this.sendAdmBans(ws); return; }
+    if (cmd === 'kick') {
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (b && b.id === msg.id && w !== ws) { sendJsonTo(w, { t: 'error', m: 'kicked' }); try { w.close(4001, 'kicked'); } catch (e) {} }
+      }
+      this.sendAdmPlayers(ws);
+      return;
+    }
+    if (cmd === 'ban') {
+      let targetName = String(msg.name || '').trim().slice(0, 20);
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (b && b.id === msg.id && b.name) {
+          targetName = b.name;
+          if (w !== ws) { sendJsonTo(w, { t: 'error', m: 'banned' }); try { w.close(4003, 'banned'); } catch (e) {} }
+        }
+      }
+      if (targetName) await this.ctx.storage.put('ban:' + targetName, -1);
+      this.sendAdmPlayers(ws); await this.sendAdmBans(ws);
+      return;
+    }
+    if (cmd === 'banname') {
+      const nm = String(msg.name || '').trim().slice(0, 20);
+      if (!nm) return;
+      await this.ctx.storage.put('ban:' + nm, -1);
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (b && b.name === nm) { sendJsonTo(w, { t: 'error', m: 'banned' }); try { w.close(4003, 'banned'); } catch (e) {} }
+      }
+      await this.sendAdmBans(ws);
+      return;
+    }
+    if (cmd === 'unban') {
+      await this.ctx.storage.delete('ban:' + String(msg.name || '').slice(0, 20));
+      await this.sendAdmBans(ws);
+      return;
+    }
+    if (cmd === 'doors') {
+      let done = false;
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (!b || !b.cars) continue;
+        const car = b.cars.find((c) => c.n === msg.n);
+        if (!car) continue;
+        car.l = msg.l ? 1 : 0;
+        try { w.serializeAttachment(b); } catch (e) {}
+        const s = JSON.stringify({ t: 'doors', n: msg.n, l: car.l });
+        for (const w2 of this.ctx.getWebSockets()) { if (w2.readyState === 1) { try { w2.send(s); } catch (e) {} } }
+        done = true; break;
+      }
+      this.sendAdmCars(ws);
+      return;
+    }
+    if (cmd === 'rmv') {
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (!b || !b.cars) continue;
+        const idx = b.cars.findIndex((c) => c.n === msg.n);
+        if (idx < 0) continue;
+        b.cars.splice(idx, 1);
+        try { w.serializeAttachment(b); } catch (e) {}
+        const s = JSON.stringify({ t: 'rmv', n: msg.n });
+        for (const w2 of this.ctx.getWebSockets()) { if (w2.readyState === 1) { try { w2.send(s); } catch (e) {} } }
+        break;
+      }
+      this.sendAdmCars(ws);
+      return;
+    }
+    if (cmd === 'tpto') {
+      const p = Array.isArray(msg.p) ? msg.p : null;
+      if (!p) return;
+      for (const w of this.ctx.getWebSockets()) {
+        const b = w.deserializeAttachment();
+        if (b && b.id === msg.id && w !== ws) sendJsonTo(w, { t: 'tpto', p: p });
+      }
+      return;
+    }
+  }
+
+  sendAdmPlayers(ws) {
+    const list = [];
+    for (const w of this.ctx.getWebSockets()) {
+      const b = w.deserializeAttachment();
+      if (!b || !b.id) continue;
+      const st = b.st || {};
+      const p = st.p || [0, 0, 0, 0];
+      list.push({ id: b.id, name: b.name, g: b.g || 'm', drive: !!st.d, x: p[0], z: p[2], yaw: p[3], adm: !!b.adm });
+    }
+    list.sort((x, y) => x.id - y.id);
+    sendJsonTo(ws, { t: 'admPlayers', players: list });
+  }
+
+  sendAdmCars(ws) {
+    const list = [];
+    for (const w of this.ctx.getWebSockets()) {
+      const b = w.deserializeAttachment();
+      if (!b || !b.cars) continue;
+      for (const c of b.cars) {
+        list.push({ n: c.n, o: b.id, owner: b.name, id: c.c && c.c.id, l: c.l || 0, x: c.st ? c.st.x : null, z: c.st ? c.st.z : null });
+      }
+    }
+    list.sort((x, y) => x.n - y.n);
+    sendJsonTo(ws, { t: 'admCars', cars: list });
+  }
+
+  async sendAdmBans(ws) {
+    const list = [];
+    const all = await this.ctx.storage.list({ prefix: 'ban:' });
+    const now = Date.now();
+    for (const [k, v] of all) {
+      if (v && (v < 0 || v > now)) list.push({ name: k.slice(4), until: v });
+    }
+    list.sort((x, y) => x.name.localeCompare(y.name));
+    sendJsonTo(ws, { t: 'admBans', bans: list });
   }
 
   dropSocket(ws) {

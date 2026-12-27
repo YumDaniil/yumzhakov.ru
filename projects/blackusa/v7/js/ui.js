@@ -7,7 +7,8 @@
   var state = {
     game: null, tabletOpen: false, screen: 'home', classTab: 'low',
     servers: [], staticMap: null, toastTimer: null, hintText: '',
-    speedShown: 0, speedCar: 0, gear: 'N', mapScaleWorld: 1
+    speedShown: 0, speedCar: 0, gear: 'N', mapScaleWorld: 1,
+    admAuthed: false, admPlayers: [], admBans: [], admCars: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -333,12 +334,15 @@
 
   function setScreen(name) {
     state.screen = name;
-    el.tabHome.classList.toggle('hidden', name !== 'home');
-    el.tabCars.classList.toggle('hidden', name !== 'cars');
-    if (state.screen === 'home' && el.tabletClose) el.tabletClose.classList.remove('hidden');
-    if (state.screen === 'cars' && el.tabletClose) el.tabletClose.classList.add('hidden');
+    if (el.tabHome) el.tabHome.classList.toggle('hidden', name !== 'home');
+    if (el.tabCars) el.tabCars.classList.toggle('hidden', name !== 'cars');
+    if (el.tabCode) el.tabCode.classList.toggle('hidden', name !== 'code');
+    if (el.tabAdmin) el.tabAdmin.classList.toggle('hidden', name !== 'admin');
+    if (el.tabletClose) el.tabletClose.classList.toggle('hidden', name !== 'home');
     if (name === 'cars') { renderCatalog(); UI.setServers(state.game.getServerCars()); }
+    if (name === 'admin') UI.admRequest();
   }
+  UI.getScreen = function () { return state.screen; };
 
   UI.openTablet = function () {
     if (!el.tablet) return;
@@ -407,6 +411,118 @@
     el.serverList.innerHTML = html;
   };
 
+  /* ====================== служебная панель ====================== */
+  UI.setAdmAuthed = function (v) { state.admAuthed = !!v; };
+  UI.admRequest = function () { if (state.game && state.game.admRefresh) state.game.admRefresh(); };
+
+  function openAdminOrCode() {
+    if (state.admAuthed) { setScreen('admin'); return; }
+    setScreen('code');
+    if (el.codeErr) el.codeErr.textContent = '';
+    if (el.codeInput) { el.codeInput.value = ''; setTimeout(function () { try { el.codeInput.focus(); } catch (e) {} }, 40); }
+  }
+  function submitCode() {
+    if (!el.codeInput) return;
+    var code = String(el.codeInput.value || '').replace(/\D/g, '');
+    if (code.length !== 4) { el.codeErr.textContent = 'Нужно 4 цифры'; return; }
+    el.codeErr.textContent = 'Проверяем…';
+    state.game.admSubmit(code);
+  }
+  UI.admCodeResult = function (ok, reason) {
+    if (ok) {
+      state.admAuthed = true;
+      if (el.codeErr) el.codeErr.textContent = '';
+      setScreen('admin');
+      return;
+    }
+    if (el.codeErr) {
+      el.codeErr.textContent = reason === 'code' ? 'Неверный код' : (reason === 'offline' ? 'Нет связи с сервером' : 'Не удалось войти');
+    }
+  };
+
+  UI.admRenderPlayers = function (list) {
+    state.admPlayers = list || [];
+    if (!el.admPlayers) return;
+    if (el.admPlayerCount) el.admPlayerCount.textContent = state.admPlayers.length;
+    var myId = state.game.myNetId ? state.game.myNetId() : 0;
+    var html = '';
+    for (var i = 0; i < state.admPlayers.length; i++) {
+      var p = state.admPlayers[i];
+      var me = p.id === myId;
+      html += '<div class="admItem"><div class="admTop"><span>' + esc(p.name) +
+        (p.adm ? ' <b class="admTag">админ</b>' : '') + (me ? ' <b class="admTag me">вы</b>' : '') + '</span>' +
+        '<span class="admId">#' + p.id + (p.drive ? ' · за рулём' : '') + '</span></div>';
+      if (!me) {
+        html += '<div class="admBtns">' +
+          '<button class="srvBtn" data-adm="kick" data-id="' + p.id + '">Кик</button>' +
+          '<button class="srvBtn" data-adm="tpto" data-id="' + p.id + '">Его ко мне</button>' +
+          '<button class="srvBtn" data-adm="goto" data-id="' + p.id + '">Меня к нему</button>' +
+          '<button class="srvBtn warn" data-adm="ban" data-id="' + p.id + '" data-name="' + esc(p.name) + '">Бан навсегда</button>' +
+          '</div>';
+      }
+      html += '</div>';
+    }
+    el.admPlayers.innerHTML = html || '<div class="srvEmpty">В комнате никого нет</div>';
+  };
+
+  UI.admRenderBans = function (list) {
+    state.admBans = list || [];
+    if (!el.admBans) return;
+    if (el.admBanCount) el.admBanCount.textContent = state.admBans.length;
+    var html = '', now = Date.now();
+    for (var i = 0; i < state.admBans.length; i++) {
+      var b = state.admBans[i];
+      var left = b.until < 0 ? 'навсегда' : ('ещё ' + Math.max(1, Math.ceil((b.until - now) / 60000)) + ' мин');
+      html += '<div class="admItem"><div class="admTop"><span>' + esc(b.name) + '</span><span class="admId">' + left + '</span></div>' +
+        '<div class="admBtns"><button class="srvBtn open" data-adm="unban" data-name="' + esc(b.name) + '">Снять бан</button></div></div>';
+    }
+    el.admBans.innerHTML = html || '<div class="srvEmpty">Банов нет</div>';
+  };
+
+  UI.admRenderCars = function (list) {
+    state.admCars = list || [];
+    if (!el.admCars) return;
+    if (el.admCarCount) el.admCarCount.textContent = state.admCars.length;
+    var html = '';
+    for (var i = 0; i < state.admCars.length; i++) {
+      var c = state.admCars[i];
+      var spec = global.CAR_BY_ID && global.CAR_BY_ID[c.id];
+      html += '<div class="admItem"><div class="admTop"><span>' + esc(spec ? spec.name : c.id) + '</span>' +
+        '<span class="admId">#' + c.n + ' · двери ' + (c.l ? 'закрыты' : 'открыты') + '</span></div>' +
+        '<div class="admBtns"><span class="admId" style="margin-right:auto">владелец: ' + esc(c.owner || '?') + '</span>' +
+        '<button class="srvBtn ' + (c.l ? 'open' : 'lock') + '" data-adm="doors" data-n="' + c.n + '">' + (c.l ? 'Открыть двери' : 'Закрыть двери') + '</button>' +
+        '<button class="srvBtn warn" data-adm="rmv" data-n="' + c.n + '">Выгрузить</button>' +
+        '</div></div>';
+    }
+    el.admCars.innerHTML = html || '<div class="srvEmpty">Машин на сервере нет</div>';
+  };
+
+  UI.setAdmButtons = function (invis, fly) {
+    if (el.admInvis) {
+      el.admInvis.textContent = 'Невидимость: ' + (invis ? 'вкл' : 'выкл');
+      el.admInvis.classList.toggle('on', !!invis);
+    }
+    if (el.admFly) {
+      el.admFly.textContent = 'Полёт: ' + (fly ? 'вкл' : 'выкл');
+      el.admFly.classList.toggle('on', !!fly);
+    }
+  };
+
+  function onAdmListClick(e) {
+    var b = e.target.closest('[data-adm]');
+    if (!b) return;
+    var act = b.getAttribute('data-adm');
+    var id = parseInt(b.getAttribute('data-id') || '0', 10);
+    var n = parseInt(b.getAttribute('data-n') || '0', 10);
+    if (act === 'kick') state.game.admKick(id);
+    else if (act === 'ban') state.game.admBan(id, b.getAttribute('data-name'));
+    else if (act === 'tpto') state.game.admBringToMe(id);
+    else if (act === 'goto') state.game.admGoTo(id);
+    else if (act === 'unban') state.game.admUnban(b.getAttribute('data-name'));
+    else if (act === 'doors') state.game.admDoors(n);
+    else if (act === 'rmv') state.game.admRm(n);
+  }
+
   function bind() {
     el.tabletBtn.addEventListener('click', function () { UI.openTablet(); });
     el.openCars.addEventListener('click', function () { setScreen('cars'); });
@@ -414,6 +530,26 @@
     el.tabletClose.addEventListener('click', function () { UI.closeTablet(); });
     el.tabletClose2.addEventListener('click', function () { UI.closeTablet(); });
     el.tabletBackdrop.addEventListener('click', function () { UI.closeTablet(); });
+    if (el.admCorner) el.admCorner.addEventListener('click', openAdminOrCode);
+    if (el.codeBack) el.codeBack.addEventListener('click', function () { setScreen('home'); });
+    if (el.codeGo) el.codeGo.addEventListener('click', submitCode);
+    if (el.codeInput) el.codeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitCode(); } });
+    if (el.tabletClose3) el.tabletClose3.addEventListener('click', function () { UI.closeTablet(); });
+    if (el.tabletClose4) el.tabletClose4.addEventListener('click', function () { UI.closeTablet(); });
+    if (el.admBack) el.admBack.addEventListener('click', function () { setScreen('home'); });
+    if (el.admRefresh) el.admRefresh.addEventListener('click', function () { UI.admRequest(); });
+    if (el.admPlayers) el.admPlayers.addEventListener('click', onAdmListClick);
+    if (el.admBans) el.admBans.addEventListener('click', onAdmListClick);
+    if (el.admCars) el.admCars.addEventListener('click', onAdmListClick);
+    if (el.admBanBtn) el.admBanBtn.addEventListener('click', function () {
+      var nm = (el.admBanName && el.admBanName.value || '').trim();
+      if (!nm) { UI.toast('Введите имя для бана'); return; }
+      state.game.admBanName(nm);
+      el.admBanName.value = '';
+    });
+    if (el.admInvis) el.admInvis.addEventListener('click', function () { state.game.admToggleInvis(); });
+    if (el.admFly) el.admFly.addEventListener('click', function () { state.game.admToggleFly(); });
+    setInterval(function () { if (state.tabletOpen && state.screen === 'admin') UI.admRequest(); }, 2000);
 
     el.classTabs.addEventListener('click', function (e) {
       var b = e.target.closest('.classTab');
@@ -449,6 +585,14 @@
     el.classTabs = $('classTabs'); el.catalogGrid = $('catalogGrid');
     el.serverList = $('serverList'); el.serverCount = $('serverCount');
     el.tabClock = $('tabClock'); el.tabDate = $('tabDate'); el.tabBattery = $('tabBattery');
+    el.tabCode = $('tabCode'); el.tabAdmin = $('tabAdmin');
+    el.admCorner = $('admCorner'); el.codeBack = $('codeBack'); el.codeGo = $('codeGo'); el.codeInput = $('codeInput'); el.codeErr = $('codeErr');
+    el.tabletClose3 = $('tabletClose3'); el.tabletClose4 = $('tabletClose4');
+    el.admBack = $('admBack'); el.admRefresh = $('admRefresh');
+    el.admPlayers = $('admPlayers'); el.admPlayerCount = $('admPlayerCount');
+    el.admBans = $('admBans'); el.admBanCount = $('admBanCount'); el.admBanName = $('admBanName'); el.admBanBtn = $('admBanBtn');
+    el.admCars = $('admCars'); el.admCarCount = $('admCarCount');
+    el.admInvis = $('admInvis'); el.admFly = $('admFly');
     el.start = $('start'); el.playBtn = $('playBtn');
 
     ctxMini = el.minimap.getContext('2d');

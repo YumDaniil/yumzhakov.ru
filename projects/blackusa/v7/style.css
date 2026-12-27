@@ -248,3 +248,42 @@ button { font-family: inherit; }
 }
 .netChip.on { color: #a8f0b4; border-color: rgba(110, 220, 140, .35); }
 .netChip.wait { color: #ffd479; border-color: rgba(240, 200, 100, .32); }
+
+/* ======================= v7: служебная панель ======================= */
+.admCorner {
+  position: absolute; right: 22px; bottom: 22px; width: 56px; height: 56px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .12); background: #3a4048; cursor: pointer; padding: 0; font-size: 0;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45); transition: background .15s, transform .12s;
+}
+.admCorner:hover { background: #4a525c; }
+.admCorner:active { transform: scale(.95); }
+.codeBody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+.codeHint { margin: 0; font-size: 15px; color: #9fb2c8; letter-spacing: .4px; }
+.codeRow { display: flex; gap: 10px; align-items: center; }
+#codeInput {
+  width: 168px; padding: 14px 16px; font-size: 30px; letter-spacing: 12px; text-align: center; border-radius: 14px;
+  border: 1px solid rgba(140, 165, 210, .35); background: #0c1116; color: #fff; outline: none; font-family: inherit;
+}
+#codeInput:focus { border-color: #4f7df0; box-shadow: 0 0 0 3px rgba(79, 125, 240, .22); }
+.codeGo { padding: 14px 22px; font-size: 15px; }
+.codeErr { min-height: 20px; font-size: 14px; color: #ff8a7a; }
+.admBody { flex: 1; display: flex; gap: 16px; min-height: 0; padding: 14px 16px 16px; overflow: hidden; }
+.admCol { flex: 1; min-width: 0; overflow-y: auto; padding-right: 4px; }
+.admCol h3 { margin: 4px 0 8px; font-size: 14px; color: #9fb2c8; letter-spacing: .4px; font-weight: 700; }
+.admCol h3 span { color: #6f8199; font-weight: 600; }
+.admList { margin-bottom: 14px; }
+.admItem { background: #0c1116; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; padding: 9px 10px; margin-bottom: 7px; }
+.admTop { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 7px; }
+.admId { color: #6f8199; font-size: 12.5px; white-space: nowrap; }
+.admTag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #2b50bd; color: #fff; margin-left: 4px; }
+.admTag.me { background: #2e6f4f; }
+.admBtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.admBanAdd { display: flex; gap: 8px; margin-bottom: 10px; }
+.admBanAdd input {
+  flex: 1; min-width: 0; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(140, 165, 210, .28);
+  background: #0c1116; color: #e8ecf1; font-size: 13.5px; outline: none; font-family: inherit;
+}
+.admToggles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.admToggles .srvBtn.on { background: #1d3a2a; color: #a8f0b4; border-color: rgba(110, 220, 140, .45); }
+.admHelp { font-size: 12.5px; color: #6f8199; line-height: 1.5; }
+.admHelp b { color: #c9d4e2; }

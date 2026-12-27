@@ -10,6 +10,7 @@
     url: DEFAULT_URL,
     room: DEFAULT_ROOM,
     name: '',
+    gender: 'm',
     id: 0,
     status: 'off',          // off | connecting | online | retry
     players: 0,
@@ -28,6 +29,7 @@
       if (opts.url) this.url = opts.url;
       if (opts.room) this.room = opts.room;
       if (opts.name) this.name = opts.name;
+      if (opts.gender) this.gender = opts.gender;
     },
 
     on: function (type, fn) {
@@ -69,7 +71,7 @@
         self.emit('open', {});
         // вход в комнату с текущим состоянием игрока (координаты подставит игра через Net.joinState)
         var st = self.joinState || null;
-        ws.send(JSON.stringify({ t: 'join', room: self.room, name: self.name, st: st }));
+        ws.send(JSON.stringify({ t: 'join', room: self.room, name: self.name, g: self.gender, st: st }));
         self.flushQueue();
         self.pingTimer = setInterval(function () {
           if (self.ws && self.ws.readyState === 1) {

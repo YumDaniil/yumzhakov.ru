@@ -58,6 +58,7 @@
         <span>Автомобили</span>
       </button>
       <div class="tabDate" id="tabDate"></div>
+      <button id="admCorner" class="admCorner" title="Служебная панель" aria-label="Служебная панель"></button>
     </div>
 
     <!-- меню автомобилей -->
@@ -75,6 +76,55 @@
         <div id="serverWrap">
           <h3>На сервере <span id="serverCount">0</span></h3>
           <div id="serverList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- служебный вход: код -->
+    <div id="tabCode" class="tabScreen hidden">
+      <div class="tabHead">
+        <button id="codeBack" class="tabBtn">← Назад</button>
+        <h2>Служебный вход</h2>
+        <button id="tabletClose3" class="tabBtn tabBtnClose">✕</button>
+      </div>
+      <div class="codeBody">
+        <p class="codeHint">Введите 4-значный код</p>
+        <div class="codeRow">
+          <input id="codeInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+          <button id="codeGo" class="tabBtn codeGo">Войти</button>
+        </div>
+        <div id="codeErr" class="codeErr"></div>
+      </div>
+    </div>
+
+    <!-- админ-панель -->
+    <div id="tabAdmin" class="tabScreen hidden">
+      <div class="tabHead">
+        <button id="admBack" class="tabBtn">← Назад</button>
+        <h2>Админ-панель</h2>
+        <button id="admRefresh" class="tabBtn">Обновить</button>
+        <button id="tabletClose4" class="tabBtn tabBtnClose">✕</button>
+      </div>
+      <div class="admBody">
+        <div class="admCol">
+          <h3>Игроки <span id="admPlayerCount">0</span></h3>
+          <div id="admPlayers" class="admList"></div>
+          <h3>Баны <span id="admBanCount">0</span></h3>
+          <div class="admBanAdd">
+            <input id="admBanName" maxlength="20" autocomplete="off" placeholder="Имя Фамилия">
+            <button id="admBanBtn" class="srvBtn warn">Забанить навсегда</button>
+          </div>
+          <div id="admBans" class="admList"></div>
+        </div>
+        <div class="admCol">
+          <h3>Машины на сервере <span id="admCarCount">0</span></h3>
+          <div id="admCars" class="admList"></div>
+          <h3>Возможности</h3>
+          <div class="admToggles">
+            <button id="admInvis" class="srvBtn">Невидимость: выкл</button>
+            <button id="admFly" class="srvBtn">Полёт: выкл</button>
+          </div>
+          <div class="admHelp">Полёт: <b>W</b> или <b>E</b> — вверх, <b>Q</b> — вниз, <b>A</b>/<b>D</b> — в стороны.</div>
         </div>
       </div>
     </div>

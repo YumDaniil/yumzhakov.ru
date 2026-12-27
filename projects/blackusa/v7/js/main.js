@@ -13,6 +13,10 @@
   var QS = new URLSearchParams(window.location.search);
   var NET_ROOM = (QS.get('room') || 'gorod').slice(0, 24) || 'gorod';
   var NET_URL = QS.get('server') || null;
+  var ADM_CODE = '8632';                 // служебный код (совпадает с серверным)
+  var admAuthedFlag = false;             // вход в служебную панель подтверждён в этой сессии
+  var admInvis = false;                  // невидимость
+  var admFly = false;                    // полёт
   var PHYS_DT = 1 / 120;
   var MAX_SERVER_CARS = 24;
   var PLAYER_COLORS = { skin: 0xe6b38c, jacket: 0x2b4f86, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018 };
@@ -889,8 +893,60 @@
     var amt = Math.min(1, player.speed / 3.2);
     player.moveAmt = amt;
     animHuman(player.rig, player.animPhase, amt, app.time);
+    player.mesh.visible = !admInvis;
     player.mesh.position.set(player.x, player.y, player.z);
     player.mesh.rotation.y = player.yaw;
+  }
+
+  /* ================== полёт (служебный режим) ================== */
+  function updateFly(dt, allowed) {
+    var fwd = 0, side = 0, up = 0;
+    if (allowed) {
+      if (keys.KeyW) { fwd += 1; up += 1; }      // W (у) — вверх и вперёд
+      if (keys.KeyE) up += 1;                    // E — вверх
+      if (keys.KeyQ) up -= 1;                    // Q (й) — вниз
+      if (keys.KeyS) { up -= 1; fwd -= 1; }      // S — вниз и назад
+      if (keys.KeyA || keys.ArrowLeft) side += 1;
+      if (keys.KeyD || keys.ArrowRight) side -= 1;
+    }
+    var fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
+    var vx = fx * fwd + Math.cos(cam.yaw) * side;
+    var vz = fz * fwd - Math.sin(cam.yaw) * side;
+    var hsp = 13, vsp = 9;
+    player.x += vx * hsp * dt; player.z += vz * hsp * dt;
+    var lim = world.bounds - 8;
+    player.x = clamp(player.x, -lim, lim); player.z = clamp(player.z, -lim, lim);
+    player.y += up * vsp * dt;
+    var gh = groundHeight(player.x, player.z) + 0.02;
+    if (player.y < gh) player.y = gh;
+    if (player.y > 420) player.y = 420;
+    if (fwd !== 0 || side !== 0) {
+      var ty = Math.atan2(vx, vz);
+      player.yaw += clamp(wrapAngle(ty - player.yaw), -10 * dt, 10 * dt);
+    }
+    player.speed = 0; player.moveAmt = 0;
+    animHuman(player.rig, player.animPhase, 0, app.time);
+    player.mesh.visible = !admInvis;
+    player.mesh.position.set(player.x, player.y, player.z);
+    player.mesh.rotation.y = player.yaw;
+  }
+
+  function teleportPlayerTo(p) {
+    if (!p || p.length < 4) return;
+    var x = +p[0], y = +p[1], z = +p[2], yaw = +p[3];
+    if (!isFinite(x) || !isFinite(z)) return;
+    if (player.mode === 'car' && player.car) {
+      var cp = player.car.phys;
+      cp.x = x; cp.z = z; cp.yaw = yaw; cp.vLong = 0; cp.vLat = 0; cp.yawRate = 0; cp.steer = 0;
+      player.car.y = null; player.car.yVel = 0;
+    } else {
+      player.x = x; player.z = z; player.yaw = isFinite(yaw) ? yaw : player.yaw;
+      var gh = groundHeight(x, z);
+      player.y = Math.max(gh, isFinite(y) ? y : gh);
+      player.mesh.position.set(player.x, player.y, player.z);
+      player.mesh.rotation.y = player.yaw;
+    }
+    cam.init = false;
   }
 
   /* ================== камера ================== */
@@ -1105,10 +1161,13 @@
 
   function hashStr(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return Math.abs(h); }
 
-  function netLook(name, id) {
+  var JACKET_MALE = 0x2b4f86, JACKET_FEMALE = 0xe06a9a;
+
+  function netLook(name, id, gender) {
     var h = hashStr(name + '#' + id);
     return {
-      skin: NET_SKIN[(h >> 3) % NET_SKIN.length], jacket: NET_JACKETS[h % NET_JACKETS.length],
+      skin: NET_SKIN[(h >> 3) % NET_SKIN.length],
+      jacket: gender === 'f' ? JACKET_FEMALE : JACKET_MALE,
       pants: 0x2a3140, shoes: 0x2b2f35, hair: 0x2a2018,
       cap: (h & 1) ? NET_CAPS[(h >> 4) % NET_CAPS.length] : null,
       glasses: !(h & 1) && (((h >> 6) & 1) === 1)
@@ -1148,12 +1207,13 @@
       return rp0;
     }
     var name = name0;
+    var gender = m.g === 'f' ? 'f' : 'm';
     var color = NET_COLOR_LIST[hashStr(name + '#' + m.id) % NET_COLOR_LIST.length];
-    var rig = buildHuman(netLook(name, m.id));
+    var rig = buildHuman(netLook(name, m.id, gender));
     var label = makeLabel(name, color);
     scene.add(rig.group); scene.add(label);
-    var rp = { id: m.id, name: name, color: color, rig: rig, label: label,
-      x: 0, z: 0, y: 0, yaw: 0, tx: 0, tz: 0, ty: 0, tyaw: 0, amt: 0, phase: 0, drive: false, init: false };
+    var rp = { id: m.id, name: name, gender: gender, color: color, rig: rig, label: label,
+      x: 0, z: 0, y: 0, yaw: 0, tx: 0, tz: 0, ty: 0, tyaw: 0, amt: 0, phase: 0, drive: false, hidden: false, init: false };
     remotePlayers[m.id] = rp;
     if (m.st) applyRemoteState(rp, m.st);
     return rp;
@@ -1170,6 +1230,7 @@
     }
     rp.amt = clamp(+st.a || 0, 0, 1);
     rp.drive = !!st.d;
+    rp.hidden = !!st.h;
   }
 
   function removeRemotePlayer(id) {
@@ -1240,8 +1301,8 @@
       rp.y += (rp.ty - rp.y) * k2;
       rp.yaw += wrapAngle(rp.tyaw - rp.yaw) * k2;
       var gy = groundHeight(rp.x, rp.z);
-      rp.rig.group.visible = !rp.drive;
-      rp.label.visible = !rp.drive;
+      rp.rig.group.visible = !rp.drive && !rp.hidden;
+      rp.label.visible = !rp.drive && !rp.hidden;
       if (!rp.drive) {
         rp.phase += rp.amt * dt * 7.4;
         animHuman(rp.rig, rp.phase, rp.amt, app.time);
@@ -1271,6 +1332,7 @@
       var msg = { t: 'st',
         p: [+player.x.toFixed(2), +player.y.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(3)],
         a: +(player.mode === 'foot' ? player.moveAmt : 0).toFixed(2) };
+      if (admInvis) msg.h = 1;
       if (player.mode === 'car' && player.car) {
         msg.d = 1;
         if (player.car.netId) {
@@ -1288,6 +1350,10 @@
     }
   }
 
+  function UItq(c) {
+    UI.toast((c.locked ? 'Двери закрыты: ' : 'Двери открыты: ') + c.spec.name, 1500);
+  }
+
   function setupNet() {
     Net.on('status', function () {
       refreshNetChip();
@@ -1302,6 +1368,7 @@
       if (m.m === 'room_full') UI.toast('Комната заполнена');
       else if (m.m === 'too_many_cars') UI.toast('На сервере слишком много машин');
       else if (m.m === 'banned') { UI.toast('Вас удалили с сервера — вход временно закрыт', 4000); Net.close(); }
+      else if (m.m === 'kicked') { UI.toast('Вас кикнули с сервера', 3500); Net.close(); }
     });
     Net.on('welcome', function (m) {
       pendingSpawns = [];
@@ -1314,6 +1381,7 @@
       // свои машины заново регистрируем на сервере (после переподключения)
       var own = serverCars();
       for (i = 0; i < own.length; i++) { own[i].netId = 0; queueSpawnNet(own[i]); }
+      if (admAuthedFlag) Net.send({ t: 'adm', cmd: 'auth', code: ADM_CODE });
       refreshNetChip();
     });
     Net.on('join', function (m) { ensureRemotePlayer(m); refreshNetChip(); });
@@ -1324,8 +1392,41 @@
     });
     Net.on('spawn', function (m) { addRemoteCar(m); });
     Net.on('car', function (m) { var rc = remoteCars[m.n]; if (rc) applyRemoteCarState(rc, m.d); });
-    Net.on('rmv', function (m) { removeRemoteCar(m.n); });
-    Net.on('doors', function (m) { var rc = remoteCars[m.n]; if (rc) rc.locked = !!m.l; });
+    Net.on('rmv', function (m) {
+      removeRemoteCar(m.n);
+      for (var i = 0; i < cars.length; i++) {
+        if (cars[i].netId === m.n) {
+          var c = cars[i];
+          if (player.car === c) exitCar(true);
+          c.driver = null;
+          scene.remove(c.model); disposeObject(c.model);
+          cars.splice(i, 1);
+          refreshServers();
+          break;
+        }
+      }
+    });
+    Net.on('doors', function (m) {
+      var rc = remoteCars[m.n]; if (rc) rc.locked = !!m.l;
+      for (var i = 0; i < cars.length; i++) {
+        if (cars[i].netId === m.n) {
+          var c = cars[i];
+          if (c.locked !== !!m.l) { c.locked = !!m.l; UItq(c); refreshServers(); }
+        }
+      }
+    });
+    Net.on('tpto', function (m) { teleportPlayerTo(m.p); });
+    Net.on('admOk', function () {
+      admAuthedFlag = true;
+      try { sessionStorage.setItem('blackusa_adm_' + player.name, '1'); } catch (e) {}
+      UI.setAdmAuthed(true);
+      UI.admCodeResult(true);
+      UI.toast('Служебный доступ подтверждён', 1500);
+    });
+    Net.on('admErr', function (m) { UI.admCodeResult(false, m && m.m); });
+    Net.on('admPlayers', function (m) { UI.admRenderPlayers(m.players); });
+    Net.on('admCars', function (m) { UI.admRenderCars(m.cars); });
+    Net.on('admBans', function (m) { UI.admRenderBans(m.bans); });
     Net.on('spawnOk', function (m) {
       var car = pendingSpawns.shift();
       if (!car) return;
@@ -1380,6 +1481,45 @@
     toggleLock: toggleLock,
     unloadCar: unloadCar,
     getServerCars: serverListData,
+    myNetId: function () { return Net.id; },
+    admRefresh: function () {
+      if (!Net.isOnline()) return;
+      Net.send({ t: 'adm', cmd: 'players' });
+      Net.send({ t: 'adm', cmd: 'cars' });
+      Net.send({ t: 'adm', cmd: 'bans' });
+    },
+    admSubmit: function (code) {
+      if (!Net.isOnline()) { UI.admCodeResult(false, 'offline'); return; }
+      Net.send({ t: 'adm', cmd: 'auth', code: String(code) });
+    },
+    admKick: function (id) { Net.send({ t: 'adm', cmd: 'kick', id: id }); },
+    admBan: function (id, name) { Net.send({ t: 'adm', cmd: 'ban', id: id, name: name || '' }); },
+    admBanName: function (name) { Net.send({ t: 'adm', cmd: 'banname', name: name }); },
+    admUnban: function (name) { Net.send({ t: 'adm', cmd: 'unban', name: name }); },
+    admBringToMe: function (id) {
+      Net.send({ t: 'adm', cmd: 'tpto', id: id, p: [+player.x.toFixed(2), +player.y.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(3)] });
+    },
+    admGoTo: function (id) {
+      var rp = remotePlayers[id];
+      if (rp && rp.init) { teleportPlayerTo([rp.x, rp.y || 0, rp.z, rp.yaw]); return; }
+      var list = (UI.debugState && UI.debugState.admPlayers) || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) { teleportPlayerTo([list[i].x, 0, list[i].z, list[i].yaw || 0]); return; }
+    },
+    admDoors: function (n) {
+      var list = (UI.debugState && UI.debugState.admCars) || [];
+      for (var i = 0; i < list.length; i++) if (list[i].n === n) { Net.send({ t: 'adm', cmd: 'doors', n: n, l: list[i].l ? 0 : 1 }); return; }
+    },
+    admRm: function (n) { Net.send({ t: 'adm', cmd: 'rmv', n: n }); },
+    admToggleInvis: function () {
+      admInvis = !admInvis;
+      UI.setAdmButtons(admInvis, admFly);
+      UI.toast(admInvis ? 'Невидимость включена' : 'Невидимость выключена', 1500);
+    },
+    admToggleFly: function () {
+      admFly = !admFly;
+      UI.setAdmButtons(admInvis, admFly);
+      UI.toast(admFly ? 'Полёт включён: W/E — вверх, Q — вниз' : 'Полёт выключен', 2200);
+    },
     onTabletToggle: function (open) {
       clearKeys();
       if (open) {
@@ -1402,7 +1542,7 @@
     var pr = canvas.requestPointerLock && canvas.requestPointerLock();
     if (pr && pr.catch) pr.catch(function () {});
     // сеть: подключаемся к серверу и входим в комнату под именем персонажа
-    Net.configure({ room: NET_ROOM, name: player.name, url: NET_URL || undefined });
+    Net.configure({ room: NET_ROOM, name: player.name, gender: player.sex, url: NET_URL || undefined });
     Net.joinState = { p: [player.x, player.y, player.z, player.yaw], a: 0 };
     Net.connect();
     refreshNetChip();
@@ -1431,7 +1571,7 @@
     if (steps >= 8) app.physAcc = 0;
 
     if (player.mode === 'foot') {
-      updateFoot(dt, allowed);
+      if (admFly) updateFly(dt, allowed); else updateFoot(dt, allowed);
     } else if (player.car) {
       var cp = player.car.phys;
       player.x = cp.x; player.z = cp.z; player.yaw = cp.yaw;
@@ -1521,7 +1661,21 @@
     showCharErr('');
     player.firstName = nm; player.surname = sn; player.name = nm + ' ' + sn; player.sex = sex;
     try { localStorage.setItem('blackusa_char', JSON.stringify({ name: nm, surname: sn, sex: sex })); } catch (e) {}
+    rebuildPlayerLook();
+    try { admAuthedFlag = sessionStorage.getItem('blackusa_adm_' + player.name) === '1'; } catch (e) { admAuthedFlag = false; }
+    if (UI.setAdmAuthed) UI.setAdmAuthed(admAuthedFlag);
     startGame();
+  }
+
+  // пересобрать персонажа под выбранный пол (синяя кофта у мужчин, розовая у женщин)
+  function rebuildPlayerLook() {
+    var cols = { skin: 0xe6b38c, jacket: player.sex === 'f' ? JACKET_FEMALE : JACKET_MALE, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018 };
+    if (player.mesh) { scene.remove(player.mesh); disposeObject(player.mesh); }
+    player.rig = buildHuman(cols);
+    player.mesh = player.rig.group;
+    scene.add(player.mesh);
+    player.mesh.position.set(player.x, player.y, player.z);
+    player.mesh.rotation.y = player.yaw;
   }
   document.getElementById('playBtn').addEventListener('click', submitCharacter);
   if (charNameEl) charNameEl.addEventListener('keydown', function (e) { if (e.code === 'Enter') { e.preventDefault(); if (charSurnameEl && charSurnameEl.value.trim() === '') charSurnameEl.focus(); else submitCharacter(); } });
@@ -1529,7 +1683,7 @@
   setupNet();
 
   // отладочный доступ из консоли
-  window.__blackusa = { app: app, player: player, cars: cars, bots: bots, world: world, cam: cam, spawn: spawnCarById, ui: UI, camera: camera, scene: scene, renderer: renderer, net: Net, remotePlayers: remotePlayers, remoteCars: remoteCars, pendingSpawns: pendingSpawns, toggleLock: toggleLock, unloadCar: unloadCar };
+  window.__blackusa = { app: app, player: player, cars: cars, bots: bots, world: world, cam: cam, spawn: spawnCarById, ui: UI, camera: camera, scene: scene, renderer: renderer, net: Net, remotePlayers: remotePlayers, remoteCars: remoteCars, pendingSpawns: pendingSpawns, toggleLock: toggleLock, unloadCar: unloadCar, adm: { state: function () { return { authed: admAuthedFlag, invis: admInvis, fly: admFly }; }, code: ADM_CODE } };
 
   requestAnimationFrame(frame);
 })();
