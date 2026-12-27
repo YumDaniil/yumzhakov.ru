@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlackUSA — проверка сети</title>
+<style>
+  body { margin: 0; padding: 16px; background: #0d1117; color: #e6edf3; font: 15px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  h3 { margin: 0 0 10px; font-size: 17px; }
+  #log { white-space: pre-wrap; word-break: break-word; background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; min-height: 160px; }
+  button { margin-top: 12px; padding: 10px 18px; font-size: 15px; border-radius: 10px; border: 0; background: #3f6ee6; color: #fff; }
+</style>
+</head>
+<body>
+<h3>Проверка соединения с сервером BlackUSA</h3>
+<div id="log">проверяю…</div>
+<button id="again">Проверить ещё раз</button>
+<script>
+(function () {
+  var logEl = document.getElementById('log');
+  function log(m) { logEl.textContent += (logEl.textContent ? '\n' : '') + new Date().toLocaleTimeString() + '  ' + m; }
+  var URL = 'wss://blackusa-server.yumdaniil00.workers.dev/ws?room=netcheck';
+  function run() {
+    logEl.textContent = '';
+    log('страница: ' + location.href);
+    log('онлайн: ' + (navigator.onLine ? 'да' : 'нет') + ', соединение: ' + ((navigator.connection && navigator.connection.effectiveType) || '-'));
+    // 1) обычный HTTPS-запрос
+    var t0 = performance.now();
+    fetch('https://blackusa-server.yumdaniil00.workers.dev/health', { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { log('HTTPS /health: OK за ' + Math.round(performance.now() - t0) + ' мс: ' + t.slice(0, 80)); })
+      .catch(function (e) { log('HTTPS /health: ОШИБКА ' + e); });
+    // 2) WebSocket
+    log('создаю WebSocket…');
+    var ws;
+    try { ws = new WebSocket(URL); } catch (e) { log('ошибка конструктора WebSocket: ' + e); return; }
+    var t1 = performance.now();
+    log('readyState=' + ws.readyState + ' (0 — подключается)');
+    ws.onopen = function () {
+      log('OPEN за ' + Math.round(performance.now() - t1) + ' мс');
+      try { ws.send(JSON.stringify({ t: 'join', room: 'netcheck', name: 'Проверка' })); log('JOIN отправлен'); } catch (e) { log('ошибка send: ' + e); }
+    };
+    ws.onmessage = function (e) { log('MESSAGE: ' + String(e.data).slice(0, 180)); };
+    ws.onerror = function () { log('ERROR (readyState=' + ws.readyState + ')'); };
+    ws.onclose = function (e) { log('CLOSE код=' + e.code + ' причина=' + (e.reason || '-') + ' за ' + Math.round(performance.now() - t1) + ' мс'); };
+    setTimeout(function () { if (ws.readyState === 0) log('12 с — всё ещё CONNECTING (зависло)'); }, 12000);
+  }
+  document.getElementById('again').onclick = run;
+  run();
+})();
+</script>
+</body>
+</html>
