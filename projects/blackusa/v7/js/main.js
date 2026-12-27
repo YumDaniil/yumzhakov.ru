@@ -27,6 +27,7 @@
       return !!(touch && (uaMob || coarse));
     } catch (e) { return false; }
   })();
+  if (window.BlackUSAHuman) window.BlackUSAHuman.quality = MOBILE ? 0.7 : 1;   // на телефоне меньше сегментов, без рельефа
   var stick = { active: false, id: -1, x: 0, y: 0 };   // x: -1..1 (вправо +), y: -1..1 (вверх -)
   var mobGas = false, mobBrake = false;
 
@@ -36,7 +37,7 @@
   var admFly = false;                    // полёт
   var PHYS_DT = 1 / 120;
   var MAX_SERVER_CARS = 24;
-  var PLAYER_COLORS = { skin: 0xe6b38c, jacket: 0x2b4f86, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018 };
+  var PLAYER_COLORS = { skin: 0xe6b38c, jacket: 0x2b4f86, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018, sex: 'm' };
 
   /* ================== рендерер, сцена, свет ================== */
   var canvas = document.getElementById('game');
@@ -148,6 +149,7 @@
   function matT(c, r, tex) { return new T.MeshStandardMaterial({ color: c, roughness: r == null ? 0.85 : r, metalness: 0.02, map: humanTex(tex) }); }
 
   function buildHuman(colors) {
+    if (window.BlackUSAHuman) return window.BlackUSAHuman.build(colors);   // новый человек (human.js)
     var MMc = window.MeshMerge;
     function darken(hex, k) { var c = new T.Color(hex); c.multiplyScalar(k); return c.getHex(); }
     function lighten(hex, k) { var c = new T.Color(hex); c.lerp(new T.Color(0xffffff), k); return c.getHex(); }
@@ -395,6 +397,7 @@
   }
 
   function animHuman(rig, phase, amt, t) {
+    if (window.BlackUSAHuman) { window.BlackUSAHuman.anim(rig, phase, amt, t); return; }
     var tt = t || 0;
     var sw = Math.sin(phase) * amt;
     var idle = 1 - amt;
@@ -470,8 +473,8 @@
       } else {
         var shirtCol = parseInt(b.color.slice(1), 16);
         var walkerLook = (b.name === 'Артём')
-          ? { skin: 0xd9a57e, jacket: shirtCol, pants: 0x2a3140, shoes: 0xc9c9c4, cap: 0x222831, hair: 0x241c14 }
-          : { skin: 0xc9906a, jacket: shirtCol, pants: 0x3a3f4a, shoes: 0x1f2328, cap: null, hair: 0x120d09, glasses: true };
+          ? { skin: 0xd9a57e, jacket: shirtCol, pants: 0x2a3140, shoes: 0xc9c9c4, cap: 0x222831, hair: 0x241c14, sex: 'm' }
+          : { skin: 0xc9906a, jacket: shirtCol, pants: 0x3a3f4a, shoes: 0x1f2328, cap: null, hair: 0x120d09, glasses: true, sex: 'm' };
         var rig = buildHuman(walkerLook);
         b.rig = rig;
         b.x = b.start.x; b.z = b.start.z; b.yaw = b.start.yaw; b.wp = 1; b.wait = 0.5;
@@ -1197,7 +1200,8 @@
       jacket: gender === 'f' ? JACKET_FEMALE : JACKET_MALE,
       pants: 0x2a3140, shoes: 0x2b2f35, hair: 0x2a2018,
       cap: (h & 1) ? NET_CAPS[(h >> 4) % NET_CAPS.length] : null,
-      glasses: !(h & 1) && (((h >> 6) & 1) === 1)
+      glasses: !(h & 1) && (((h >> 6) & 1) === 1),
+      sex: gender === 'f' ? 'f' : 'm'
     };
   }
 
@@ -1726,7 +1730,7 @@
 
   // пересобрать персонажа под выбранный пол (синяя кофта у мужчин, розовая у женщин)
   function rebuildPlayerLook() {
-    var cols = { skin: 0xe6b38c, jacket: player.sex === 'f' ? JACKET_FEMALE : JACKET_MALE, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018 };
+    var cols = { skin: 0xe6b38c, jacket: player.sex === 'f' ? JACKET_FEMALE : JACKET_MALE, pants: 0x283248, shoes: 0x2f3338, cap: 0xd0442f, hair: 0x2a2018, sex: player.sex === 'f' ? 'f' : 'm' };
     if (player.mesh) { scene.remove(player.mesh); disposeObject(player.mesh); }
     player.rig = buildHuman(cols);
     player.mesh = player.rig.group;
