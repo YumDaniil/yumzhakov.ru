@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BlackUSA v7 — прототип</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
@@ -32,6 +32,16 @@
   <div id="toast"></div>
   <div id="keyHelp">
     <span><b>WASD</b> идти / ехать</span><span><b>Пробел</b> ручник</span><span><b>E</b> сесть / выйти</span><span><b>Tab</b> планшет</span><span><b>H</b> сигнал</span><span><b>M</b> звук</span>
+  </div>
+
+  <!-- мобильное управление (видно только на телефонах/планшетах) -->
+  <div id="mobControls">
+    <div id="mobStick" aria-label="Джойстик"><div id="mobKnob"></div></div>
+    <button id="mobUse" class="mobBtn" aria-label="Сесть / выйти">E<span>сесть / выйти</span></button>
+    <div id="mobPedals">
+      <button id="mobBrake" class="mobBtn mobPedal" aria-label="Назад">▼<span>назад</span></button>
+      <button id="mobGas" class="mobBtn mobPedal" aria-label="Вперёд">▲<span>вперёд</span></button>
+    </div>
   </div>
 </div>
 

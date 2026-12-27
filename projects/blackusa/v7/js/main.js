@@ -13,6 +13,23 @@
   var QS = new URLSearchParams(window.location.search);
   var NET_ROOM = (QS.get('room') || 'gorod').slice(0, 24) || 'gorod';
   var NET_URL = QS.get('server') || null;
+  // ---- мобильное устройство (телефон/планшет) ----
+  var MOBILE = (function () {
+    try {
+      var q = QS.get('touch');
+      if (q === '1') return true;
+      if (q === '0') return false;
+      var ua = navigator.userAgent || '';
+      var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var uaMob = /Android|iPhone|iPad|iPod|Mobile|Tablet|PlayBook|Silk|HarmonyOS/i.test(ua) ||
+                  (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+      var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      return !!(touch && (uaMob || coarse));
+    } catch (e) { return false; }
+  })();
+  var stick = { active: false, id: -1, x: 0, y: 0 };   // x: -1..1 (вправо +), y: -1..1 (вверх -)
+  var mobGas = false, mobBrake = false;
+
   var ADM_CODE = '8632';                 // служебный код (совпадает с серверным)
   var admAuthedFlag = false;             // вход в служебную панель подтверждён в этой сессии
   var admInvis = false;                  // невидимость
@@ -831,13 +848,23 @@
       if (keys.KeyS || keys.ArrowDown) { ix -= Math.sin(cam.yaw); iz -= Math.cos(cam.yaw); }
       if (keys.KeyD || keys.ArrowRight) { ix += -Math.cos(cam.yaw); iz += Math.sin(cam.yaw); }
       if (keys.KeyA || keys.ArrowLeft) { ix += Math.cos(cam.yaw); iz += -Math.sin(cam.yaw); }
+      if (MOBILE && stick.active) {
+        var sm = Math.hypot(stick.x, stick.y);
+        if (sm > 0.16) {
+          var sxn = stick.x, syn = stick.y;
+          ix += Math.sin(cam.yaw) * (-syn) + (-Math.cos(cam.yaw)) * sxn;
+          iz += Math.cos(cam.yaw) * (-syn) + Math.sin(cam.yaw) * sxn;
+        }
+      }
     }
     var len = Math.hypot(ix, iz);
     var running = !!(keys.ShiftLeft || keys.ShiftRight);
+    var analog = 1;
+    if (MOBILE && stick.active) analog = clamp(Math.hypot(stick.x, stick.y), 0, 1);
     var targetSpeed = 0;
     if (len > 0.01) {
       ix /= len; iz /= len;
-      targetSpeed = running ? 6.4 : 3.4;
+      targetSpeed = (running ? 6.4 : 3.4) * (analog < 0.25 ? 0.25 : analog);
       var ty = Math.atan2(ix, iz);
       player.yaw += clamp(wrapAngle(ty - player.yaw), -12 * dt, 12 * dt);
     }
@@ -1485,6 +1512,7 @@
     }
   });
   canvas.addEventListener('mousedown', function () {
+    if (MOBILE) return;
     if (app.started && !UI.isTabletOpen() && document.pointerLockElement !== canvas) {
       var pr = canvas.requestPointerLock && canvas.requestPointerLock();
       if (pr && pr.catch) pr.catch(function () {});
@@ -1582,6 +1610,16 @@
     var thr = allowed ? ((keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0)) : 0;
     var st = allowed ? ((keys.KeyA || keys.ArrowLeft ? 1 : 0) - (keys.KeyD || keys.ArrowRight ? 1 : 0)) : 0;
     var hb = allowed && !!keys.Space;
+    if (MOBILE) {
+      var cv = document.getElementById('mobControls');
+      if (cv) cv.classList.toggle('incar', player.mode === 'car');
+      if (allowed && player.mode === 'car') {
+        if (mobGas) thr += 1;
+        if (mobBrake) thr -= 1;
+        if (stick.active && Math.abs(stick.x) > 0.12) st += -clamp(stick.x, -1, 1);
+        thr = clamp(thr, -1, 1); st = clamp(st, -1, 1);
+      }
+    }
     carInput.throttle = thr; carInput.steer = st; carInput.handbrake = hb;
 
     app.physAcc += dt;
@@ -1696,13 +1734,82 @@
     player.mesh.position.set(player.x, player.y, player.z);
     player.mesh.rotation.y = player.yaw;
   }
+  /* ================== мобильное управление ================== */
+  function initMobile() {
+    if (!MOBILE) return;
+    document.body.classList.add('mobile');
+    var stEl = document.getElementById('mobStick'), knob = document.getElementById('mobKnob');
+    var R = 46;
+    function applyStick(e) {
+      var r = stEl.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(dx, dy);
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; }
+      if (knob) knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      stick.x = dx / R; stick.y = dy / R;
+    }
+    function resetStick() {
+      stick.active = false; stick.id = -1; stick.x = 0; stick.y = 0;
+      if (knob) knob.style.transform = 'translate(0px,0px)';
+    }
+    stEl.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      stick.active = true; stick.id = e.pointerId;
+      try { stEl.setPointerCapture(e.pointerId); } catch (err) {}
+      applyStick(e);
+    });
+    stEl.addEventListener('pointermove', function (e) { if (stick.active && e.pointerId === stick.id) { e.preventDefault(); applyStick(e); } });
+    stEl.addEventListener('pointerup', function (e) { if (e.pointerId === stick.id) resetStick(); });
+    stEl.addEventListener('pointercancel', function (e) { if (e.pointerId === stick.id) resetStick(); });
+    stEl.addEventListener('lostpointercapture', function (e) { if (e.pointerId === stick.id) resetStick(); });
+
+    function bindHold(id, setter) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); setter(true); b.classList.add('down');
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      var up = function () { setter(false); b.classList.remove('down'); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+    }
+    bindHold('mobGas', function (v) { mobGas = v; });
+    bindHold('mobBrake', function (v) { mobBrake = v; });
+
+    var useBtn = document.getElementById('mobUse');
+    if (useBtn) useBtn.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (app.started && !UI.isTabletOpen()) handleEnterExit();
+    });
+
+    // обзор: перетаскивание пальцем по экрану (не по элементам управления)
+    var lookId = -1, lx = 0, ly = 0;
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      if (!app.started || UI.isTabletOpen()) return;
+      lookId = e.pointerId; lx = e.clientX; ly = e.clientY;
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (lookId !== e.pointerId) return;
+      cam.yaw -= (e.clientX - lx) * 0.0045;
+      cam.pitch = clamp(cam.pitch + (e.clientY - ly) * 0.003, -0.15, 0.9);
+      cam.lastMouse = app.time;
+      lx = e.clientX; ly = e.clientY;
+    });
+    function endLook(e) { if (e.pointerId === lookId) lookId = -1; }
+    canvas.addEventListener('pointerup', endLook);
+    canvas.addEventListener('pointercancel', endLook);
+  }
+  initMobile();
+
   document.getElementById('playBtn').addEventListener('click', submitCharacter);
   if (charNameEl) charNameEl.addEventListener('keydown', function (e) { if (e.code === 'Enter') { e.preventDefault(); if (charSurnameEl && charSurnameEl.value.trim() === '') charSurnameEl.focus(); else submitCharacter(); } });
   if (charSurnameEl) charSurnameEl.addEventListener('keydown', function (e) { if (e.code === 'Enter') { e.preventDefault(); submitCharacter(); } });
   setupNet();
 
   // отладочный доступ из консоли
-  window.__blackusa = { app: app, player: player, cars: cars, bots: bots, world: world, cam: cam, spawn: spawnCarById, ui: UI, camera: camera, scene: scene, renderer: renderer, net: Net, remotePlayers: remotePlayers, remoteCars: remoteCars, pendingSpawns: pendingSpawns, toggleLock: toggleLock, unloadCar: unloadCar, adm: { state: function () { return { authed: admAuthedFlag, invis: admInvis, fly: admFly }; }, code: ADM_CODE } };
+  window.__blackusa = { app: app, player: player, cars: cars, bots: bots, world: world, cam: cam, spawn: spawnCarById, ui: UI, camera: camera, scene: scene, renderer: renderer, net: Net, remotePlayers: remotePlayers, remoteCars: remoteCars, pendingSpawns: pendingSpawns, toggleLock: toggleLock, unloadCar: unloadCar, adm: { state: function () { return { authed: admAuthedFlag, invis: admInvis, fly: admFly }; }, code: ADM_CODE }, mobile: MOBILE, stick: stick, mobFlags: function () { return { gas: mobGas, brake: mobBrake }; } };
 
   requestAnimationFrame(frame);
 })();

@@ -288,3 +288,47 @@ button { font-family: inherit; }
 .admToggles .srvBtn.on { background: #1d3a2a; color: #a8f0b4; border-color: rgba(110, 220, 140, .45); }
 .admHelp { font-size: 12.5px; color: #6f8199; line-height: 1.5; }
 .admHelp b { color: #c9d4e2; }
+
+/* ======================= мобильное управление ======================= */
+#game { touch-action: none; }
+#mobControls { display: none; }
+body.mobile #mobControls { display: block; position: absolute; inset: 0; pointer-events: none; }
+body.mobile #keyHelp { display: none; }
+#mobStick {
+  position: absolute; left: 18px; bottom: 22px; width: 136px; height: 136px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(34, 46, 62, .62), rgba(10, 14, 20, .62));
+  border: 1px solid rgba(255, 255, 255, .2); pointer-events: auto; touch-action: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+#mobKnob {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: rgba(214, 226, 242, .38); border: 1px solid rgba(255, 255, 255, .45); pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4); will-change: transform;
+}
+.mobBtn {
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; font-family: inherit; color: #e9eff6;
+  border: 1px solid rgba(255, 255, 255, .22); background: rgba(14, 20, 28, .62);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+}
+.mobBtn:active, .mobBtn.down { background: rgba(64, 96, 148, .72); }
+#mobPedals { position: absolute; right: 18px; bottom: 22px; display: none; gap: 16px; align-items: flex-end; pointer-events: none; }
+#mobControls.incar #mobPedals { display: flex; }
+.mobPedal {
+  width: 78px; height: 78px; border-radius: 50%; padding: 0; font-size: 22px; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.mobPedal span { font-size: 10px; opacity: .8; letter-spacing: .2px; }
+#mobGas { width: 92px; height: 92px; font-size: 26px; }
+#mobUse {
+  position: absolute; left: 24px; bottom: 172px; width: 64px; height: 64px; border-radius: 50%; padding: 0;
+  font-size: 19px; font-weight: 800; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+#mobUse span { font-size: 8.5px; font-weight: 600; opacity: .78; letter-spacing: .1px; }
+body.mobile #minimapWrap { width: 150px; height: 150px; border-radius: 16px; }
+body.mobile #speedo { width: 132px; height: 132px; right: 10px; bottom: 138px; }
+body.mobile .netChip { left: 18px; right: auto; top: 176px; bottom: auto; transform: none; white-space: nowrap; }
+body.mobile .hint { bottom: auto; top: 216px; font-size: 13px; padding: 7px 13px; }
+body.mobile #toast { top: 262px; }
+body.mobile #tabletBtn { width: 50px; height: 50px; border-radius: 14px; }
