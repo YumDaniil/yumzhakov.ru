@@ -396,7 +396,10 @@ export class Room {
     this.broadcast({ t: 'leave', id: a.id }, ws);
   }
 
-  async webSocketClose(ws) {
+  async webSocketClose(ws, code, reason, wasClean) {
+    // с Hibernation API обязательно завершить закрытие сами: иначе браузер навсегда
+    // остаётся в состоянии CLOSING (2) и не узнаёт, что соединение закрыто
+    try { ws.close(code === 1000 ? 1000 : 1001, 'bye'); } catch (e) {}
     this.dropSocket(ws);
   }
   async webSocketError(ws) {

@@ -24,6 +24,8 @@
     pingTimer: 0,
     lastPing: 0,
     latency: 0,
+    lastMsg: 0,
+    _pingNow: null,
 
     configure: function (opts) {
       if (opts.url) this.url = opts.url;
@@ -77,13 +79,22 @@
           if (self.ws && self.ws.readyState === 1) {
             self.lastPing = Date.now();
             try { self.ws.send(JSON.stringify({ t: 'ping', k: self.lastPing })); } catch (e) {}
+            // сторож мёртвого соединения: если за 6 с не пришло ни одного сообщения (в т.ч. pong) — переподключаемся
+            var pingAt = self.lastPing;
+            setTimeout(function () {
+              if (self.ws === ws && ws.readyState === 1 && !self.manualClose && (self.lastMsg || 0) < pingAt) {
+                try { ws.close(); } catch (e) {}
+              }
+            }, 6000);
           }
         };
+        self._pingNow = sendPing;
         sendPing();                                   // задержка видна сразу после подключения
         self.pingTimer = setInterval(sendPing, 15000);
       };
 
       ws.onmessage = function (e) {
+        self.lastMsg = Date.now();
         var msg = null;
         try { msg = JSON.parse(e.data); } catch (err) { return; }
         if (!msg || typeof msg !== 'object') return;
@@ -100,9 +111,20 @@
         self.emit(msg.t, msg);
       };
 
+      // если браузер завис в состоянии CLOSING (2) дольше 3 с — считаем соединение закрытым и переподключаемся
+      var closingTimer = setInterval(function () {
+        if (self.ws === ws && ws.readyState === 2) {
+          clearInterval(closingTimer);
+          self.ws = null;
+          if (!self.manualClose) self.scheduleRetry();
+        }
+      }, 3000);
+
       ws.onclose = function () {
         clearTimeout(openTimer);
+        clearInterval(closingTimer);
         clearInterval(self.pingTimer);
+        self._pingNow = null;
         if (self.ws === ws) self.ws = null;
         if (self.manualClose) { self.setStatus('off'); return; }
         self.scheduleRetry();
@@ -143,6 +165,13 @@
 
     isOnline: function () { return this.status === 'online' && !!this.ws && this.ws.readyState === 1; }
   };
+
+  // вернулись на вкладку — сразу проверяем связь (на телефонах фоновые вкладки «замерзают»)
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Net.isOnline() && Net._pingNow) Net._pingNow();
+    });
+  }
 
   global.BlackUSANet = Net;
 })(window);
