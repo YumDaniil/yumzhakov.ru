@@ -1294,6 +1294,7 @@
       if (!m) return;
       if (m.m === 'room_full') UI.toast('Комната заполнена');
       else if (m.m === 'too_many_cars') UI.toast('На сервере слишком много машин');
+      else if (m.m === 'banned') { UI.toast('Вас удалили с сервера — вход временно закрыт', 4000); Net.close(); }
     });
     Net.on('welcome', function (m) {
       pendingSpawns = [];

@@ -15,6 +15,9 @@
 const MAX_PLAYERS = 16;
 const MAX_CARS = 80;
 const ROOM_DEFAULT = 'gorod';
+// ключ для административного удаления игроков из комнаты: GET /kick?room=gorod&ids=2,3&key=...
+const KICK_KEY = 'busa-kick-7f3a9c2e';
+const BAN_MINUTES = 15;   // на сколько минут закрывать вход выгнанному по имени
 
 export default {
   async fetch(req, env) {
@@ -25,6 +28,11 @@ export default {
       if (!url.searchParams.get('room')) {
         return json({ ok: true, service: 'blackusa-server', runtime: 'cloudflare' });
       }
+      const id = env.ROOMS.idFromName(roomName);
+      return env.ROOMS.get(id).fetch(req);
+    }
+
+    if (url.pathname === '/kick') {
       const id = env.ROOMS.idFromName(roomName);
       return env.ROOMS.get(id).fetch(req);
     }
@@ -41,8 +49,13 @@ export default {
   }
 };
 
-function json(obj) {
+function sendJsonTo(ws, obj) {
+  try { ws.send(JSON.stringify(obj)); } catch (e) {}
+}
+
+function json(obj, status) {
   return new Response(JSON.stringify(obj), {
+    status: status || 200,
     headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*' }
   });
 }
@@ -55,9 +68,27 @@ export class Room {
     this.stats = { connections: 0, messages: 0 };
   }
 
-  /* ---------- HTTP: апгрейд до WebSocket и /health ---------- */
+  /* ---------- HTTP: апгрейд до WebSocket, /health и /kick ---------- */
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === '/kick') {
+      if ((url.searchParams.get('key') || '') !== KICK_KEY) return json({ ok: false, error: 'forbidden' }, 403);
+      const name = url.searchParams.get('name');
+      const ids = (url.searchParams.get('ids') || '').split(',').filter(Boolean).map(Number);
+      const mins = Math.max(1, Math.min(240, Number(url.searchParams.get('minutes')) || BAN_MINUTES));
+      const until = Date.now() + mins * 60000;
+      const kicked = [];
+      for (const ws of this.ctx.getWebSockets()) {
+        const a0 = ws.deserializeAttachment() || {};
+        if (!a0.id) continue;
+        const match = ids.length ? ids.indexOf(a0.id) >= 0 : (name && a0.name === name);
+        if (!match) continue;
+        kicked.push({ id: a0.id, name: a0.name });
+        if (a0.name) await this.ctx.storage.put('ban:' + a0.name, until);
+        try { ws.close(4001, 'kicked'); } catch (e) {}
+      }
+      return json({ ok: true, kicked: kicked, banMinutes: mins });
+    }
     const upgrade = (req.headers.get('upgrade') || '').toLowerCase();
     if (upgrade === 'websocket') {
       const pair = new WebSocketPair();
@@ -129,6 +160,12 @@ export class Room {
     if (t === 'join') {
       if (!a.id) a.id = this.maxId() + 1;
       a.name = String(msg.name || 'Игрок').slice(0, 20);
+      const banUntil = await this.ctx.storage.get('ban:' + a.name);
+      if (banUntil && banUntil > Date.now()) {
+        sendJsonTo(ws, { t: 'error', m: 'banned' });
+        try { ws.close(4003, 'banned'); } catch (e) {}
+        return;
+      }
       a.st = msg.st && typeof msg.st === 'object' ? { p: msg.st.p, a: msg.st.a, car: msg.st.car, d: msg.st.d ? 1 : undefined } : null;
       this.setAtt(ws, a);
       const players = [], cars = [];
