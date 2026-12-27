@@ -125,6 +125,7 @@ function handleMessage(client, msg) {
     const p = room.players.get(client.id);
     if (!p) return;
     const st = { p: msg.p, a: msg.a };
+    if (msg.d) st.d = 1;
     if (msg.car && typeof msg.car === 'object') st.car = msg.car;
     p.st = st;
     broadcast(room, { t: 'st', id: client.id, st: st }, client.id);

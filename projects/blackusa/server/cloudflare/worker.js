@@ -129,7 +129,7 @@ export class Room {
     if (t === 'join') {
       if (!a.id) a.id = this.maxId() + 1;
       a.name = String(msg.name || 'Игрок').slice(0, 20);
-      a.st = msg.st && typeof msg.st === 'object' ? { p: msg.st.p, a: msg.st.a, car: msg.st.car } : null;
+      a.st = msg.st && typeof msg.st === 'object' ? { p: msg.st.p, a: msg.st.a, car: msg.st.car, d: msg.st.d ? 1 : undefined } : null;
       this.setAtt(ws, a);
       const players = [], cars = [];
       for (const other of this.ctx.getWebSockets()) {
@@ -147,6 +147,7 @@ export class Room {
 
     if (t === 'st') {
       a.st = { p: msg.p, a: msg.a };
+      if (msg.d) a.st.d = 1;
       if (msg.car && typeof msg.car === 'object') a.st.car = msg.car;
       this.setAtt(ws, a);
       this.broadcast({ t: 'st', id: a.id, st: a.st }, ws);
