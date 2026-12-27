@@ -29,3 +29,10 @@ Node.js, без сторонних библиотек. Запуск:
 `render.yaml` в корне репозитория описывает сервис: план free, регион Франкфурт,
 запуск `node server.js` из папки `projects/blackusa/server`, проверка `/health`.
 Ограничения: 512 МБ памяти, засыпает после 15 мин без сообщений, 750 ч в месяц, 5 ГБ трафика.
+## Вариант для Deno Deploy (бесплатно, без карты)
+
+`main.js` — то же самое на Deno (Deno.serve + Deno.upgradeWebSocket). Отдельный репозиторий
+`YumDaniil/blackusa-server` (Deno Deploy не умеет деплоить из подпапки репозитория):
+Framework preset «No Preset», Runtime configuration «Dynamic», Entrypoint `main.js`,
+install/build пустые. Локально: `PORT=8000 deno run --allow-net --allow-env main.js`.
+Лимиты Free: 1 млн запросов/мес, 20 ГиБ трафика, 10 ч CPU; сон через 20–30 с простоя.
