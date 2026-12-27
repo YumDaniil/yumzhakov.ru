@@ -1289,7 +1289,14 @@
   }
 
   function setupNet() {
-    Net.on('status', function () { refreshNetChip(); });
+    Net.on('status', function () {
+      refreshNetChip();
+      // при потере связи убираем «замороженных» чужих игроков и машины с сервера
+      if (Net.status === 'retry' || Net.status === 'off') {
+        for (var rid in remotePlayers) removeRemotePlayer(rid);
+        for (var rn in remoteCars) removeRemoteCar(rn);
+      }
+    });
     Net.on('error', function (m) {
       if (!m) return;
       if (m.m === 'room_full') UI.toast('Комната заполнена');
