@@ -1016,7 +1016,7 @@
     }
     for (var id in remotePlayers) {
       var rp = remotePlayers[id];
-      if (rp.init && !rp.drive) out.push({ x: rp.x, z: rp.z, yaw: rp.yaw, color: rp.color, kind: 'foot' });
+      if (rp.init && !rp.drive && !rp.hidden) out.push({ x: rp.x, z: rp.z, yaw: rp.yaw, color: rp.color, kind: 'foot' });
     }
     for (var n in remoteCars) {
       var rc = remoteCars[n];
@@ -1174,12 +1174,26 @@
     };
   }
 
+  function visibleOthersCount() {
+    var n = 0;
+    for (var id in remotePlayers) { var rp = remotePlayers[id]; if (rp && !rp.hidden) n++; }
+    return n;
+  }
+
   function refreshNetChip() {
     var el = document.getElementById('netChip');
     if (!el) return;
     var st = Net.status, txt, cls;
     if (st === 'online') {
-      txt = 'Сеть: ' + (Net.players > 1 ? 'игроков ' + Net.players : 'вы один') + (Net.latency > 0 ? ' · ' + Net.latency + ' мс' : '');
+      var others = visibleOthersCount();
+      if (admInvis) {
+        // невидимый админ виден на сервере только себе: остальные считают, что они одни
+        txt = 'Сеть: ' + (others === 0 ? 'вы один' : (others === 1 ? '1 игрок' : others + ' игроков') + ' + вы');
+      } else {
+        var total = others + 1;   // скрытые (невидимые) другие игроки не считаются
+        txt = 'Сеть: ' + (total > 1 ? 'игроков ' + total : 'вы один');
+      }
+      if (Net.latency > 0) txt += ' · ' + Net.latency + ' мс';
       cls = 'on';
     } else if (st === 'connecting') { txt = 'Сеть: подключение…'; cls = 'wait'; }
     else if (st === 'retry') { txt = 'Сеть: нет связи с сервером — переподключение…'; cls = 'wait'; }
@@ -1342,6 +1356,7 @@
         }
       }
       Net.send(msg);
+      refreshNetChip();   // счётчик игроков зависит от невидимости (hidden) — обновляем на лету
     }
     if (netSnapAcc >= 0.5) {
       netSnapAcc = 0;
@@ -1375,7 +1390,10 @@
       var ids = {}, i;
       if (m.players) for (i = 0; i < m.players.length; i++) ids[m.players[i].id] = 1;
       for (var id in remotePlayers) if (!ids[id]) removeRemotePlayer(id);
-      if (m.players) for (i = 0; i < m.players.length; i++) ensureRemotePlayer(m.players[i]);
+      if (m.players) for (i = 0; i < m.players.length; i++) {
+        var rpW = ensureRemotePlayer(m.players[i]);
+        if (rpW && m.players[i].st) applyRemoteState(rpW, m.players[i].st);
+      }
       for (var n in remoteCars) removeRemoteCar(n);
       if (m.cars) for (i = 0; i < m.cars.length; i++) addRemoteCar(m.cars[i]);
       // свои машины заново регистрируем на сервере (после переподключения)
@@ -1384,7 +1402,7 @@
       if (admAuthedFlag) Net.send({ t: 'adm', cmd: 'auth', code: ADM_CODE });
       refreshNetChip();
     });
-    Net.on('join', function (m) { ensureRemotePlayer(m); refreshNetChip(); });
+    Net.on('join', function (m) { var rpJ = ensureRemotePlayer(m); if (rpJ && m.st) applyRemoteState(rpJ, m.st); refreshNetChip(); });
     Net.on('leave', function (m) { removeRemotePlayer(m.id); refreshNetChip(); });
     Net.on('st', function (m) {
       var rp = remotePlayers[m.id] || ensureRemotePlayer({ id: m.id, name: 'Игрок', st: m.st });
@@ -1512,6 +1530,7 @@
     admRm: function (n) { Net.send({ t: 'adm', cmd: 'rmv', n: n }); },
     admToggleInvis: function () {
       admInvis = !admInvis;
+      refreshNetChip();
       UI.setAdmButtons(admInvis, admFly);
       UI.toast(admInvis ? 'Невидимость включена' : 'Невидимость выключена', 1500);
     },

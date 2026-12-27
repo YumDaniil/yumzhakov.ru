@@ -73,12 +73,14 @@
         var st = self.joinState || null;
         ws.send(JSON.stringify({ t: 'join', room: self.room, name: self.name, g: self.gender, st: st }));
         self.flushQueue();
-        self.pingTimer = setInterval(function () {
+        var sendPing = function () {
           if (self.ws && self.ws.readyState === 1) {
             self.lastPing = Date.now();
             try { self.ws.send(JSON.stringify({ t: 'ping', k: self.lastPing })); } catch (e) {}
           }
-        }, 15000);
+        };
+        sendPing();                                   // задержка видна сразу после подключения
+        self.pingTimer = setInterval(sendPing, 15000);
       };
 
       ws.onmessage = function (e) {
