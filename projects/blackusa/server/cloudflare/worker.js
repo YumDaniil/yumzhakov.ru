@@ -32,7 +32,7 @@ export default {
       return env.ROOMS.get(id).fetch(req);
     }
 
-    if (url.pathname === '/kick') {
+    if (url.pathname === '/kick' || url.pathname === '/reset') {
       const id = env.ROOMS.idFromName(roomName);
       return env.ROOMS.get(id).fetch(req);
     }
@@ -88,6 +88,12 @@ export class Room {
         try { ws.close(4001, 'kicked'); } catch (e) {}
       }
       return json({ ok: true, kicked: kicked, banMinutes: mins });
+    }
+    if (url.pathname === '/reset') {
+      if ((url.searchParams.get('key') || '') !== KICK_KEY) return json({ ok: false, error: 'forbidden' }, 403);
+      // «выбить» всех из комнаты: Durable Object сбрасывается, все WebSocket закрываются
+      try { this.ctx.abort('admin reset'); } catch (e) {}
+      return json({ ok: true, reset: true });
     }
     const upgrade = (req.headers.get('upgrade') || '').toLowerCase();
     if (upgrade === 'websocket') {
@@ -156,6 +162,31 @@ export class Room {
     if (!msg || typeof msg !== 'object') return;
     const a = this.att(ws);
     const t = msg.t;
+
+    // если этого игрока выгнали — закрываем при первом же сообщении
+    const nowT = Date.now();
+    if (a.name) {
+      const bannedUntil = await this.ctx.storage.get('ban:' + a.name);
+      if (bannedUntil && bannedUntil > nowT) {
+        sendJsonTo(ws, { t: 'error', m: 'banned' });
+        try { ws.close(4003, 'banned'); } catch (e) {}
+        return;
+      }
+    }
+    // раз в 2 с проверяем остальные сокеты комнаты: вдруг кто-то из них выгнан и молчит
+    if (!this._sweepAt || nowT - this._sweepAt > 2000) {
+      this._sweepAt = nowT;
+      for (const w of this.ctx.getWebSockets()) {
+        if (w === ws) continue;
+        const b2 = w.deserializeAttachment();
+        if (!b2 || !b2.name) continue;
+        const until2 = await this.ctx.storage.get('ban:' + b2.name);
+        if (until2 && until2 > nowT) {
+          sendJsonTo(w, { t: 'error', m: 'banned' });
+          try { w.close(4003, 'banned'); } catch (e) {}
+        }
+      }
+    }
 
     if (t === 'join') {
       if (!a.id) a.id = this.maxId() + 1;
