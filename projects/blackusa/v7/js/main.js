@@ -1123,7 +1123,7 @@
       txt = 'Сеть: ' + (Net.players > 1 ? 'игроков ' + Net.players : 'вы один') + (Net.latency > 0 ? ' · ' + Net.latency + ' мс' : '');
       cls = 'on';
     } else if (st === 'connecting') { txt = 'Сеть: подключение…'; cls = 'wait'; }
-    else if (st === 'retry') { txt = 'Сеть: переподключение…'; cls = 'wait'; }
+    else if (st === 'retry') { txt = 'Сеть: нет связи с сервером — переподключение…'; cls = 'wait'; }
     else { txt = 'Сеть: выкл'; cls = ''; }
     if (txt !== netChipLast) {
       netChipLast = txt;

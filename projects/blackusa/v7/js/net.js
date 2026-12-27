@@ -57,8 +57,13 @@
       var ws;
       try { ws = new WebSocket(wsUrl); } catch (e) { this.scheduleRetry(); return; }
       this.ws = ws;
+      // если соединение «висит» в состоянии CONNECTING дольше 8 с — считаем, что связи нет
+      var openTimer = setTimeout(function () {
+        if (ws && ws.readyState === 0) { try { ws.close(); } catch (e) {} }
+      }, 8000);
 
       ws.onopen = function () {
+        clearTimeout(openTimer);
         self.retryMs = 1200;
         self.connectedOnce = true;
         self.emit('open', {});
@@ -92,6 +97,7 @@
       };
 
       ws.onclose = function () {
+        clearTimeout(openTimer);
         clearInterval(self.pingTimer);
         if (self.ws === ws) self.ws = null;
         if (self.manualClose) { self.setStatus('off'); return; }
