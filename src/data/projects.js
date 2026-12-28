@@ -68,10 +68,20 @@ export const projects = [
     monogram: 'PA',
     badge: 'Программа',
     title: 'Prism Agent',
-    site: 'prism-agent.ru · сайт не создан',
+    site: 'prism-agent.ru · prismagent.ru',
     description:
-      'ИИ-агент для macOS: пять режимов, работа с файлами и документами, подтверждения перед действиями. Домен prism-agent.ru есть, но сайта на нём пока нет — сайт не создан; установка и описание в GitHub-репозитории.',
+      'ИИ-агент для macOS: пять режимов, работа с файлами и документами, подтверждения перед действиями. Сайты проекта — prism-agent.ru и prismagent.ru; установка и описание в GitHub-репозитории.',
     links: [
+      {
+        label: 'Сайт',
+        text: 'prism-agent.ru',
+        url: 'https://prism-agent.ru',
+      },
+      {
+        label: 'Сайт',
+        text: 'prismagent.ru',
+        url: 'https://prismagent.ru',
+      },
       {
         label: 'GitHub',
         text: 'github.com/YumDaniil/prism-agent',
@@ -103,10 +113,15 @@ export const projects = [
     monogram: 'BD',
     badge: 'Сервис',
     title: 'BYOK Dock',
-    site: 'github.com/YumDaniil/byok-dock',
+    site: 'byokdock.ru',
     description:
-      'Сервис для управления API-ключами и использования BYOK-функций: локальный шлюз с ключами разных провайдеров и OpenAI-совместимым API.',
+      'Сервис для управления API-ключами и использования BYOK-функций: локальный шлюз с ключами разных провайдеров и OpenAI-совместимым API. Сайт — byokdock.ru.',
     links: [
+      {
+        label: 'Сайт',
+        text: 'byokdock.ru',
+        url: 'https://byokdock.ru',
+      },
       {
         label: 'GitHub',
         text: 'github.com/YumDaniil/byok-dock',
@@ -135,7 +150,23 @@ export const projects = [
     title: 'MindSheet',
     site: 'mindsheet.ru · mind-sheet.ru',
     description:
-      'Приложение для создания интеллект-карт. Домены mindsheet.ru и mind-sheet.ru есть, но сайта на них пока нет — сайт не создан; GitHub-репозитория тоже нет.',
-    links: [],
+      'Приложение для создания карт мыслей (mind map) для macOS, Windows и Linux, а также веб-версия. Карты хранятся локально; ИИ работает по ключу пользователя. Сайты — mindsheet.ru и mind-sheet.ru; сборки и исходники — на GitHub.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'mindsheet.ru',
+        url: 'https://mindsheet.ru',
+      },
+      {
+        label: 'Сайт',
+        text: 'mind-sheet.ru',
+        url: 'https://mind-sheet.ru',
+      },
+      {
+        label: 'GitHub',
+        text: 'github.com/YumDaniil/mindsheet',
+        url: 'https://github.com/YumDaniil/mindsheet',
+      },
+    ],
   },
 ];
