@@ -1,0 +1,154 @@
+// Новогоднее настроение: снег, гирлянда и поздравление наверху обложки.
+
+.ny {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 0.8vw, 8px);
+  padding: 6px clamp(10px, 3vw, 30px) 0;
+  pointer-events: none;
+}
+
+.ny__garland {
+  width: 100%;
+  line-height: 0;
+}
+
+.ny__garland svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ny__bulb {
+  animation: ny-twinkle 2.4s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+.ny__bulb circle {
+  filter: drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 11px var(--c));
+}
+
+.ny__greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px;
+  border: 1px solid rgba(232, 196, 134, 0.4);
+  border-radius: 999px;
+  background: rgba(14, 13, 24, 0.55);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 26px -12px rgba(232, 196, 134, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #ffe8b6;
+  font-size: clamp(0.84rem, 1.25vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 214, 130, 0.55);
+  animation: ny-glow 3.6s ease-in-out infinite;
+}
+
+.ny__spark {
+  flex: none;
+  color: #ffd166;
+  font-size: 0.85em;
+  animation: ny-spark 2.8s ease-in-out infinite;
+}
+
+.ny__spark:last-child {
+  animation-delay: -1.4s;
+}
+
+[data-newyear] {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Снег — мелкие точки, падающие поверх страницы */
+
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-flake {
+  position: absolute;
+  top: -12vh;
+  border-radius: 50%;
+  background: rgba(232, 242, 255, 0.92);
+  box-shadow: 0 0 6px rgba(190, 220, 255, 0.8);
+  animation-name: ny-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.45;
+  }
+  55% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes ny-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 26px -12px rgba(232, 196, 134, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 38px -10px rgba(232, 196, 134, 0.95),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes ny-spark {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes ny-fall {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 20px), 122vh, 0) rotate(320deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-snow {
+    display: none;
+  }
+
+  .ny__bulb,
+  .ny__greeting,
+  .ny__spark {
+    animation: none;
+  }
+}
