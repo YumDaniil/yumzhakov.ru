@@ -1,0 +1,39 @@
+// Новости сайта: кратко — в блоке «Нововведения» на обложке, подробно — в окне.
+export const news = [
+  {
+    title: 'Запущен сайт MindSheet',
+    short: 'Сайт MindSheet — mindsheet.ru',
+    details:
+      'Создан сайт MindSheet: домены mindsheet.ru и mind-sheet.ru ведут на один сайт — с mind-sheet.ru идёт переадресация на mindsheet.ru.',
+    links: [
+      { text: 'mindsheet.ru', url: 'https://mindsheet.ru' },
+      { text: 'mind-sheet.ru', url: 'https://mind-sheet.ru' },
+    ],
+  },
+  {
+    title: 'Запущен сайт Prism Agent',
+    short: 'Сайт Prism Agent — prismagent.ru',
+    details:
+      'Создан сайт Prism Agent: домены prismagent.ru и prism-agent.ru ведут на один сайт — с prism-agent.ru идёт переадресация на prismagent.ru.',
+    links: [
+      { text: 'prismagent.ru', url: 'https://prismagent.ru' },
+      { text: 'prism-agent.ru', url: 'https://prism-agent.ru' },
+    ],
+  },
+  {
+    title: 'Запущен сайт BYOK Dock',
+    short: 'Сайт BYOK Dock — byokdock.ru',
+    details:
+      'Создан сайт BYOK Dock — byokdock.ru: сервис для управления API-ключами и использования BYOK-функций.',
+    links: [{ text: 'byokdock.ru', url: 'https://byokdock.ru' }],
+  },
+  {
+    title: 'Создан GitHub-репозиторий MindSheet',
+    short: 'GitHub-репозиторий MindSheet',
+    details:
+      'Создан GitHub-репозиторий MindSheet — исходники, документация и сборки приложения для карт мыслей.',
+    links: [
+      { text: 'github.com/YumDaniil/mindsheet', url: 'https://github.com/YumDaniil/mindsheet' },
+    ],
+  },
+];

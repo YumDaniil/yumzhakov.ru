@@ -7,6 +7,7 @@ import { renderProjects } from './js/cards.js';
 import { renderGroups } from './js/groups.js';
 import { renderStats } from './js/stats.js';
 import { initProjectModal } from './js/modal.js';
+import { initNews } from './js/news.js';
 import { initReveal } from './js/reveal.js';
 import { initTilt } from './js/tilt.js';
 
@@ -18,6 +19,7 @@ function boot() {
   renderGroups();
   renderStats();
   initProjectModal();
+  initNews();
   initReveal();
   initTilt();
 
