@@ -6,7 +6,7 @@ import { groups } from '../data/groups.js';
 export function renderStats() {
   const live = projects.filter((project) => project.status === 'live');
   const labs = live.filter(
-    (project) => project.kind === 'lab' || project.kind === 'ecosystem',
+    (project) => project.kind === 'lab' || project.kind === 'ecosystem' || project.kind === 'studio',
   ).length;
   const theirProjects = groups.reduce((total, group) => total + group.items.length, 0);
 

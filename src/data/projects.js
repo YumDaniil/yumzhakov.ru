@@ -189,7 +189,7 @@ export const projects = [
   {
     id: 'prism-studio',
     status: 'live',
-    kind: 'project',
+    kind: 'studio',
     monogram: 'PS',
     badge: 'Студия',
     title: 'Студия разработки «Prism Studio»',
