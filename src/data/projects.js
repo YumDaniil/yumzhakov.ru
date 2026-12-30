@@ -169,4 +169,30 @@ export const projects = [
       },
     ],
   },
+  {
+    id: 'host',
+    status: 'live',
+    kind: 'project',
+    monogram: 'HY',
+    badge: 'Сервис',
+    title: 'Host Yumzhakov',
+    site: 'host.yumzhakov.ru',
+    description: 'Бесплатный хостинг для сайтов.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'host.yumzhakov.ru',
+        url: 'https://host.yumzhakov.ru',
+      },
+    ],
+  },
+  ...Array.from({ length: 3 }, (_, index) => ({
+    id: `slot-${index + 10}`,
+    status: 'soon',
+    monogram: '+',
+    badge: 'Скоро',
+    title: 'Скоро здесь появится проект',
+    site: null,
+    url: null,
+  })),
 ];
