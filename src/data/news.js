@@ -1,6 +1,19 @@
 // Новости сайта: кратко — в блоке «Нововведения» на обложке, подробно — в окне.
 export const news = [
   {
+    title: 'Запущен сайт Host Yumzhakov',
+    short: 'Сайт Host Yumzhakov — host.yumzhakov.ru',
+    details: 'Создан сайт Host Yumzhakov — host.yumzhakov.ru: бесплатный хостинг для сайтов.',
+    links: [{ text: 'host.yumzhakov.ru', url: 'https://host.yumzhakov.ru' }],
+  },
+  {
+    title: 'Запущен сайт студии Prism Studio',
+    short: 'Сайт студии Prism Studio — prismstudio.ru',
+    details:
+      'Открыт сайт студии Prism Studio — prismstudio.ru. Prism Studio — студия разработки, от её лица выходят MindSheet, Prism Agent и BYOK Dock.',
+    links: [{ text: 'prismstudio.ru', url: 'https://prismstudio.ru' }],
+  },
+  {
     title: 'Запущен сайт MindSheet',
     short: 'Сайт MindSheet — mindsheet.ru',
     details:

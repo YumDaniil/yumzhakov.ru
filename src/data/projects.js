@@ -186,7 +186,25 @@ export const projects = [
       },
     ],
   },
-  ...Array.from({ length: 3 }, (_, index) => ({
+  {
+    id: 'prism-studio',
+    status: 'live',
+    kind: 'project',
+    monogram: 'PS',
+    badge: 'Студия',
+    title: 'Студия разработки «Prism Studio»',
+    site: 'prismstudio.ru',
+    description:
+      'Студия разработки Prism Studio — от её лица выходят MindSheet, Prism Agent и BYOK Dock.',
+    links: [
+      {
+        label: 'Сайт',
+        text: 'prismstudio.ru',
+        url: 'https://prismstudio.ru',
+      },
+    ],
+  },
+  ...Array.from({ length: 2 }, (_, index) => ({
     id: `slot-${index + 10}`,
     status: 'soon',
     monogram: '+',
