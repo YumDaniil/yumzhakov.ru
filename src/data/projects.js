@@ -204,7 +204,19 @@ export const projects = [
       },
     ],
   },
-  ...Array.from({ length: 2 }, (_, index) => ({
+  {
+    id: 'adeli-ui',
+    status: 'live',
+    kind: 'project',
+    monogram: 'AU',
+    badge: 'Плагин',
+    title: 'Adeli UI',
+    site: 'Hermes Agent · Prism Agent',
+    description:
+      'Adeli UI — плагин для Hermes Agent (встроен и в Prism Agent), который позволяет модели «рисовать» прямо в ответе. Модель пишет разметку DIL, а приложение показывает её как интерактивный блок: таблицу, график, чек-лист, форму, калькулятор или мини-игру. Более 250 готовых компонентов.',
+    links: [],
+  },
+  ...Array.from({ length: 1 }, (_, index) => ({
     id: `slot-${index + 10}`,
     status: 'soon',
     monogram: '+',
