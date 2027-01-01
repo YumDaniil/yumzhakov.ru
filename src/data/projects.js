@@ -3,6 +3,18 @@
 // Ссылки внутри сайта — относительные, чтобы открываться и по http://yumzhakov.ru, и локально.
 export const projects = [
   {
+    id: 'netsitecreate',
+    status: 'live',
+    kind: 'project',
+    monogram: 'NS',
+    badge: 'Компания',
+    title: 'NetSiteCreate',
+    site: 'netsitecreate.ru · kwork',
+    description:
+      '«Компания» по разработке сайтов на заказ на kwork. Был домен netsitecreate.ru. Сайты создавались с помощью Perplexity. (на момент составления записи этого проекта, через год, 01.01.2027, немного смеюсь над этим)',
+    links: [],
+  },
+  {
     id: 'daniilprojects',
     status: 'live',
     kind: 'lab',
@@ -216,13 +228,4 @@ export const projects = [
       'Adeli UI — плагин для Hermes Agent (встроен и в Prism Agent), который позволяет модели «рисовать» прямо в ответе. Модель пишет разметку DIL, а приложение показывает её как интерактивный блок: таблицу, график, чек-лист, форму, калькулятор или мини-игру. Более 250 готовых компонентов.',
     links: [],
   },
-  ...Array.from({ length: 1 }, (_, index) => ({
-    id: `slot-${index + 10}`,
-    status: 'soon',
-    monogram: '+',
-    badge: 'Скоро',
-    title: 'Скоро здесь появится проект',
-    site: null,
-    url: null,
-  })),
 ];
